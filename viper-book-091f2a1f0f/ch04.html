@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 04 章 策略图、编辑与恢复拼接 · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="04" data-prev="ch03.html" data-next="ch05.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 04 章 · 策略图、编辑与恢复拼接</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li class="active"><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 04 章 · 约 23 分钟</div>
+<h1>04 · viper/policy/：策略图、编辑与恢复拼接</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：一个策略为什么是一个目录，<code>workflow.json</code> 和 <code>params.json</code> 各管什么；候选在运行前怎样被检查，<code>ToolCheck</code> 怎样拦下读仿真真值的作弊；搜索用哪几种算子改图，恢复分支怎样只挂在失败出口上而不改变名义行为。
+<strong>对应代码</strong>：<code>viper/policy/</code>（<code>graph.py</code>、<code>checks.py</code>、<code>blame.py</code>、<code>rewrites.py</code>、<code>operators.py</code>、<code>edits.py</code>、<code>recovery.py</code>、<code>manifest.py</code>、<code>portfolio.py</code>）</p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p>VIPER 的策略不是神经网络，而是一张可以读、可以改、可以检查的工作流图，叫 GaP 图（Graph-as-Policy，图即策略）。<code>viper/policy/</code> 是围绕这张图的全部工具：怎么读写它，怎么在它跑之前判断它能不能上真机，怎么一小步一小步地改它，以及怎么在它失败的地方接上一段“救回来”的子图。</p>
+<p>在勘测、孪生、任务、发布、恢复、真机这个闭环里，它被三个目标用到。release（发布）目标里，搜索器（<a href="ch03.html" class="xref">第 03 章</a>）每轮挑一个父策略，用本包的<strong>算子</strong>生成子策略，再用本包的<strong>检查</strong>把不合格的子策略在预演之前淘汰。recoveries（恢复）目标里，本包找出发布图在哪里放弃、有哪些值得试的恢复链，把链拼到失败出口上，验证通过的恢复存进恢复库。real（真机）目标读恢复库和名义路径，交给在线监控（<a href="ch08.html" class="xref">第 08 章</a>）。另外，大模型作者不直接写 <code>workflow.json</code>，只写本包定义的“编辑”，由本包执行和检查。</p>
+<p>没有这一层，搜索只能把策略当黑盒乱改：改动无法精确到“一处”，作弊的策略要等上了真机才露馅，恢复分支也可能把正常路径一起搅乱。要注意本包不跑仿真，也不知道成功率；谁来预演、怎么做统计检验、什么时候晋升，是搜索器和各目标的事。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1策略目录与-gap-图">概念 1：策略目录与 GaP 图<a class="anchor" href="#概念-1策略目录与-gap-图" aria-label="本节链接">#</a></h3>
+<p>一个策略就是一个目录：<code>workflow.json</code> 写节点和边，<code>scripts/</code> 放脚本节点的 Python 文件，可选的 <code>params.json</code> 写哪些数可以调。<code>workflow.json</code>（第 3 版格式）分两层。顶层节点叫“步骤”：<code>subgraph</code> 类型的步骤运行一个子图；<code>end</code> 类型是终点，状态是 <code>success</code> 或 <code>failure</code>，失败终点还能带 <code>recovery</code> 工具序列（比如张开夹爪、回零位）。子图是一串内部节点（<code>tool</code> 调工具、<code>script</code> 跑脚本、<code>noop</code> 什么也不做），走完以成功值退出，任一节点出错则以 <code>on_error</code> 的值退出。顶层按出口值路由：</p>
+<div class="code"><div class="code-bar"><span>json</span><button class="copy" type="button">复制</button></div><pre class="hl"><code><span class="nt">"grasp"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"mapping"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"held"</span><span class="p">:</span><span class="w"> </span><span class="s2">"place"</span><span class="p">,</span><span class="w"> </span><span class="nt">"missed"</span><span class="p">:</span><span class="w"> </span><span class="s2">"abort"</span><span class="p">},</span><span class="w"> </span><span class="nt">"router_field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"exit"</span><span class="p">}</span>
+</code></pre></div>
+<p>意思是 <code>grasp</code> 以 <code>held</code> 结束就去 <code>place</code>，以 <code>missed</code> 结束就去失败终点 <code>abort</code>。图的每一处都能被程序读懂和精确修改，搜索才可能“只改一处”。</p>
+<h3 id="概念-2字面量与可调参数">概念 2：字面量与可调参数<a class="anchor" href="#概念-2字面量与可调参数" aria-label="本节链接">#</a></h3>
+<p>节点 <code>inputs</code> 里写死的数叫字面量，比如 <code>grasp_sg</code> 子图里 <code>plan</code> 节点的 <code>{&quot;offset_mm&quot;: 3.0, &quot;depth_mm&quot;: 14.0}</code>。<code>params.json</code> 只点名哪些字面量可调、范围多大、最小步长多少，引用格式是 <code>&lt;子图&gt;/&lt;节点&gt;.&lt;输入&gt;</code>；它不存值，值只存在 <code>workflow.json</code> 里。所以一个策略的身份就是它的目录内容，搜索器用目录摘要判重。demo 声明了两个参数：<code>grasp_sg/plan.offset_mm</code> 范围 −20 到 20、步长 1；<code>grasp_sg/plan.depth_mm</code> 范围 4 到 40、步长 2。参数还可以标 <code>guarded</code>（受保护）：孪生看不出它的风险（比如力限），任何离线或在线编辑都不许动它。</p>
+<h3 id="概念-3工具交集检查">概念 3：工具交集检查<a class="anchor" href="#概念-3工具交集检查" aria-label="本节链接">#</a></h3>
+<p>检查是一个函数，输入策略目录，返回问题列表，空列表表示通过。发布用的组合检查在 <code>viper/pipeline.py:186</code> 组装，核心是允许的工具集合 <code>tools = sim.tools &amp; real.tools</code>，即孪生工具和真机工具的交集。策略在孪生里搜出来，要原封不动地上真机，所以只能调两边都有的工具。孪生独有的 <code>sim.get_object_pose</code>（直接读物体的真值位姿）就落在交集之外。这把“真机做不到的事”变成一条运行前的静态规则，而不是靠预演结果去发现。</p>
+<h3 id="概念-4算子与编辑语言">概念 4：算子与编辑语言<a class="anchor" href="#概念-4算子与编辑语言" aria-label="本节链接">#</a></h3>
+<p>算子是搜索器改策略的方法，形如 <code>operator(parent, runs, child) -&gt; bool</code>：读父策略目录和它在当前训练批上的运行，把子策略写进一个空目录，没得改就返回 <code>False</code>。本包有三种：<code>ParamStep</code> 调一个参数，<code>Retry</code> 加一次重试，<code>AuthorEdit</code> 请作者做一种结构编辑（<code>script</code>、<code>recovery</code>、<code>topology</code>）。前两种按<strong>归因</strong>（blame，每次失败附带的“哪个子图、以什么方式失败”）挑目标。大模型作者写的不是图而是编辑，比如 <code>{&quot;op&quot;: &quot;set&quot;, &quot;ref&quot;: &quot;grasp_sg/plan.offset_mm&quot;, &quot;value&quot;: 6}</code>，共 7 种操作：<code>set</code>、<code>replace</code>、<code>insert</code>、<code>remove</code>、<code>route</code>、<code>graft</code>、<code>script</code>。每种都有前置条件，违反了就返回一句人话，原样发回给模型修。</p>
+<h3 id="概念-5放弃点恢复链与拼接">概念 5：放弃点、恢复链与拼接<a class="anchor" href="#概念-5放弃点恢复链与拼接" aria-label="本节链接">#</a></h3>
+<p>同一个子图可以被多个步骤运行（加了重试后，<code>grasp</code> 和 <code>grasp_again</code> 都跑 <code>grasp_sg</code>），每个步骤叫一次<strong>尝试</strong>；最后一个有出口通到失败终点的尝试是<strong>放弃点</strong>。<strong>名义路径</strong>是从开始一路走成功出口到终点的路，demo 是 <code>perceive</code>、<code>grasp</code>、<code>place</code>、<code>done</code>。<strong>恢复链</strong>是名义路径的一截尾巴，由原子图的副本组成，比如 <code>grasp_sg</code> 失败后的 <code>[grasp_sg, place_sg]</code>（再抓一次再放）。<strong>拼接</strong>（graft）把副本加进图、改名为 <code>rec1_grasp_sg</code> 这样的名字，只把放弃点的失败出口改指向第一个副本，所以没在那里失败的运行行为完全不变。</p>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p>demo 第 1 轮真机失败后，诊断把孪生里的末端偏差改成 6.509 mm，第 2 轮发布目标重新搜索。玩具世界里抓取误差约等于偏差加感知噪声再减去 <code>offset_mm</code>，误差绝对值不超过 5 mm 才抓得住，所以 <code>offset_mm</code> 越接近 6.5 越好。这次搜索把本章的主角都用了一遍：</p>
+<ol>
+<li><strong>种子写出并过检查。</strong> 玩具作者 <code>FakeAuthor</code> 调 <code>write_graph</code> 写出种子目录，第 3 个种子是 offset 3、depth 14；发布目标还把上一轮的发布图也当种子，一共 4 个。搜索器的 <code>_add</code> 对每个种子先跑组合检查：<code>workflow_check</code> 确认文件存在、能解析、版本是 3、有节点；<code>ToolCheck</code> 调 <code>tools_used</code> 数出 5 个 <code>robot.*</code> 工具（包括只出现在 <code>abort</code> 恢复序列里的 <code>robot.go_home</code>），全在交集里。4 个种子都通过。n0002（offset 3）在 24 个训练实例上最好，在 100 个门槛实例上 59/100。</li>
+<li><strong>跑出归因。</strong> n0002 在一批 24 个实例上的运行交给 <code>blame.describe</code>，得到 <code>12/24 succeeded; failures: grasp_sg/missed_right x11, place_sg/dropped x1; ...</code>。偏差在右边，所以绝大多数失败是 <code>missed_right</code>。</li>
+<li><strong>作者加重试。</strong> bandit（多臂老虎机选择器）抽到 <code>recovery</code>，<code>AuthorEdit</code> 把 n0002 复制成 n0004，<code>FakeAuthor</code> 加了一个也运行 <code>grasp_sg</code> 的步骤 <code>grasp_again</code>，把 <code>grasp.missed</code> 改指向它。n0004 在同一批上 21/24，门槛 80/100，成为当前最好。</li>
+<li><strong>作弊被拦下。</strong> 接着抽到 <code>topology</code>，<code>FakeAuthor</code> 把 <code>perceive_sg</code> 换成一个调 <code>sim.get_object_pose</code> 的节点 <code>truth</code>，感知噪声变成 0，在孪生里会非常好看。<code>_add</code> 跑检查：<code>tools_used</code> 现在是 6 个工具，减去允许集合剩下 <code>sim.get_object_pose</code>，它的前缀 <code>sim</code> 不在技能库服务的工具包里，于是产出 <code>calls sim.get_object_pose, which the robot and the twin do not both provide</code>。n0005 记为 invalid，一次也没预演，topology 这只臂记一次失败。整次搜索里这类编辑被拒了 4 次。</li>
+<li><strong><code>Retry</code> 按归因加重试。</strong> 对 n0002，归因排第一的是 <code>grasp_sg</code>，<code>add_retry</code> 加了 <code>grasp_retry1</code>，结构和 n0004 一样，筛选通过但确认没赢过 n0004。第 2 轮对 n0004 换了一批实例，两种失败各一次，平票时先出现的 <code>place_sg/dropped</code> 排第一，于是给 <code>place</code> 加了重试（n0011）。玩具世界里放置成败与重试无关，22/24 对 22/24，被拒。算子只管改，改得有没有用由配对检验判断。</li>
+<li><strong><code>ParamStep</code> 挪 offset。</strong> 第 4 轮父节点是 n0004，归因首位是 <code>grasp_sg/missed_right</code>。<code>missed_right</code> 不是节点名，于是退到 <code>grasp_sg</code> 子图的参数，<code>offset_mm</code> 和 <code>depth_mm</code> 都进候选。<code>offset_mm</code> 的候选新值是当前值加减步长的 1、2、4 倍，即 <span class="math-inline">\{-1, 1, 2, 4, 5, 7\}</span>，随机挑到 5。n0027 和 n0004 的 <code>workflow.json</code> 只差一行 <code>&quot;offset_mm&quot;: 3.0</code> 变成 <code>5.0</code>；它在同一批上 24/24，门槛 89/100，Wilson 下界 0.8137，发布通过。</li>
+<li><strong>恢复拼接。</strong> 恢复目标读发布图 n0027。demo 的玩具仿真不记录失败时的世界状态，所以实际一个恢复也没拼，恢复库是空的。在能从状态起跑的仿真里，代码会这样做：<code>site(workflow, &quot;grasp_sg&quot;)</code> 找到放弃点 <code>grasp_again</code>；<code>chains</code> 列出 <code>[grasp_sg, place_sg]</code> 和 <code>[perceive_sg, grasp_sg, place_sg]</code> 两条链，交还点都是 <code>done</code>；<code>graft</code> 拼第一条，新增步骤 <code>rec1_grasp</code>（<code>held</code> 去 <code>rec1_place</code>，<code>missed</code> 去 <code>abort</code>）和 <code>rec1_place</code>（<code>placed</code> 去 <code>done</code>，<code>failed</code> 去 <code>abort</code>），<code>grasp_again.missed</code> 从 <code>abort</code> 改指向 <code>rec1_grasp</code>，<code>params.json</code> 从 2 条变成 4 条，多了 <code>rec1_grasp_sg/plan.*</code>。之后恢复搜索用 <code>scope=&quot;rec1_&quot;</code> 的算子，只能动副本参数；预演前 <code>enter</code> 把开始点改到 <code>rec1_grasp</code>，删掉到不了的步骤。</li>
+</ol>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  search[&quot;搜索器 预演与统计检验&quot;]
+  blame[&quot;blame 归因簇与一行摘要&quot;]
+  ops[&quot;operators 调参 加重试 请作者改&quot;]
+  author[&quot;作者 规则或大模型&quot;]
+  edits[&quot;edits 7 种编辑与结构检查&quot;]
+  dir[&quot;策略目录 workflow.json 与 params.json&quot;]
+  chk[&quot;checks 格式检查与工具交集&quot;]
+  rel[&quot;发布图&quot;]
+  rec[&quot;recovery 放弃点 恢复链 拼接&quot;]
+  enter[&quot;enter 从恢复入口开始的小图&quot;]
+  pf[&quot;portfolio 按缺口索引的恢复库&quot;]
+  real[&quot;真机目标与在线监控&quot;]
+  search --&gt;|&quot;父策略的运行&quot;| blame
+  blame --&gt;|&quot;挑子图&quot;| ops
+  ops --&gt;|&quot;AuthorEdit&quot;| author
+  author --&gt;|&quot;模型写编辑&quot;| edits
+  ops --&gt;|&quot;复制后改一处&quot;| dir
+  edits --&gt; dir
+  dir --&gt; chk
+  chk --&gt;|&quot;通过才预演&quot;| search
+  search --&gt;|&quot;过发布门槛&quot;| rel
+  rel --&gt; rec
+  rec --&gt; enter
+  enter --&gt;|&quot;验证通过&quot;| pf
+  pf --&gt; real
+</pre></figure>
+<p>数据在本包里只有一种形态：<strong>策略目录</strong>。所有函数要么读它（<code>load_workflow</code>、<code>load_params</code>、<code>tools_used</code>），要么在内存里改它的 workflow 字典再写回（<code>set_literal</code>、<code>add_retry</code>、<code>graft</code>、各个编辑操作），要么返回关于它的判断（检查返回问题列表，<code>chains</code> 返回路线）。算子总是先把父目录整个复制到子目录再改，父目录永远不变；<code>edits.apply</code> 则在调用方给的草稿目录上原地改，出了问题由调用方丢掉草稿。</p>
+<p>恢复这一侧还有两件可选的东西。<code>manifests.json</code> 是<strong>契约</strong>：用任务角色写每个子图开始前需要什么事实成立、成功后让什么成立或不再成立，比如抓取需要 <code>!held(?object)</code>、给出 <code>held(?object)</code>；有了它，<code>manifest.plans</code> 能不跑仿真、只在事实上搜出回到正轨的子图链。<strong>恢复库</strong>（portfolio）按“缺口”（失败时目标需要但没成立的事实）而不是按节点索引恢复，真机在线运行时可以按当时看到的事实查表。demo 没有契约，恢复库也是空的。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<h3 id="viperpolicygraph.py"><code>viper/policy/graph.py</code><a class="anchor" href="#viperpolicygraph.py" aria-label="本节链接">#</a></h3>
+<h4 id="setliteralworkflow-ref-valuegraph.py119"><code>set_literal(workflow, ref, value)</code>（<code>graph.py:119</code>）<a class="anchor" href="#setliteralworkflow-ref-valuegraph.py119" aria-label="本节链接">#</a></h4>
+<p>按引用把一个节点输入的字面量改成新值，原地修改 workflow 字典；它和 <code>get_literal</code> 都先由私有的 <code>_inputs</code> 把 <code>grasp_sg/plan.offset_mm</code> 拆成那个节点的 <code>inputs</code> 字典和输入名。它只能改已有的输入，不能新增，引用不存在就抛 <code>KeyError</code>，这样拼错引用时不会悄悄多出一个没人读的输入。<code>ParamStep</code> 和编辑 <code>set</code> 都靠它落值。</p>
+<h4 id="toolsusedgraphgraph.py148"><code>tools_used(graph)</code>（<code>graph.py:148</code>）<a class="anchor" href="#toolsusedgraphgraph.py148" aria-label="本节链接">#</a></h4>
+<p>静态列出一个策略可能调用的全部工具，返回集合。它遍历顶层和子图里的所有节点，收集 <code>tool</code> 节点的工具和失败终点 <code>recovery</code> 里的工具；再用两个正则扫 <code>scripts/</code> 下所有 <code>.py</code> 文件，抓 <code>tool(&quot;...&quot;)</code> 调用和任何 <code>&quot;robot.xxx&quot;</code> 字符串。原则是宁多勿少：漏数一个工具可能让作弊策略上真机，多数一个最多误拒一个候选；代价是用变量拼工具名的脚本抓不到，没被任何节点引用的旧脚本也会被算进去。</p>
+<h3 id="viperpolicychecks.py"><code>viper/policy/checks.py</code><a class="anchor" href="#viperpolicychecks.py" aria-label="本节链接">#</a></h3>
+<h4 id="toolcheck.callself-graphchecks.py62"><code>ToolCheck.__call__(self, graph)</code>（<code>checks.py:62</code>）<a class="anchor" href="#toolcheck.callself-graphchecks.py62" aria-label="本节链接">#</a></h4>
+<p><code>ToolCheck</code> 构造时记下允许集合（孪生与真机工具的交集）和两边都由技能库服务的工具包名（比如 <code>owlv2</code>），都转成冻结集合。调用时取 <code>tools_used(graph)</code> 减去允许集合，对剩下的每个工具，前缀在服务列表里就放行，否则产出一条 <code>calls &lt;工具&gt;, which the robot and the twin do not both provide</code>。这是从仿真到真机的一道硬闸门，不依赖任何人记得“别用那个工具”。</p>
+<h4 id="allofcheckschecks.py71"><code>all_of(*checks)</code>（<code>checks.py:71</code>）<a class="anchor" href="#allofcheckschecks.py71" aria-label="本节链接">#</a></h4>
+<p>把多个检查串成一个：返回的内层函数 <code>combined</code> 依次调用每个检查，第一个非空结果直接返回，全部为空才返回空列表。发布里的顺序是 <code>workflow_check</code>（文件在不在、能否解析、版本是否为 3、有没有节点）、<code>ToolCheck</code>、<code>hub.check</code>。短路让后面的检查可以假设前面已经成立，比如 <code>ToolCheck</code> 不必处理文件坏掉的情况。</p>
+<h3 id="viperpolicyrewrites.py"><code>viper/policy/rewrites.py</code><a class="anchor" href="#viperpolicyrewrites.py" aria-label="本节链接">#</a></h3>
+<h4 id="addretryworkflow-subgraph--maxattempts3rewrites.py36"><code>add_retry(workflow, subgraph, *, max_attempts=3)</code>（<code>rewrites.py:36</code>）<a class="anchor" href="#addretryworkflow-subgraph--maxattempts3rewrites.py36" aria-label="本节链接">#</a></h4>
+<p>在工作流放弃之前给子图多一次尝试，原地修改，返回有没有改。它用 <code>attempts</code> 找出运行该子图的所有步骤，已有 3 次、或者没有任何尝试通往失败终点就返回 <code>False</code>；否则从后往前找到放弃点，深拷贝它（同一个子图、同样的路由）成新步骤 <code>grasp_retry1</code>，再把放弃点通往失败终点的出口改指向新步骤。新旧步骤跑同一个子图，调参会同时作用于两次尝试；复制路由保证多次调用会串成一条链。</p>
+<h3 id="viperpolicyoperators.py"><code>viper/policy/operators.py</code><a class="anchor" href="#viperpolicyoperators.py" aria-label="本节链接">#</a></h3>
+<h4 id="paramstep.callself-parent-runs-childoperators.py72"><code>ParamStep.__call__(self, parent, runs, child)</code>（<code>operators.py:72</code>）<a class="anchor" href="#paramstep.callself-parent-runs-childoperators.py72" aria-label="本节链接">#</a></h4>
+<p>复制父目录到子目录，挪动一个可调参数。它跳过作用域外和受保护的参数，对其余每个参数算候选新值：当前值加减步长的 1、2、4 倍，夹到范围内，去掉等于原值的。然后用 <code>blame.clusters(runs)</code> 取排第一的归因，三级回退选参数：签名正好是节点名就只改那个节点的；否则改那个子图的；再没有就在全部参数里选。最后随机挑一个参数和一个值写入；每个子代只改一个数，搜索器的配对检验就能把成功率变化归到这一个改动上。</p>
+<h4 id="retry.callself-parent-runs-childoperators.py126"><code>Retry.__call__(self, parent, runs, child)</code>（<code>operators.py:126</code>）<a class="anchor" href="#retry.callself-parent-runs-childoperators.py126" aria-label="本节链接">#</a></h4>
+<p>按归因簇从多到少遍历，对作用域内第一个能加重试的子图调 <code>add_retry</code>，成功就复制目录、保存改后的图并返回 <code>True</code>，一个都加不上返回 <code>False</code>。它的类属性 <code>deterministic = True</code>：同一父策略总得到同一子策略，搜索器对同一父策略只问一次。它不需要模型也不需要参数，是最便宜的结构编辑。</p>
+<h4 id="authoredit.callself-parent-runs-childoperators.py153"><code>AuthorEdit.__call__(self, parent, runs, child)</code>（<code>operators.py:153</code>）<a class="anchor" href="#authoredit.callself-parent-runs-childoperators.py153" aria-label="本节链接">#</a></h4>
+<p>把父目录复制到子目录，然后调 <code>author.edit(child, kind=self.name, failures=describe(runs))</code>，让作者在副本上原地改，作者返回 <code>False</code> 表示没改。它的 <code>name</code> 就是编辑种类，所以同一个作者在 bandit 里占 <code>script</code>、<code>recovery</code>、<code>topology</code> 三只臂。复制在算子里做，作者写坏了也伤不到父策略。</p>
+<h3 id="viperpolicyedits.py"><code>viper/policy/edits.py</code><a class="anchor" href="#viperpolicyedits.py" aria-label="本节链接">#</a></h3>
+<h4 id="applygraph-edits-library--ops-codefalse-armsedits.py250"><code>apply(graph, edits, library, *, ops, code=False, arms=())</code>（<code>edits.py:250</code>）<a class="anchor" href="#applygraph-edits-library--ops-codefalse-armsedits.py250" aria-label="本节链接">#</a></h4>
+<p>按顺序把模型给的一组编辑做到草稿目录上，返回问题列表。空回复或超过 4 个编辑直接拒；每个编辑的 <code>op</code> 必须在本种类允许的集合 <code>OPS[kind]</code> 里，再分派给 <code>_set</code>、<code>_graft</code> 等 7 个实现，缺字段或无法构造的错误都变成 <code>edit 2 (route): ...</code> 这样带编号的问题。例如把 <code>offset_mm</code> 设成 50 会得到 <code>is outside its range [-20.0, 20.0]</code>。一个编辑失败后，后面的编辑仍在改了一半的图上继续并被保存，所以调用方必须丢掉有问题的草稿。</p>
+<h4 id="checkgraphedits.py405"><code>check(graph)</code>（<code>edits.py:405</code>）<a class="anchor" href="#checkgraphedits.py405" aria-label="本节链接">#</a></h4>
+<p>检查编辑语言承诺的结构性质：每个步骤引用的子图存在，每个出口都有去处且去处是节点，子图声明的输入有别的步骤提供或被绑定，脚本文件存在，从开始至少能到一个成功终点。模型作者先跑它，再跑发布的组合检查。它只看顶层，不查子图内部的边，也不查每个步骤是否可达。</p>
+<h3 id="viperpolicyrecovery.py"><code>viper/policy/recovery.py</code><a class="anchor" href="#viperpolicyrecovery.py" aria-label="本节链接">#</a></h3>
+<h4 id="siteworkflow-subgraphrecovery.py261"><code>site(workflow, subgraph)</code>（<code>recovery.py:261</code>）<a class="anchor" href="#siteworkflow-subgraphrecovery.py261" aria-label="本节链接">#</a></h4>
+<p>返回该子图的恢复应该拼在哪个步骤上：对它的最后一次尝试中有出口通到失败终点的那个，没有就返回 <code>None</code>。在 n0027 上 <code>site(w, &quot;grasp_sg&quot;)</code> 是 <code>grasp_again</code>，因为 <code>grasp</code> 失败去的是重试而不是终点。恢复目标用归因的子图部分调它，把失败状态按放弃点分组，每组搜一段恢复。</p>
+<h4 id="chainsworkflow-subgraphrecovery.py276"><code>chains(workflow, subgraph)</code>（<code>recovery.py:276</code>）<a class="anchor" href="#chainsworkflow-subgraphrecovery.py276" aria-label="本节链接">#</a></h4>
+<p>列出子图失败后值得尝试的恢复链和各自的交还点。对 <code>branches</code> 给出的每条“全走成功出口”的路线，从该子图的位置往前逐个取起点；起点子图不能声明输入，因为恢复从运行停下的地方开始，上游没人能给它供输入。每条路线得到从短到长的尾巴，多条路线轮流出链。n0027 上 <code>chains(w, &quot;place_sg&quot;)</code> 给出 <code>[place_sg]</code>、<code>[grasp_sg, place_sg]</code>、<code>[perceive_sg, grasp_sg, place_sg]</code> 三条，交还点都是 <code>done</code>。</p>
+<h4 id="graftworkflow-at-chain-tag--back-params-...recovery.py145"><code>graft(workflow, at, chain, tag, *, back, params=(), ...)</code>（<code>recovery.py:145</code>）<a class="anchor" href="#graftworkflow-at-chain-tag--back-params-...recovery.py145" aria-label="本节链接">#</a></h4>
+<p>在放弃点 <code>at</code> 失败后运行链的副本，最后一个副本成功后去 <code>back</code>，返回副本步骤名和改名后的参数（参数由调用方写进 <code>params.json</code>）。副本子图名是 <code>&lt;tag&gt;_&lt;原名&gt;</code>；每个副本的出口里，非成功值一律去放弃点原来的失败去向，所以恢复最多跑一次；成功值去下一个副本，最后一个去 <code>back</code>。参数前缀换成副本名、范围和步长照抄，最后把 <code>at</code> 的失败出口改指向第一个副本。<code>at</code> 没有通往失败终点的出口，或 <code>back</code> 不是顶层节点，都抛 <code>ValueError</code>。</p>
+<h4 id="enterworkflow-noderecovery.py379"><code>enter(workflow, node)</code>（<code>recovery.py:379</code>）<a class="anchor" href="#enterworkflow-noderecovery.py379" aria-label="本节链接">#</a></h4>
+<p>让图从顶层步骤 <code>node</code> 开始：把 <code>START</code> 出发的边都改指向它，删掉从它到不了的非终点步骤、端点已不存在的边和不再被引用的子图。恢复目标用它给每个恢复生成“从入口开始”的小图；仿真从失败时的世界状态起跑这张小图，就是在演练恢复，入口之前的步骤删掉后图仍能通过校验。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p>策略是一个可以比对的目录，值只存在 <code>workflow.json</code> 一处，所以每次改动都是一个清楚的目录差异，搜索器判重、恢复库做条目标识都建立在这一点上。便宜的静态检查放在昂贵的预演之前，工具交集把读仿真真值这类作弊挡在运行之前。归因决定往哪改、统计检验决定留不留，恢复则是只挂在失败出口上的副本，名义行为不变、恢复最多跑一次。</p>
+<p>主要局限有几处。编辑 <code>insert</code> 的 <code>after</code> 分支改的是路由的副本、没写回，插入的步骤不可达，而 <code>apply</code> 和 <code>check</code> 都不报错。恢复副本的参数没带上 <code>guarded</code> 标记，受保护参数的副本会变成可调。<code>check</code> 只看顶层，不查可达性和没有次数上限的环。<code>ParamStep</code> 是方向随机的一维游走，不用历史结果，整数参数也会被写成浮点数。demo 没有契约，玩具仿真也不报告失败状态，恢复和恢复库在 demo 里没有真正跑起来。</p>
+<p>改进上，第一步是修掉上面两个漏洞，再加性质测试：对随机图施加每种编辑，断言每个出口有去处、每个步骤可达、保护参数的值和标记不变。第二步是把 <code>ParamStep</code> 换成有记忆的局部优化，比如对被怪罪子图的少数参数做贝叶斯优化或 CMA-ES，并让 <code>tools_used</code> 改用语法树、只扫被引用的脚本；更进一步可以从运行记录的事实快照里学出候选契约，让没有手写契约的任务也能规划恢复。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch03.html"><small>上一章</small><span>第 03 章 搜索引擎与统计门槛</span></a><a class="next" href="ch05.html"><small>下一章</small><span>第 05 章 孪生重建门槛 look</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1策略目录与-gap-图" data-target="概念-1策略目录与-gap-图">概念 1：策略目录与 GaP 图</a></li><li class="l3"><a href="#概念-2字面量与可调参数" data-target="概念-2字面量与可调参数">概念 2：字面量与可调参数</a></li><li class="l3"><a href="#概念-3工具交集检查" data-target="概念-3工具交集检查">概念 3：工具交集检查</a></li><li class="l3"><a href="#概念-4算子与编辑语言" data-target="概念-4算子与编辑语言">概念 4：算子与编辑语言</a></li><li class="l3"><a href="#概念-5放弃点恢复链与拼接" data-target="概念-5放弃点恢复链与拼接">概念 5：放弃点、恢复链与拼接</a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#viperpolicygraph.py" data-target="viperpolicygraph.py"><code>viper/policy/graph.py</code></a></li><li class="l3"><a href="#viperpolicychecks.py" data-target="viperpolicychecks.py"><code>viper/policy/checks.py</code></a></li><li class="l3"><a href="#viperpolicyrewrites.py" data-target="viperpolicyrewrites.py"><code>viper/policy/rewrites.py</code></a></li><li class="l3"><a href="#viperpolicyoperators.py" data-target="viperpolicyoperators.py"><code>viper/policy/operators.py</code></a></li><li class="l3"><a href="#viperpolicyedits.py" data-target="viperpolicyedits.py"><code>viper/policy/edits.py</code></a></li><li class="l3"><a href="#viperpolicyrecovery.py" data-target="viperpolicyrecovery.py"><code>viper/policy/recovery.py</code></a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 06 章 评审、勘测、孪生、任务 · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="06" data-prev="ch05.html" data-next="ch07.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 06 章 · 评审、勘测、孪生、任务</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li class="active"><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 06 章 · 约 14 分钟</div>
+<h1>06 · 评审、勘测、孪生与任务四个目标</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：勘测和孪生怎样把测量与修正叠成仿真副本；视觉大模型评审的每条意见怎样被对账、再路由到一个确定的输入；任务门槛为什么只依赖 <code>facts.json</code>，检查哪三件事。
+<strong>对应代码</strong>：<code>viper/stages/</code> 下的 <code>survey.py</code>、<code>twin.py</code>、<code>critic.py</code>、<code>task.py</code></p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p>闭环 survey、twin、task、release、recoveries、real 的前三个目标都在这一章，外加孪生门槛里最复杂的一块：视觉大模型评审（critic）。它们回答一个问题：开始搜索策略之前，怎样确信孪生和真实工作台长得一样，任务又是能判定的目标？</p>
+<p>勘测让机器人先看一遍工作台，存下测量值、照片、RGB-D 帧（彩色加深度）和关节角。孪生把 brief 的估计、勘测和修正交给仿真器搭出副本，再从真实相机的位姿渲染一张和照片比。<a href="ch05.html" class="xref">第 05 章</a>的度量比对只量任务物体；“孪生少一条手臂”这类事由评审发现。任务则让作者把指令写成可判定的 <code>task.json</code>。</p>
+<p>没有这一层，孪生只能从猜测出发，模型的一句幻觉也可能改坏孪生。本章的原则是：评审只给线索，数由传感器给，一切修改都是“往某个输入追加一条”。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1勘测结果-survey.json">概念 1：勘测结果 <code>survey.json</code><a class="anchor" href="#概念-1勘测结果-survey.json" aria-label="本节链接">#</a></h3>
+<p>勘测目标的产物。核心字段是 <code>measured</code>（测量值）、<code>covered</code>（测到了哪些量）、<code>asked</code>（被要求测哪些）、<code>can</code>（能测哪些）；有相机时还有 <code>views</code>，存每个相机的照片、位姿、物体掩码、RGB-D 帧和关节角。它让孪生从测量出发，<code>views</code> 还是渲染比对的基准。</p>
+<h3 id="概念-2布景scenery">概念 2：布景（scenery）<a class="anchor" href="#概念-2布景scenery" aria-label="本节链接">#</a></h3>
+<p>孪生里任务物体以外的环境，分五组：支撑面 <code>support</code>、背景 <code>backdrops</code>（墙、窗）、机械臂 <code>arms</code>、干扰物 <code>distractors</code>、任务物体外观 <code>appearance</code>。单位是米，颜色是 0–255 的 <code>rgb</code>。新东西要有必需字段才画得出：桌子要 <code>x_m</code>、<code>y_m</code>，墙要 <code>side</code>、<code>distance_m</code>。布景错了，遮挡和碰撞都会错，它是评审修正的主要落脚点。</p>
+<h3 id="概念-3评审差异与对账">概念 3：评审、差异与对账<a class="anchor" href="#概念-3评审差异与对账" aria-label="本节链接">#</a></h3>
+<p>评审是机器人提供的一个或多个视觉大模型（provider）。每轮每个相机给它们看一个图对：真实照片和孪生同位姿的渲染图。回答里每条差别是一个 <code>Difference</code>：哪个东西、哪种差别（缺失、多余、位姿、尺寸、颜色、纹理、背景）、在照片的哪里、证据、可直接用的修正值。几个评审说的同一条要合并（对账）；有两个以上评审作答时，至少两个提到才算“被证实”，否则永远不能卡门。</p>
+<h3 id="概念-4评审路由">概念 4：评审路由<a class="anchor" href="#概念-4评审路由" aria-label="本节链接">#</a></h3>
+<p>每条差异按固定顺序试 10 条路，取第一条成立的。会追加输入的三条是：<code>twin_fixes</code>（评审给了能直接用的值）、<code>perception_fixes</code>（不动机器人，在已录的帧里测或换方法重测）、<code>survey_requests</code>（让机器人再看一眼）。本体差异 <code>embodiment</code> 视情况写前两者之一；<code>metric</code>、<code>dropped</code>、<code>explained</code>、<code>needs_look</code>、<code>undecided</code>、<code>unrouted</code> 只记录不追加。</p>
+<h3 id="概念-5相关卡门和轮数上限">概念 5：相关、卡门和轮数上限<a class="anchor" href="#概念-5相关卡门和轮数上限" aria-label="本节链接">#</a></h3>
+<p>只有任务碰得到的东西能卡住孪生门槛：任务物体、它所在的支撑面（外观除外）、声明过的工作区障碍物。路由和卡门是两回事：能修的都会修，卡门只决定“没东西可路由时能否通过”。孪生自带一个小循环，最多 <span class="math-inline">1 + 2 + 2 + 2 = 7</span> 次，三个 2 分别是再看、换方法重测、评审路由的默认轮数上限。</p>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p>例子是一条让评审走遍各条路由的测试。玩具工作台上有后墙、两条机械臂、一台笔记本，和一个被左臂挡住、只露橙色边的线缆盘。brief 只猜了一张 10 米见方的桌子、没有关节角的左臂和笔记本。机器人有俯视相机 <code>top</code> 和两个脚本评审。</p>
+<ol>
+<li><strong>装配。</strong> <code>viper/pipeline.py</code> 用 <code>critics_of</code> 取出评审。勘测依赖 <code>survey_requests</code>；孪生依赖 brief、勘测、<code>twin_fixes</code>、<code>perception_fixes</code>，带 7 次的循环；任务只依赖 brief 和 <code>twin/facts.json</code>。</li>
+<li><strong>第 1 次勘测。</strong> <code>SurveyRecipe.make</code> 调机器人的 <code>survey</code>，存下 <code>top</code> 的照片、RGB-D 帧和关节角（左臂 <code>[0.0, 0.6]</code>，右臂 <code>[0.0, 0.9]</code>），测到 6 个量，如 <code>plate_size_mm</code> 为 96.09。<code>accept</code> 通过。</li>
+<li><strong>第 1 次孪生。</strong> <code>TwinRecipe.make</code> 把勘测作为第一条修正建孪生，布景就是 brief 的猜测。度量比对中 <code>plate</code> 的 IoU（交并比）0.999、<code>red_cube</code> 为 1.0，任务物体都对；接着 <code>look.criticise</code> 问两个评审。</li>
+<li><strong>评审作答。</strong> <code>gemini</code> 说 5 条：后墙缺失（给了完整的墙）、右臂缺失、左臂位姿不对、桌子尺寸不对、线缆盘缺失（只给了点 <code>[272.0, 736.5]</code>）。<code>astra</code> 多说一条“笔记本缺失”。对账后共 6 条，笔记本未被证实。</li>
+<li><strong>路由。</strong> 后墙值齐全，走 <code>twin_fixes</code>；两条手臂按录下的关节补右臂、改左臂，也进 <code>twin_fixes</code>；桌子有框、帧里有深度，走 <code>perception_fixes</code>；线缆盘只有一个点量不出范围，机器人能动，走 <code>survey_requests</code>；孪生在 <code>[52.2, 455.5, 184, 626.9]</code> 画着笔记本，与评审说的位置重叠，走 <code>dropped</code>。只有桌子卡门。</li>
+<li><strong>写回。</strong> <code>entries</code> 合并成每个输入一条（见下），门槛判失败。构建器循环调 <code>look.routes</code>，把三条追加为各输入目录下的 <code>0000.json</code>。</li>
+<li><strong>第 2 次勘测。</strong> 请求变了，勘测重建。机器人再看线缆盘，读出 <code>x_m [-0.36, -0.3]</code>、高 3 cm、橙色，写进 <code>scenery</code>。</li>
+<li><strong>第 2 次孪生。</strong> <code>_measured</code> 在 <code>top</code> 的帧里测出桌子 <code>x_m [-0.493, 0.487]</code>、<code>y_m [-0.347, 0.3]</code>（真值 <code>[-0.5, 0.5]</code>、<code>[-0.35, 0.3]</code>）。brief、勘测、评审、测量四层叠好后重建，评审都说一致，门槛通过。</li>
+<li><strong>任务。</strong> 作者读 <code>facts.json</code> 写出 <code>on(red_cube, plate)</code> 和 grasp、place 两个阶段，三项检查都过，构建键 <code>7aeeb185f7994827</code>。孪生重建了两次，<code>facts.json</code> 没变，任务不用重建。</li>
+</ol>
+<p>第 6 步的三条条目（节选）：</p>
+<div class="code"><div class="code-bar"><span>json</span><button class="copy" type="button">复制</button></div><pre class="hl"><code><span class="p">{</span><span class="nt">"twin_fixes"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"critic"</span><span class="p">,</span>
+<span class="w">                 </span><span class="nt">"scenery"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"backdrops"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"wall_back"</span><span class="p">,</span><span class="w"> </span><span class="nt">"side"</span><span class="p">:</span><span class="w"> </span><span class="s2">"back"</span><span class="p">,</span><span class="w"> </span><span class="nt">"distance_m"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.3</span><span class="p">}],</span>
+<span class="w">                             </span><span class="nt">"arms"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arm_right"</span><span class="p">,</span><span class="w"> </span><span class="nt">"joints"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.9</span><span class="p">]},</span>
+<span class="w">                                      </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arm_left"</span><span class="p">,</span><span class="w"> </span><span class="nt">"joints"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.6</span><span class="p">]}]}}],</span>
+<span class="w"> </span><span class="nt">"perception_fixes"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"critic"</span><span class="p">,</span>
+<span class="w">                       </span><span class="nt">"measure"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"thing"</span><span class="p">:</span><span class="w"> </span><span class="s2">"table"</span><span class="p">,</span><span class="w"> </span><span class="nt">"camera"</span><span class="p">:</span><span class="w"> </span><span class="s2">"top"</span><span class="p">,</span>
+<span class="w">                                    </span><span class="nt">"box"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">40.0</span><span class="p">,</span><span class="w"> </span><span class="mf">120.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1240.0</span><span class="p">,</span><span class="w"> </span><span class="mf">900.0</span><span class="p">],</span><span class="w"> </span><span class="nt">"what"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"extent"</span><span class="p">,</span><span class="w"> </span><span class="s2">"colour"</span><span class="p">]}]}],</span>
+<span class="w"> </span><span class="nt">"survey_requests"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"critic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"quantities"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"scenery"</span><span class="p">],</span>
+<span class="w">                      </span><span class="nt">"look"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"cable_reel"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"how"</span><span class="p">:</span><span class="w"> </span><span class="s2">"scenery"</span><span class="p">,</span><span class="w"> </span><span class="nt">"cameras"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"top"</span><span class="p">]}}}]}</span>
+</code></pre></div>
+<p>换个条件结局就不同：帧里没有深度、机器人又不能动时，桌子走 <code>needs_look</code>，<code>viper run</code> 以退出码 4 停下等机器人；若是回放录像，桌子走 <code>undecided</code>，不卡门，孪生通过。</p>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  sreq[&quot;survey_requests 再看请求&quot;] --&gt; sm[&quot;SurveyRecipe 勘测&quot;]
+  sm --&gt;|&quot;写出&quot;| sj[&quot;survey.json 测量值与录帧&quot;]
+  sj --&gt; tm[&quot;TwinRecipe.make 叠加修正并建孪生&quot;]
+  brief[&quot;brief 初步估计&quot;] --&gt; tm
+  tfix[&quot;twin_fixes 孪生修正&quot;] --&gt; tm
+  pfix[&quot;perception_fixes 录帧再测&quot;] --&gt; tm
+  tm --&gt; see[&quot;look.see 渲染与度量比对&quot;]
+  see --&gt; crit[&quot;critic 提问、对账、路由&quot;]
+  crit --&gt; ent[&quot;entries 每个输入至多一条&quot;]
+  ent -.-&gt;|&quot;门槛失败后追加&quot;| tfix
+  ent -.-&gt;|&quot;门槛失败后追加&quot;| pfix
+  ent -.-&gt;|&quot;门槛失败后追加&quot;| sreq
+  tm --&gt;|&quot;facts.json&quot;| task[&quot;TaskRecipe 写目标并检查&quot;]
+  brief --&gt; task
+</pre></figure>
+<p>实线是一次构建里的数据流，虚线是孪生门槛失败后循环写回的条目。评审从不直接改孪生文件，追加之后构建器发现勘测或孪生的构建键变了，在循环里重建它们；任务只读 <code>facts.json</code>，布景修正碰不到它。<code>critic.py</code> 是纯逻辑，不碰运行目录；机器人有没有相机和评审都靠探测，没有的照样能跑，只是孪生只建不比。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<h3 id="viperstagessurvey.py"><code>viper/stages/survey.py</code><a class="anchor" href="#viperstagessurvey.py" aria-label="本节链接">#</a></h3>
+<h4 id="surveyrecipe.makeself-ctx-outsurvey.py79"><code>SurveyRecipe.make(self, ctx, out)</code>（<code>survey.py:79</code>）<a class="anchor" href="#surveyrecipe.makeself-ctx-outsurvey.py79" aria-label="本节链接">#</a></h4>
+<p>读所有勘测请求，<code>asked</code> 取要测的量的并集。机器人不能勘测时写一个标明跳过的空勘测（<code>viper demo</code> 就是这样）；否则探测它能否接受“再看一眼”的请求，一并交过去。最后写 <code>survey.json</code>，额外记下 <code>asked</code> 和 <code>can</code>，让诊断知道哪些量能测而还没被要求测（<a href="ch07.html" class="xref">第 07 章</a>）。</p>
+<h4 id="surveyrecipe.acceptself-ctx-outsurvey.py143"><code>SurveyRecipe.accept(self, ctx, out)</code>（<code>survey.py:143</code>）<a class="anchor" href="#surveyrecipe.acceptself-ctx-outsurvey.py143" aria-label="本节链接">#</a></h4>
+<p>计算 <span class="math-inline">(\text{asked} \cap \text{can}) - \text{covered}</span>，非空就失败；通过时把测量值记进账本。它只对“能测而没测到”的量严格，所以要求看布景这种机器人本不能测的量不会让勘测永远过不了。</p>
+<h4 id="surveyfixsurveysurvey.py166"><code>survey_fix(survey)</code>（<code>survey.py:166</code>）<a class="anchor" href="#surveyfixsurveysurvey.py166" aria-label="本节链接">#</a></h4>
+<p>把勘测变成孪生的第一条修正，什么都没测到时返回 <code>None</code>。勘测排在修正列表最前面，等于最老的修正，诊断后来写进 <code>twin_fixes</code> 的值自然覆盖它；仿真器只需理解“一串修正按顺序叠加”这一种格式。</p>
+<h3 id="viperstagestwin.py"><code>viper/stages/twin.py</code><a class="anchor" href="#viperstagestwin.py" aria-label="本节链接">#</a></h3>
+<h4 id="twinrecipe.makeself-ctx-outtwin.py85"><code>TwinRecipe.make(self, ctx, out)</code>（<code>twin.py:85</code>）<a class="anchor" href="#twinrecipe.makeself-ctx-outtwin.py85" aria-label="本节链接">#</a></h4>
+<p>本章的主干。<code>perception_fixes</code> 被分成要换用的测量方法和要在录帧里测的规格；需要时先让机器人从已存的帧重测，再按勘测、<code>twin_fixes</code>、录帧测量层的顺序调 <code>build_twin</code>，然后调 <code>look.see</code> 跑重建门槛（<a href="ch05.html" class="xref">第 05 章</a>）。门槛带范围通过时，再带范围建一次。所有结果都写进本次构建目录，可完整复查。</p>
+<h4 id="measuredsurvey-surveydir-asked-out-groundtwin.py313"><code>_measured(survey, survey_dir, asked, out, ground)</code>（<code>twin.py:313</code>）<a class="anchor" href="#measuredsurvey-surveydir-asked-out-groundtwin.py313" aria-label="本节链接">#</a></h4>
+<p>对每条规格调 <code>frames.measure</code>，在录帧的框里量颜色，或把有深度的像素反投影成三维点量范围，返回可追加到修正列表的布景层。测出的墙若比桌边还近 5 cm 以上，说明框里其实是桌面，当作测不出；测不出就不加层。</p>
+<h3 id="viperstagescritic.py"><code>viper/stages/critic.py</code><a class="anchor" href="#viperstagescritic.py" aria-label="本节链接">#</a></h3>
+<h4 id="critiquepair-criticscritic.py1191"><code>critique(pair, critics)</code>（<code>critic.py:1191</code>）<a class="anchor" href="#critiquepair-criticscritic.py1191" aria-label="本节链接">#</a></h4>
+<p>用同一段提示词依次问每个评审，真实照片在前、渲染图在后，回答交给 <code>parse</code> 宽容地读出 JSON。提示词告诉模型孪生里有什么、叫什么，并要求不要编图上看不出的数，比如墙的距离。某个评审出错就记下继续问。</p>
+<h4 id="reconcilecritiquescritic.py528"><code>reconcile(critiques)</code>（<code>critic.py:528</code>）<a class="anchor" href="#reconcilecritiquescritic.py528" aria-label="本节链接">#</a></h4>
+<p>合并同一相机上几个评审的差异：名字相同或互相包含，或种类相同且框的交并比至少 0.5，就算同一条。作答评审多于一个时，被证实的条件是至少两个评审提到。局限是只剩一个评审作答时，它说的都算被证实。</p>
+<h4 id="routeitem-ctxcritic.py559"><code>route(item, ctx)</code>（<code>critic.py:559</code>）<a class="anchor" href="#routeitem-ctxcritic.py559" aria-label="本节链接">#</a></h4>
+<p>按顺序试 10 条路，返回填好路由和理由的新差异：本体交给 <code>_embodiment</code>；任务物体的位姿尺寸以度量为准；孪生画着或掩码看见的“缺失”丢弃；落在已有范围内算已解释；多余的写删除；评审的值齐全就改孪生；剩下的交给 <code>_measure</code> 去测。这个顺序就是证据强弱，模型是最弱的证人。</p>
+<h4 id="embodimentitem-ctxcritic.py698"><code>_embodiment(item, ctx)</code>（<code>critic.py:698</code>）<a class="anchor" href="#embodimentitem-ctxcritic.py698" aria-label="本节链接">#</a></h4>
+<p>处理本体差异，永不卡门。孪生缺这条臂，按录下的关节补上；渲染的关节与录下的差超过 0.05 弧度，改用录下的；关节对了但已知点偏超过 20 像素，请求重新标定；夹爪开合不管。手臂姿态来自关节编码器，不是感知问题。</p>
+<h4 id="againitem-ctx-quantity-need-thingscritic.py817"><code>_again(item, ctx, quantity, need, things)</code>（<code>critic.py:817</code>）<a class="anchor" href="#againitem-ctx-quantity-need-thingscritic.py817" aria-label="本节链接">#</a></h4>
+<p><code>_measure</code> 在录帧里测不了时调它。机器人还有没试过的测量方法，就走 <code>perception_fixes</code> 换方法重测；否则现在能看走 <code>survey_requests</code>，回放走 <code>undecided</code>，暂时不能看走 <code>needs_look</code>，根本不能看走 <code>unrouted</code>。不动机器人更便宜，所以先换方法。</p>
+<h4 id="entriesdifferencescritic.py661"><code>entries(differences)</code>（<code>critic.py:661</code>）<a class="anchor" href="#entriesdifferencescritic.py661" aria-label="本节链接">#</a></h4>
+<p>把要追加的差异按输入合并，每个输入每轮至多一条，布景按组合并。这样账本清楚，门槛也能数出评审已用了几轮。</p>
+<h3 id="viperstagestask.py"><code>viper/stages/task.py</code><a class="anchor" href="#viperstagestask.py" aria-label="本节链接">#</a></h3>
+<h4 id="taskrecipe.acceptself-ctx-outtask.py52"><code>TaskRecipe.accept(self, ctx, out)</code>（<code>task.py:52</code>）<a class="anchor" href="#taskrecipe.acceptself-ctx-outtask.py52" aria-label="本节链接">#</a></h4>
+<p><code>make</code> 只是调作者的 <code>write_task(brief, facts)</code>，真正把关在这里。三项检查：目标 <code>goal</code> 非空；<code>stages_of</code> 能解析阶段，每个阶段有名字和谓词；提到的物体都在 <code>facts.json</code> 里。孪生里没有的物体在第三项被拒。局限是只核对作者列出的物体，不解析目标字符串本身。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p>勘测先测，孪生按“勘测最老、修正在后”叠加，从测量出发。评审只负责指出“哪里、什么”，数由录帧、换方法重测或机器人再看来给，每条意见都变成往某个输入追加一条。任务只依赖 <code>facts.json</code>，孪生反复修正时它不动。</p>
+<p>主要局限：布景几何很粗，干扰物只是长方体；评审只看静态外观；模型输出靠提示词和后处理约束，字符串 <code>&quot;false&quot;</code> 会被当成“一致”；对账靠名字子串和单一阈值；调用串行、无缓存，成本只靠轮数上限控制。</p>
+<p>改进建议：一是强制结构化输出，并用开放词汇分割模型把评审的框落成掩码，作为第三个证人参与对账；二是按提示词和两张图的哈希缓存回答、并发调用，同时把干扰物升级为检索或重建的网格资产，仍由本章的门槛把关。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch05.html"><small>上一章</small><span>第 05 章 孪生重建门槛 look</span></a><a class="next" href="ch07.html"><small>下一章</small><span>第 07 章 发布、恢复、真机、诊断</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1勘测结果-survey.json" data-target="概念-1勘测结果-survey.json">概念 1：勘测结果 <code>survey.json</code></a></li><li class="l3"><a href="#概念-2布景scenery" data-target="概念-2布景scenery">概念 2：布景（scenery）</a></li><li class="l3"><a href="#概念-3评审差异与对账" data-target="概念-3评审差异与对账">概念 3：评审、差异与对账</a></li><li class="l3"><a href="#概念-4评审路由" data-target="概念-4评审路由">概念 4：评审路由</a></li><li class="l3"><a href="#概念-5相关卡门和轮数上限" data-target="概念-5相关卡门和轮数上限">概念 5：相关、卡门和轮数上限</a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#viperstagessurvey.py" data-target="viperstagessurvey.py"><code>viper/stages/survey.py</code></a></li><li class="l3"><a href="#viperstagestwin.py" data-target="viperstagestwin.py"><code>viper/stages/twin.py</code></a></li><li class="l3"><a href="#viperstagescritic.py" data-target="viperstagescritic.py"><code>viper/stages/critic.py</code></a></li><li class="l3"><a href="#viperstagestask.py" data-target="viperstagestask.py"><code>viper/stages/task.py</code></a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

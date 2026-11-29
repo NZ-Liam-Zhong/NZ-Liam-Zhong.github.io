@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 01 章 core 基础层 · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="01" data-prev="ch00.html" data-next="ch02.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 01 章 · core 基础层</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li class="active"><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 01 章 · 约 24 分钟</div>
+<h1>01 · viper/core/：地基层</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：VIPER 怎样用内容摘要算出构建键，做到“依赖没变就不重建”；运行目录里每个文件是谁写的、进程崩溃后怎么接着跑；发布门槛、搜索晋升和真机诊断背后的那几个统计公式。
+<strong>对应代码</strong>：<code>viper/core/</code>（重点是 <code>files.py</code>、<code>ledger.py</code>、<code>workspace.py</code>、<code>live.py</code>、<code>stats.py</code>、<code>ranges.py</code>、<code>scenery.py</code>）。</p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p>前言说 VIPER 像 <code>make</code>：每个目标记下自己依赖了什么，依赖的内容变了才重建。这句话要落到磁盘上，就得先约定一个工作目录：输入放在哪，每次构建的产物放在哪，怎么判断两次的依赖是不是“同一份内容”，做过的事记在哪，进程崩了以后从哪里接着来。<code>viper/core/</code> 就是这套约定的实现。<a href="ch02.html" class="xref">第 02 章</a>的构建器 <code>viper/build.py</code> 只是按顺序调用它。</p>
+<p>在 survey、twin、task、release、recoveries、real 这个闭环里，基础层不属于任何一个目标，而是每一步都在用的地基：每个目标开始前过一个检查点，用 <code>Workspace.key</code> 算构建键，用 <code>Workspace.commit</code> 提交；发布门槛用 Wilson 下界判断能不能上真机；真机失败后，诊断用两比例检验逐阶段比较真机和孪生，再用 <code>append_input</code> 把修正追加进输入，下一轮的构建键因此改变。</p>
+<p>除了“存储”，基础层还管“观察”和“数据模型”。<code>live.py</code> 给每次运行开一条直播通道，让直播页能看进度、能暂停和停止；<code>ranges.py</code> 表示孪生里测不准的量，<code>scenery.py</code> 把桌面、墙、干扰物这些布景一层层合并起来，<code>masks.py</code> 和 <code>frames.py</code> 供重建门槛比较轮廓、从照片里量布景。剩下几个文件负责和别的机器打交道（SSH 重试、调大模型），这一章略过。</p>
+<p>如果没有这一层，每个阶段都得自己决定文件放哪、自己判断要不要重做，闭环里“只重做受影响的部分”就无从谈起，崩溃恢复和多进程协作也会各写一套。它整体只用 Python 标准库，ffmpeg、Pillow 这些都是可选项。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1运行目录">概念 1：运行目录<a class="anchor" href="#概念-1运行目录" aria-label="本节链接">#</a></h3>
+<p>一次 VIPER 运行的全部状态都放在一个目录里，比如 <code>viper demo --out runs/demo</code> 的 <code>runs/demo/</code>。它的布局是：</p>
+<div class="code"><div class="code-bar"><span>text</span><button class="copy" type="button">复制</button></div><pre class="hl"><code>&lt;root&gt;/
+  inputs/&lt;name&gt;/&lt;entry&gt;.json   输入，只追加
+  targets/&lt;name&gt;/&lt;key16&gt;/      每次构建一个目录，建好后不再改
+  cache/&lt;name&gt;-&lt;key16&gt;.jsonl   构建被打断前已经做完的事
+  state.json                   每个目标“当前是哪次构建”
+  ledger.jsonl                 账本：输入、构建、路由，按时间顺序
+  live/                        直播通道
+</code></pre></div>
+<p>两条规矩：输入只追加（诊断往 <code>inputs/twin_fixes/</code> 里加 <code>0000.json</code>、<code>0001.json</code>，从不改旧的）；构建不可变（第二轮的孪生放进另一个目录，旧目录原封不动）。<code>state.json</code> 记“现在”，账本（ledger，一个只往后追加的 JSONL 文件，每行一个带 <code>time</code> 和 <code>kind</code> 的事件）记“历史”。所有路径都存相对路径，所以整个目录可以拷走、打包，在另一台机器上 <code>viper resume</code> 接着跑。</p>
+<h3 id="概念-2内容摘要和构建键">概念 2：内容摘要和构建键<a class="anchor" href="#概念-2内容摘要和构建键" aria-label="本节链接">#</a></h3>
+<p>内容摘要（digest）是对一个文件或一整个目录的字节算出的 SHA-256。目录摘要的算法是：把所有不以 <code>.</code> 开头的文件按相对路径排序，对每个文件依次喂入“相对路径、<code>\0</code>、字节数、<code>\0</code>、文件内容”。所以增删文件、改名、改内容都会让摘要变，修改时间和隐藏文件（比如写到一半的 <code>.xxx.partial</code>）不会。</p>
+<p>构建键（build key）是对下面这个值的规范 JSON 再算一次 SHA-256：</p>
+<div class="code"><div class="code-bar"><span>json</span><button class="copy" type="button">复制</button></div><pre class="hl"><code><span class="p">{</span><span class="nt">"needs"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"survey_requests"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e3b0c442…b855"</span><span class="p">},</span><span class="w"> </span><span class="nt">"target"</span><span class="p">:</span><span class="w"> </span><span class="s2">"survey"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6465f9516373bca7"</span><span class="p">}</span>
+</code></pre></div>
+<p>也就是“目标名、版本号、每个依赖的摘要”。依赖的字节变了，键就变；没变，键就一样。目标还可以声明“我不读 JSON 里的这几个顶层键”（<code>unread</code>），算摘要时先去掉它们，所以只改 brief 的 <code>settings</code> 不会让孪生重建。</p>
+<h3 id="概念-3构建记录和门槛结论">概念 3：构建记录和门槛结论<a class="anchor" href="#概念-3构建记录和门槛结论" aria-label="本节链接">#</a></h3>
+<p>门槛结论 <code>Verdict</code> 是门槛说的话：<code>ok</code>（过没过）、<code>reason</code>（没过的原因，一句人能照着做的话，比如 <code>real success 0.65 is below 0.8</code>）、<code>metrics</code>（门槛测到的数）。构建记录 <code>Record</code> 是“某个目标的某一次构建”：目标名、构建键、产物目录的摘要、产物目录、门槛结论。两者都不可变，存在 <code>state.json</code> 里，每个目标一条。</p>
+<p>为什么要把结论和记录绑在一起：构建器判断“新鲜”时要求键相同<strong>而且</strong>门槛通过。失败的构建照样留档，诊断要从里面读证据，但它永远不会被当成“已经建好”。</p>
+<h3 id="概念-4直播通道和检查点">概念 4：直播通道和检查点<a class="anchor" href="#概念-4直播通道和检查点" aria-label="本节链接">#</a></h3>
+<p>进程调用 <code>live.attach(run_dir)</code> 后，会在 <code>run_dir/live/</code> 下维护几个小文件：<code>log.jsonl</code>（所有 <code>viper.*</code> 日志，带结构化事件）、<code>now.json</code>（心跳：哪个进程、停在哪）、<code>control.json</code>（直播页希望它 <code>run</code>、<code>pause</code> 还是 <code>stop</code>）。检查点是代码里三个固定位置：闭环的每一轮、每个目标、搜索的每一轮。到检查点时进程读一次 <code>control.json</code>，<code>pause</code> 就原地等，<code>stop</code> 就抛 <code>Halted</code> 异常退出，已完成的构建全部保留。</p>
+<p>构建进程和直播页（<a href="ch09.html" class="xref">第 09 章</a>）是两个进程，它们之间没有 socket，也没有远程调用，只靠文件。任何一方崩溃，另一方读到的都是最后一次完整写入的状态。没有附着通道的进程（单元测试、库调用），检查点什么都不做。</p>
+<h3 id="概念-5范围">概念 5：范围<a class="anchor" href="#概念-5范围" aria-label="本节链接">#</a></h3>
+<p>范围（range）是一个测不准的量允许取的值。数值量写成 <code>[lo, hi]</code>，类别量写成候选列表，比如 <code>{&quot;red_cube_size_mm&quot;: [38.0, 42.5], &quot;ring1_colour&quot;: [&quot;red&quot;, &quot;orange&quot;]}</code>。机器人从几个视角看一眼，不可能把每个量都测准，所以孪生其实是“一族场景”，范围就是这一族的边界，策略必须在整个范围内都能成功。</p>
+<p>关键性质是抽样用实例名当随机种子：同一个实例每次抽到的值完全相同，两个策略面对的是同一个世界，才能做配对比较（<a href="ch03.html" class="xref">第 03 章</a>）。</p>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p>仓库自带的 <code>viper demo</code> 是一个玩具世界：把 40 mm 红方块放到盘子上，brief 说机械臂末端偏差 0 mm，“真机”实际偏了 7 mm。这一节只盯着运行目录，看两轮里每一步是哪个基础层函数在干活。</p>
+<ol>
+<li><strong>打开运行目录。</strong> 命令行的 <code>_execute</code> 执行 <code>Workspace(out)</code>：建目录，打开账本（只建父目录，还不建文件）；如果 <code>state.json</code> 已存在，就把每条记录读回内存。</li>
+<li><strong>写入 brief。</strong> <code>ws.put_input(&quot;brief&quot;, &quot;brief&quot;, brief)</code> 校验名字后调用 <code>write_json</code>：先写隐藏的 <code>.brief.json.partial</code>，再用 <code>os.replace</code> 原子地换成 <code>inputs/brief/brief.json</code>（151 字节），然后账本追加第 1 行 <code>{&quot;kind&quot;: &quot;input&quot;, &quot;input&quot;: &quot;brief&quot;, ...}</code>。如果文件已存在且内容相同，什么都不写。</li>
+<li><strong>接上直播通道。</strong> <code>live.attach</code> 把 <code>control.json</code> 重置成 <code>run</code>（上一个进程收到的 <code>stop</code> 不会带过来），把日志处理器挂到 <code>viper</code> logger 上，写第一版 <code>now.json</code>。</li>
+<li><strong>第 1 轮，survey。</strong> 构建器先 <code>live.checkpoint(round=1)</code>，再 <code>checkpoint(target=&quot;survey&quot;)</code>。<code>ws.key</code> 对依赖 <code>survey_requests</code> 算摘要：这是个空目录，摘要等于空字节串的 SHA-256 <code>e3b0c442…</code>，构建键是 <code>7b00c875af3adda1…</code>。<code>ws.fresh</code> 发现没有记录，返回假。<code>ws.scratch</code> 建出隐藏目录 <code>targets/survey/.7b00c875af3adda1.partial/</code>，配方往里写 <code>survey.json</code>，门槛通过。<code>ws.commit</code> 把它改名成 <code>targets/survey/7b00c875af3adda1/</code>，算产物摘要，原子重写 <code>state.json</code>，账本追加一行 <code>build</code>。</li>
+<li><strong>twin 和 task。</strong> 孪生依赖 <code>brief</code>、<code>survey/survey.json</code>（单个文件）和 <code>twin_fixes</code>，按偏差 0 搭好，覆盖范围 <code>[-2.5, 2.5]</code>。任务只依赖孪生产物里的一个文件 <code>twin/facts.json</code>，内容是 <code>{&quot;objects&quot;: [&quot;red_cube&quot;, &quot;plate&quot;]}</code>。这个细节是第 2 轮的伏笔。</li>
+<li><strong>release。</strong> 搜索每轮开始过一次 <code>checkpoint(search_round=…)</code>，每跑完一次 rollout 就往 <code>cache/release-306af29b34f0991a.jsonl</code> 追加一行，进程被杀后同一个键重建时直接读回。加了恢复分支的候选 <code>n0003</code> 在 24 个训练实例上 3 胜 0 负，<code>sign_test(3, 0) = 0.125 ≤ 0.25</code>，过了筛选；在 100 个门槛实例上 26 胜 0 负 74 平，<span class="math-inline">2^{-26} \approx 1.49\times10^{-8}</span>，晋升。发布门槛 <code>wilson_lower(94, 100) = 0.8752 ≥ 0.8</code>，通过。</li>
+<li><strong>real 失败也提交。</strong> 真机 20 次成功 13 次，门槛返回 <code>Verdict(False, &quot;real success 0.65 is below 0.8&quot;, ...)</code>。构建器<strong>先</strong> <code>commit</code> 再看 <code>ok</code>，所以失败的构建同样被改名、登记进 <code>state.json</code>（<code>ok: false</code>）、记进账本。这样安排是有意的：诊断需要的证据，也就是这 20 次真机回合的记录，就躺在这个失败的构建目录里；而 <code>fresh</code> 要求门槛通过，下一轮它一定会被重做，不会被误当成已经建好。</li>
+<li><strong>诊断。</strong> 诊断用 <code>ws.record(&quot;real&quot;)</code> 拿到这次失败的构建。抓取阶段真机 13/20、孪生 95/100，<code>two_prop_p</code> 算出单侧 p 值约 <span class="math-inline">2.2\times10^{-5}</span>（四舍五入到 4 位显示成 0.0），判为 S。20 个回合测到的偏差中位数是 6.509 mm，不在 <code>[-2.5, 2.5]</code> 里；<code>spread</code> 算出它们的中位绝对偏差折合标准差 1.1456。<code>_route</code> 调 <code>ws.append_input(&quot;twin_fixes&quot;, ...)</code>，写出 359 字节的 <code>inputs/twin_fixes/0000.json</code>，里面有 <code>measured</code> 6.509 和 <code>doubt</code> 1.1456。</li>
+<li><strong>第 2 轮。</strong> 同样的调用，不同的结果。survey 的依赖还是空目录，键仍是 <code>7b00c875…</code>，记录通过，跳过。<code>twin_fixes</code> 目录多了一个文件，摘要变了，孪生的键变成 <code>87644a6d515df459…</code>，重建到新目录，旧目录原封不动。task 依赖的 <code>facts.json</code> 换了路径但字节没变，键仍是 <code>65ad0a0d…</code>，跳过。这就是“改偏差不影响任务定义”在代码里的样子：任务只依赖一个文件，那个文件的字节没变，它就不必重做。release 依赖整个孪生，孪生的产物摘要变了，它的键也变了；搜索把第 1 轮的发布当成额外的种子，最后发布门槛 <code>wilson_lower(89, 100) = 0.8137</code>。recoveries 和 real 跟着重建，真机 20/20 通过。</li>
+<li><strong>收尾和再跑。</strong> <code>live.detach</code> 往 <code>now.json</code> 并入 <code>ended</code> 和结果。对同一个目录再跑一次 demo：brief 没变不写，6 个目标的键都和 <code>state.json</code> 一致且通过，全部打印 <code>is up to date</code>，账本一行都不增加。</li>
+</ol>
+<p>整个过程中，诊断从来没有说“去重建孪生”，它只追加了一个输入文件；孪生、发布、真机的重建，完全是构建键自己算出来的。</p>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  n1[&quot;构建器 build.py 的 _build&quot;]
+  n2[&quot;live.checkpoint 读 control.json&quot;]
+  n3[&quot;Workspace.key 算构建键&quot;]
+  n4[&quot;files.py 的 digest_path 和 digest_json&quot;]
+  n5[&quot;Workspace.fresh 判新鲜&quot;]
+  n6[&quot;Workspace.scratch 隐藏临时目录&quot;]
+  n7[&quot;阶段配方 make 与 accept&quot;]
+  n8[&quot;Workspace.commit 改名并登记&quot;]
+  n9[&quot;运行目录 targets state.json ledger.jsonl&quot;]
+  n10[&quot;stats.py 门槛与诊断的统计&quot;]
+  n11[&quot;_route 调 append_input&quot;]
+  n12[&quot;直播页 只读 live 目录&quot;]
+  n1 --&gt; n2
+  n2 --&gt; n3
+  n3 --&gt;|&quot;每个依赖&quot;| n4
+  n3 --&gt; n5
+  n5 --&gt;|&quot;不新鲜&quot;| n6
+  n6 --&gt; n7
+  n7 --&gt;|&quot;Verdict&quot;| n8
+  n8 --&gt;|&quot;写入&quot;| n9
+  n7 --&gt;|&quot;调用&quot;| n10
+  n10 --&gt;|&quot;真机失败&quot;| n11
+  n11 --&gt;|&quot;追加输入&quot;| n9
+  n2 -.-&gt;|&quot;心跳和日志&quot;| n12
+</pre></figure>
+<p>可以按三条线看这张图。<strong>构建线</strong>是图的主干：构建器对每个目标先过检查点，再用 <code>Workspace.key</code> 算键（内部对每个依赖调 <code>digest_path</code> 或直接用记录里存好的摘要），用 <code>fresh</code> 判断要不要建，要建就拿一个隐藏临时目录交给配方，最后 <code>commit</code>。<code>commit</code> 同时写 <code>targets/</code>、<code>state.json</code> 和账本。</p>
+<p><strong>修正线</strong>是唯一能让“上游”变化的入口：门槛和诊断用 <code>stats.py</code> 做判断，真机失败时 <code>_route</code> 调 <code>append_input</code> 往输入目录里追加一个文件。下一轮 <code>key</code> 读到新文件，受影响的目标自然重建。</p>
+<p><strong>观察线</strong>和前两条完全解耦：日志经处理器写进 <code>live/log.jsonl</code>，检查点刷新 <code>now.json</code>，直播页只读这些文件，只写 <code>control.json</code> 等少数几个控制文件。看和录永远不影响跑：没人看时不画画面，没有 ffmpeg 时不录影片。</p>
+<p><code>ranges.py</code>、<code>scenery.py</code>、<code>masks.py</code>、<code>stats.py</code> 都是纯函数库，不碰运行目录，只处理传进来的 JSON 或图片，由仿真后端、重建门槛（<a href="ch05.html" class="xref">第 05 章</a>和<a href="ch06.html" class="xref">第 06 章</a>）和发布门槛调用。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<h3 id="vipercorefiles.py">viper/core/files.py<a class="anchor" href="#vipercorefiles.py" aria-label="本节链接">#</a></h3>
+<h4 id="digestpathpath-withoutfiles.py30"><code>digest_path(path, without=())</code>（<code>files.py:30</code>）<a class="anchor" href="#digestpathpath-withoutfiles.py30" aria-label="本节链接">#</a></h4>
+<p>返回一个文件或一整棵目录树的 SHA-256 十六进制摘要，是构建键的原料。路径不存在时返回空字节串的摘要 <code>EMPTY_DIGEST</code>，而空目录恰好也得到这个值，所以“没有这个输入”和“输入是空目录”对构建键来说完全一样。单个文件只哈希内容；目录则跳过任何一段以 <code>.</code> 开头的相对路径，并把“路径、<code>\0</code>、长度、<code>\0</code>”喂在内容前面，避免两种不同的目录布局拼出同一串字节。<code>without</code> 用来去掉 JSON 里目标不读的顶层键，去掉后按规范格式重新序列化，所以多一个 <code>settings</code> 表和没有它，摘要完全相同。</p>
+<h4 id="writejsonpath-valuefiles.py93"><code>write_json(path, value)</code>（<code>files.py:93</code>）<a class="anchor" href="#writejsonpath-valuefiles.py93" aria-label="本节链接">#</a></h4>
+<p>整个仓库写 JSON 的标准方式。它先建父目录，把按键排序、缩进 2 格的内容写进同目录的隐藏文件 <code>.&lt;文件名&gt;.partial</code>，再用 <code>os.replace</code> 换成正式名字。<code>os.replace</code> 在同一文件系统里是原子的，另一个进程要么读到旧内容，要么读到完整的新内容；键排序则保证同样的值永远写出同样的字节，这是“同值不改变摘要”的前提。</p>
+<h3 id="vipercoreledger.py">viper/core/ledger.py<a class="anchor" href="#vipercoreledger.py" aria-label="本节链接">#</a></h3>
+<h4 id="ledger.appendkind-fieldsledger.py41"><code>Ledger.append(kind, **fields)</code>（<code>ledger.py:41</code>）<a class="anchor" href="#ledger.appendkind-fieldsledger.py41" aria-label="本节链接">#</a></h4>
+<p>往 JSONL 账本追加一行 <code>{&quot;time&quot;: 墙钟秒, &quot;kind&quot;: kind, ...字段}</code>，按键排序，每次以追加模式打开再关闭。同一个类除了写运行目录的 <code>ledger.jsonl</code>，还被搜索拿来写 <code>search/events.jsonl</code>、<code>search/runs.jsonl</code> 和续跑缓存，被玩具真机拿来写回合记录。每行都带墙钟时间，这一点后面会变成可复现性的问题。</p>
+<h3 id="vipercoreworkspace.py">viper/core/workspace.py<a class="anchor" href="#vipercoreworkspace.py" aria-label="本节链接">#</a></h3>
+<h4 id="workspace.keyname-version-needs-unreadworkspace.py227"><code>Workspace.key(name, version, needs, unread=())</code>（<code>workspace.py:227</code>）<a class="anchor" href="#workspace.keyname-version-needs-unreadworkspace.py227" aria-label="本节链接">#</a></h4>
+<p>目标的构建键：对 <code>{target: 名字, version: 版本, needs: {引用: 摘要}}</code> 调 <code>digest_json</code>。版本号由<a href="ch02.html" class="xref">第 02 章</a>的 <code>viper/pipeline.py</code> 给出，换了零件或配置就换版本。每个依赖的摘要来自 <code>Workspace.digest</code>：引用正好是一个已构建目标时，直接用记录里存好的产物摘要，不重新哈希整个目录；否则先用 <code>resolve</code> 把引用变成路径（<code>twin/facts.json</code> 指向孪生产物里的单个文件，不带 <code>/</code> 的名字当输入目录），再调 <code>digest_path</code>。</p>
+<h4 id="workspace.freshname-keyworkspace.py254"><code>Workspace.fresh(name, key)</code>（<code>workspace.py:254</code>）<a class="anchor" href="#workspace.freshname-keyworkspace.py254" aria-label="本节链接">#</a></h4>
+<p>只有一行逻辑：有记录、记录的键等于新键、记录的门槛结论 <code>ok</code> 为真，三者都满足才算新鲜。最后一个条件保证失败的构建下次一定重做，哪怕它的依赖完全没变。</p>
+<h4 id="workspace.scratchname-keyworkspace.py259"><code>Workspace.scratch(name, key)</code>（<code>workspace.py:259</code>）<a class="anchor" href="#workspace.scratchname-keyworkspace.py259" aria-label="本节链接">#</a></h4>
+<p>给一次构建准备空的临时目录 <code>targets/&lt;名&gt;/.&lt;键前 16 位&gt;.partial</code>；如果它已经存在（上次同一个键的构建崩溃留下的），先删掉再建。名字以点开头，所以永远不会被算进摘要；它和最终目录在同一个父目录下，之后的改名是原子操作。直播页也从这个隐藏目录读正在进行的构建的进度。</p>
+<h4 id="workspace.commitname-key-scratch-verdictworkspace.py277"><code>Workspace.commit(name, key, scratch, verdict)</code>（<code>workspace.py:277</code>）<a class="anchor" href="#workspace.commitname-key-scratch-verdictworkspace.py277" aria-label="本节链接">#</a></h4>
+<p>把建好的临时目录变成目标的当前构建：最终目录已存在就删掉，然后改名，对最终目录算摘要并生成 <code>Record</code>，原子重写整个 <code>state.json</code>，账本记一行 <code>build</code>。构建器在 <code>accept</code> 之后、检查 <code>ok</code> 之前调用它，所以失败的构建也被提交，诊断才读得到真机结果。四步不是一个事务：改名后、写 <code>state.json</code> 前崩溃，会留下一个没登记的目录，下次同一个键再建时被第一步删掉。</p>
+<h4 id="workspace.appendinputname-valueworkspace.py166"><code>Workspace.append_input(name, value)</code>（<code>workspace.py:166</code>）<a class="anchor" href="#workspace.appendinputname-valueworkspace.py166" aria-label="本节链接">#</a></h4>
+<p>用下一个空闲的四位编号新加一个输入条目：先数目录里有几个 <code>.json</code> 文件作起点，再往后找第一个不存在的 <code>NNNN.json</code>，交给 <code>put_input</code> 写出并记账本。它只被构建器的 <code>_route</code> 调用，是诊断影响下一轮的唯一入口，体现了“输入只追加”的规矩。</p>
+<h3 id="vipercorelive.py">viper/core/live.py<a class="anchor" href="#vipercorelive.py" aria-label="本节链接">#</a></h3>
+<h4 id="channel.checkpointwherelive.py288"><code>_Channel.checkpoint(where)</code>（<code>live.py:288</code>）<a class="anchor" href="#channel.checkpointwherelive.py288" aria-label="本节链接">#</a></h4>
+<p>更新“当前位置”并遵从控制文件。层级按 <code>round</code>、<code>target</code>、<code>search_round</code> 从外到内排列，设置外层会清掉内层，所以 <code>checkpoint(target=&quot;twin&quot;)</code> 保留轮次、清掉搜索轮次。然后读 <code>control.json</code>：<code>pause</code> 就打日志、在心跳里标 <code>paused</code>、每 0.5 秒重读一次直到变回 <code>run</code>；<code>stop</code> 就抛 <code>Halted(where)</code>，命令行据此提示用 <code>viper resume</code> 接着跑。读控制文件是宽容的，文件坏了一律当 <code>run</code>，直播页写坏一个文件不能让构建停下。</p>
+<h3 id="vipercorestats.py">viper/core/stats.py<a class="anchor" href="#vipercorestats.py" aria-label="本节链接">#</a></h3>
+<h4 id="pairedincumbent-challengerstats.py146"><code>paired(incumbent, challenger)</code>（<code>stats.py:146</code>）<a class="anchor" href="#pairedincumbent-challengerstats.py146" aria-label="本节链接">#</a></h4>
+<p>在两个策略都跑过的实例上逐个比较，数出挑战者赢（只有它成功）、输（只有现任成功）、平的实例数，返回 <code>Paired</code>。它的 <code>p_value</code> 属性调用 <code>sign_test</code>：在“两者一样好”的假设下，赢这么多或更多的二项概率，用 <code>math.comb</code> 整数求和，结果精确。同一个实例对两个策略难度一样，配对把“这个实例特别难”的因素消掉了，所以很少的实例就能下结论。要达到 <span class="math-inline">p \le 0.05</span> 至少需要 5 胜 0 负。</p>
+<h4 id="wilsonlowersuccesses-n-zz95stats.py72"><code>wilson_lower(successes, n, z=Z_95)</code>（<code>stats.py:72</code>）<a class="anchor" href="#wilsonlowersuccesses-n-zz95stats.py72" aria-label="本节链接">#</a></h4>
+<p>成功率 Wilson 得分区间的下端，发布门槛的核心数字：</p>
+<div class="math-block">L = \frac{\hat p + \frac{z^2}{2n} - z\sqrt{\frac{\hat p(1-\hat p)}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}</div>
+<p>不用正态近似，是因为它在 10 次全成功时会给出“至少 100%”，而 Wilson 下界只有 0.7225。默认 <span class="math-inline">z = 1.96</span>，当单侧下界用相当于 97.5% 置信度，门槛 0.8 意味着 100 次里至少要成功 88 次（<span class="math-inline">L(87,100)=0.7902</span>，<span class="math-inline">L(88,100)=0.8019</span>）。</p>
+<h4 id="twoproppa1-n1-a2-n2stats.py96"><code>two_prop_p(a1, n1, a2, n2)</code>（<code>stats.py:96</code>）<a class="anchor" href="#twoproppa1-n1-a2-n2stats.py96" aria-label="本节链接">#</a></h4>
+<p>第一个成功率低于第二个的单侧 p 值，用合并比例的两比例 z 检验，结果四舍五入到 4 位。真机和孪生是两组互不相关的样本，不能配对，所以诊断逐阶段比较时用它（<a href="ch07.html" class="xref">第 07 章</a>）。方差有 <span class="math-inline">10^{-12}</span> 的下限，防止两组都全成功时除以零。</p>
+<h3 id="vipercoreranges.py">viper/core/ranges.py<a class="anchor" href="#vipercoreranges.py" aria-label="本节链接">#</a></h3>
+<h4 id="drawranges-keyranges.py106"><code>draw(ranges, key)</code>（<code>ranges.py:106</code>）<a class="anchor" href="#drawranges-keyranges.py106" aria-label="本节链接">#</a></h4>
+<p>在每个范围里均匀抽一个值：数值区间用 <code>uniform</code>，类别用 <code>choice</code>，随机数生成器是 <code>random.Random(key)</code>。假仿真用实例名当键，同一个实例每次面对同一个世界。Python 对字符串种子用 SHA-512 处理，不受 <code>PYTHONHASHSEED</code> 影响，跨进程也稳定。抽样按字典顺序进行，同样的范围换了键的顺序，抽出的值就不同。</p>
+<h3 id="vipercorescenery.py">viper/core/scenery.py<a class="anchor" href="#vipercorescenery.py" aria-label="本节链接">#</a></h3>
+<h4 id="layeredlayersscenery.py366"><code>layered(*layers)</code>（<code>scenery.py:366</code>）<a class="anchor" href="#layeredlayersscenery.py366" aria-label="本节链接">#</a></h4>
+<p>从空布景开始逐层合并：同名的东西更新字段，新名字加进来，<code>remove</code> 里的名字拿掉。特别之处在于，第 <span class="math-inline">k</span> 层里的新东西缺必需字段时，可以向后面的层借。评审常常先说“背后有面米色的墙”，墙多远要等测量那一层才知道；有了这个借用，评审的颜色和测量给的 0.45 m 能拼成一面完整的墙，否则就会因为缺 <code>distance_m</code> 而报错。孪生的布景就是用它把 brief、勘测和每条修正里的 <code>scenery</code> 叠起来的。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p>基础层把“像 <code>make</code> 一样增量构建”落成了三件事：用内容摘要而不是修改时间算构建键；构建在隐藏目录里做完再原子改名，建好就不再改；失败的构建也提交留档，但永远不算新鲜。进程之间只通过小文件交流，<code>state.json</code> 是现在，账本是历史，<code>live/</code> 是直播，任何一方崩溃都不影响另一方，人也能直接用 <code>cat</code>、<code>tail -f</code> 调试。统计上一律偏保守，宁可错过好策略，不放差策略上真机。</p>
+<p>主要局限有四点。第一，发布和真机的产物摘要不可复现：搜索日志和回合记录每行带墙钟时间，又放在产物目录里，同样的输入跑两次，发布的键相同、摘要却不同，下游的键可能跟着变。第二，<code>resolve</code> 把不认识的名字都当输入名并建出空目录，拼错一个依赖名会被静默接受。第三，没有文件锁，两个进程同时续跑同一个目录，后写的 <code>state.json</code> 会覆盖先写的；旧构建也从不清理。第四，暂停只能停在搜索的一轮之间；真机每阶段十几次的小样本下，两比例检验的正态近似不太准。</p>
+<p>改进上，最值得做的是先让产物摘要只由内容决定（把带时间戳的日志移到产物里的隐藏子目录，摘要自然跳过），然后像 Bazel 的远程缓存那样，以构建键为索引把 <code>targets/&lt;名&gt;/&lt;键&gt;</code> 存进对象存储，最贵的发布搜索在多台机器之间只算一次。其次是依赖名显式化、加运行目录锁和垃圾回收，并在真机小样本时改用 Fisher 精确检验、在发布门槛上用序贯检验提前停或自动加跑。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch00.html"><small>上一章</small><span>第 00 章 总览：先读这一篇</span></a><a class="next" href="ch02.html"><small>下一章</small><span>第 02 章 构建器、流水线、零件、命令行</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1运行目录" data-target="概念-1运行目录">概念 1：运行目录</a></li><li class="l3"><a href="#概念-2内容摘要和构建键" data-target="概念-2内容摘要和构建键">概念 2：内容摘要和构建键</a></li><li class="l3"><a href="#概念-3构建记录和门槛结论" data-target="概念-3构建记录和门槛结论">概念 3：构建记录和门槛结论</a></li><li class="l3"><a href="#概念-4直播通道和检查点" data-target="概念-4直播通道和检查点">概念 4：直播通道和检查点</a></li><li class="l3"><a href="#概念-5范围" data-target="概念-5范围">概念 5：范围</a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#vipercorefiles.py" data-target="vipercorefiles.py">viper/core/files.py</a></li><li class="l3"><a href="#vipercoreledger.py" data-target="vipercoreledger.py">viper/core/ledger.py</a></li><li class="l3"><a href="#vipercoreworkspace.py" data-target="vipercoreworkspace.py">viper/core/workspace.py</a></li><li class="l3"><a href="#vipercorelive.py" data-target="vipercorelive.py">viper/core/live.py</a></li><li class="l3"><a href="#vipercorestats.py" data-target="vipercorestats.py">viper/core/stats.py</a></li><li class="l3"><a href="#vipercoreranges.py" data-target="vipercoreranges.py">viper/core/ranges.py</a></li><li class="l3"><a href="#vipercorescenery.py" data-target="vipercorescenery.py">viper/core/scenery.py</a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

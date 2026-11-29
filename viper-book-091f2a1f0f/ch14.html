@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 14 章 Hanoi 勘测、视觉与作者 · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="14" data-prev="ch13.html" data-next="ch15.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 14 章 · Hanoi 勘测、视觉与作者</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li class="active"><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 14 章 · 约 14 分钟</div>
+<h1>14 · Hanoi 任务：勘测、视觉与作者</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：机器人怎样用两种相机加大模型把汉诺塔工作台测成带不确定度的场景；重建门槛怎样发现勘测自相矛盾并要求再看或重切；作者怎样把一句指令写成目标、阶段和种子策略图。
+<strong>对应代码</strong>：<code>tasks/hanoi/</code>（<code>survey.py</code>、<code>look.py</code>、<code>scenery.py</code>、<code>checks.py</code>、<code>reset.py</code>、<code>arrange/</code>，不含 <code>real/</code>）。</p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p>前言的 demo 里，勘测什么都不测，任务由只认识“红色方块”的玩具作者写。换成真实的汉诺塔工作台，六个目标里的前三个（勘测、孪生、任务）都成了实打实的工程，本章是它们的“任务方”实现。</p>
+<p>勘测时，<code>HanoiSurvey</code> 被 YAM 双臂真机加载为勘测员，驱动俯视相机和两只腕部相机，测出板、柱子、每根柱上从下到上的环及其尺寸和颜色；<code>look.py</code> 是它的视觉几何库，<code>scenery.py</code> 测布景和裸柱轮廓。孪生时，重建门槛调用 <code>checks.py</code> 判断勘测是否自相矛盾。任务时，<code>ArrangeAuthor</code> 把指令写成目标和阶段，给搜索提供种子图，并在搜索卡住时改图。<code>reset.py</code> 再把发布的图改成“摆回原样”的复位图。</p>
+<p>不用它，孪生会照着读错的勘测搭（少一个环、大环压在小环上），之后的搜索全部白做。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1排列">概念 1：排列<a class="anchor" href="#概念-1排列" aria-label="本节链接">#</a></h3>
+<p>汉诺塔被抽象成“支撑上摞着可动物”。排列是一个字典，键是柱子名，值是从下到上的环名，如 <code>{&quot;peg_left&quot;: [&quot;ring_red&quot;, …], &quot;peg_middle&quot;: []}</code>。柱子带别名（<code>left</code>、<code>first</code>），环带外半径、厚度和颜色。目标语言、规划器和裁判都只看排列，语义集中在 <code>simulation/arrange.py</code>：<code>(on ring_blue peg_middle)</code> 表示蓝环在中柱上，<code>(always (larger-below))</code> 表示每一步之后都没有大压小。判断成功和规划下一步用同一套数据，策略和裁判就不会各说各话。</p>
+<h3 id="概念-2俯视与腕部的分工">概念 2：俯视与腕部的分工<a class="anchor" href="#概念-2俯视与腕部的分工" aria-label="本节链接">#</a></h3>
+<p>俯视 RGB-D 相机离板约 0.9 m，看得到板和“哪里有一摞”，却分不清 14 mm 厚的环之间的边界。腕部相机能凑到 0.2 m 从侧面看，但位姿依赖运动学和手眼标定（相机相对手腕的安装位姿），高度会差一厘米。所以俯视负责“东西在哪”，腕部负责“多大多厚什么颜色”；每张腕部图先按板面整体上下平移校正（调平）。</p>
+<h3 id="概念-3色带对齐与沿用上次勘测">概念 3：色带、对齐与沿用上次勘测<a class="anchor" href="#概念-3色带对齐与沿用上次勘测" aria-label="本节链接">#</a></h3>
+<p>沿一摞环的中轴取一条细条做颜色聚类，连续同色的一段叫色带。理想情况一个色带一个环，但阴影里两个环会并成一个。对齐用动态规划决定每个色带盖住 0、1 还是 2 个环。这次读得不好时，沿用上一次勘测的尺寸和颜色，标上 <code>size_from: &quot;earlier survey&quot;</code>，并把不确定度写成孪生随机化的范围。</p>
+<h3 id="概念-4读数场景和对照帧">概念 4：读数、场景和对照帧<a class="anchor" href="#概念-4读数场景和对照帧" aria-label="本节链接">#</a></h3>
+<p>勘测交出三层东西：<code>measured</code>/<code>doubt</code> 是每个量的毫米值和离散度，决定孪生覆盖的范围；<code>scene</code> 是融合后的场景，同时原样保留每个视角的读数 <code>seen</code> 和少数派意见 <code>dissent</code>；<code>views</code> 是对照帧（真实图像加物体掩码），门槛用真实相机位姿渲染孪生来逐物体比较（<a href="ch05.html" class="xref">第 05 章</a>）。读数和结论分开放，才能检查各视角是否一致。</p>
+<h3 id="概念-5问题的-kind-与-route">概念 5：问题的 <code>kind</code> 与 <code>route</code><a class="anchor" href="#概念-5问题的-kind-与-route" aria-label="本节链接">#</a></h3>
+<p>自洽检查返回一串问题，每条写明原因、要重测的量、类别 <code>kind</code> 和可选的去处 <code>route</code>。<code>kind</code> 是 <code>structure</code>（有什么、什么顺序）或 <code>parameter</code>（数值，可放宽成范围）；<code>route</code> 是 <code>view</code>（派机器人换角度再看）或 <code>method</code>（用已拍的照片换方法重切）。门槛据此决定往 <code>survey_requests</code> 还是 <code>perception_fixes</code> 追加记录。</p>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p>brief 是 <code>brief.real.toml</code>，指令为 “move the top three rings from the left peg onto the middle peg, …, never putting a larger ring on a smaller one”，读环员是 <code>astra</code> 和 <code>gemini</code>。左柱摞着 6 个环，数值来自仓库里的真实场景 <code>tasks/hanoi/real/scene.json</code>。</p>
+<ol>
+<li>
+<p><strong>启动。</strong> <code>SurveyRecipe.make</code> 调真机的 <code>survey</code>，真机转调 <code>HanoiSurvey.survey</code>；先读出同目录之前各次勘测的场景备用。</p>
+</li>
+<li>
+<p><strong>俯视。</strong> 连拍 3 帧，<code>look.overhead</code> 找出桌面 <span class="math-inline">z=-0.029</span> m、板顶 <span class="math-inline">-0.0056</span> m、290.8 × 195.4 mm 的板，以及一摞和两根裸柱，从左到右命名为 <code>peg_left</code>、<code>peg_middle</code>、<code>peg_right</code>。</p>
+</li>
+<li>
+<p><strong>凑近看。</strong> 每只手臂看离自己最近的柱和每一摞：左臂看左柱和中柱，右臂看左柱和右柱，视点从 360 个候选里挑离基座近的先试。</p>
+</li>
+<li>
+<p><strong>切环、问模型。</strong> <code>look.segmented</code> 沿轴线读色带、让 SAM 切掩码量宽度。结果很差：4 个视角只切出 2、1、1、1 个色带。同一张图裁出后发给两个大模型，8 个回答的环数是 6、6、6、7、7、7、8、6。</p>
+</li>
+<li>
+<p><strong>量裸柱。</strong> <code>scenery.posts</code> 逐层量宽度：柱身半径 6.6 mm，卡圈（柱脚圆盘）顶在 17.9 mm，环就搁在上面。</p>
+</li>
+<li>
+<p><strong>融合。</strong> 取最多回答的环数 6，逐位置投票得出从下到上 red、pink、orange、white、light_green、blue，4 个不同意见记进 <code>dissent</code>。6 个环都没达到“至少两视角读到、颜色对得上、尺寸和上次差不到 1 mm”，全部沿用上次尺寸。厚度均分为 <span class="math-inline">(0.1030-0.0179)/6=0.0142</span> m；红环与粉环只差 1.1 mm，红环不确定度压到 <span class="math-inline">0.45\times1.1=0.5</span> mm。深度噪声算得 3.54 mm。</p>
+</li>
+<li>
+<p><strong>写出与把关。</strong> 结果写成 <code>survey.json</code>，孪生据此搭出并写 <code>facts.json</code>（<a href="ch13.html" class="xref">第 13 章</a>）。门槛调 <code>checks.hanoi</code>，报三条问题：色带数没有一个是 6（<code>parameter</code>，<code>route: view</code>）；只有 4 个回答说 6，不到 5 个（<code>structure</code>）；色带高度只折合 1.1 个环（<code>parameter</code>）。</p>
+</li>
+<li>
+<p><strong>写任务。</strong> <code>write_task</code> 发现 “middle” 前紧挨 “onto”，目标是中柱；“top three” 取最小的三个环；“never … larger … smaller” 加上大不压小：</p>
+<div class="code"><div class="code-bar"><span>text</span><button class="copy" type="button">复制</button></div><pre class="hl"><code>(and (always (larger-below))
+     (once (hold-for 0.5 (and (on ring_white peg_middle) (on ring_light_green peg_middle)
+                              (on ring_blue peg_middle) (hands-clear 0.04)))))
+</code></pre></div>
+<p>最短解正好 <span class="math-inline">2^3-1=7</span> 步，每步之后三根柱的状态写成一个阶段。产出和仓库里的 <code>task.json</code> 完全一致。</p>
+</li>
+<li>
+<p><strong>播种。</strong> <code>seed</code> 复制循环种子图并填入布局和目标，两只手臂各一套抓放子图；种子 0 倾角 25°，左臂放置倾角抬到 30°（25° 时够右柱差 3 mm）。</p>
+</li>
+</ol>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  top[&quot;俯视 3 帧 look.overhead&quot;] --&gt; aim[&quot;腕部相机凑近看&quot;]
+  aim --&gt; seg[&quot;look.segmented 色带加 SAM&quot;]
+  aim --&gt; ask[&quot;大模型数环&quot;]
+  seg --&gt; fuse[&quot;HanoiSurvey._scene_from 融合&quot;]
+  ask --&gt; fuse
+  top --&gt; fuse
+  fuse --&gt; sj[&quot;survey.json&quot;]
+  sj --&gt; chk[&quot;checks.hanoi 自洽检查&quot;]
+  chk --&gt;|&quot;route view 再看&quot;| aim
+  chk --&gt;|&quot;route method&quot;| rem[&quot;HanoiSurvey.remeasure 重切&quot;]
+  sj --&gt; wt[&quot;孪生 facts.json 后 write_task&quot;]
+  wt --&gt; sd[&quot;seed 种子图与 edit 改图&quot;]
+</pre></figure>
+<p>数据单向流动：相机帧变成点云和掩码，再变成各视角读数，融合成场景写进 <code>survey.json</code>；孪生据此生成 <code>facts.json</code>；作者只读 <code>facts.json</code> 和 brief，写出 <code>task.json</code> 和种子图。反方向只有门槛的两种请求：再看一次（下一轮勘测从更低处多拍一张），或用存下的帧重切。本章不导入任何仿真器，只经机器人对象和手臂对象跟真机交互。目标含义全在 <code>arrange.py</code>，它被复制进策略图和执行进程旁边；种子图的 <code>perceive.py</code> 也同时是真机判定排列的工具，规划和裁判因此用同一份代码。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<h3 id="taskshanoisurvey.py"><code>tasks/hanoi/survey.py</code><a class="anchor" href="#taskshanoisurvey.py" aria-label="本节链接">#</a></h3>
+<h4 id="hanoisurvey.surveyself-robot-asked-out-looksnonesurvey.py280"><code>HanoiSurvey.survey(self, robot, asked, out, looks=None)</code>（<code>survey.py:280</code>）<a class="anchor" href="#hanoisurvey.surveyself-robot-asked-out-looksnonesurvey.py280" aria-label="本节链接">#</a></h4>
+<p>勘测主流程：先俯视，再派腕部相机凑近，返回 <code>measured</code>、<code>doubt</code>、<code>scene</code>、<code>scenery</code>、<code>views</code> 等。被要求重测时进入“再看一次”，先试仰角更低的视点并多拍一张；某视点到不了，就把可达上限压到这个距离。所有帧按录制格式存盘，所以能回放重跑。</p>
+<h4 id="hanoisurvey.scenefromself-layout-supports-close-...survey.py"><code>HanoiSurvey._scene_from(self, layout, supports, close, ...)</code>（<code>survey.py:806</code>）<a class="anchor" href="#hanoisurvey.scenefromself-layout-supports-close-...survey.py" aria-label="本节链接">#</a></h4>
+<p>把俯视布局、各视角环读数和柱轮廓融合成场景。对一摞环：定环数和名字、记异议、<code>look.stacked</code> 对齐、<code>_with_earlier</code> 兜底；对裸柱拟合柱顶和半径；最后算孔径和深度噪声。融合结果和原始读数并排存放。</p>
+<h4 id="withearlierrings-earlier-words-restz-topz-restmeasuredsurvey"><code>_with_earlier(rings, earlier, words, rest_z, top_z, rest_measured)</code>（<code>survey.py:1415</code>）<a class="anchor" href="#withearlierrings-earlier-words-restz-topz-restmeasuredsurvey" aria-label="本节链接">#</a></h4>
+<p>读得好的环用这次的读数，读得差的用上次的尺寸和颜色。沿用时不确定度至少 1 mm，但不超过到相邻环尺寸差的 45%，保证孪生随机取值时不会把大环画在小环上。</p>
+<h4 id="hanoisurvey.remeasureself-hub-survey-frames-methods-outsurve"><code>HanoiSurvey.remeasure(self, hub, survey, frames, methods, out)</code>（<code>survey.py:167</code>）<a class="anchor" href="#hanoisurvey.remeasureself-hub-survey-frames-methods-outsurve" aria-label="本节链接">#</a></h4>
+<p>门槛给出 <code>route: method</code> 时调用：不动机器人，从存下的帧里用 <code>box</code> 方法让 SAM 把指定环连顶面一起重切，返回新的对照帧。掩码漏了顶面是方法问题，重新派机器人去看没有意义。</p>
+<h3 id="taskshanoilook.py"><code>tasks/hanoi/look.py</code><a class="anchor" href="#taskshanoilook.py" aria-label="本节链接">#</a></h3>
+<h4 id="segmentedcall-frame-t-axisxy-basez-topz-...look.py167"><code>segmented(call, frame, T, axis_xy, base_z, top_z, ...)</code>（<code>look.py:167</code>）<a class="anchor" href="#segmentedcall-frame-t-axisxy-basez-topz-...look.py167" aria-label="本节链接">#</a></h4>
+<p>在一张侧视图里沿摞的中线读色带，每个色带当一个环，再让 SAM 给出宽度。它先用这张图自己的点云重找轴线（俯视和腕部对轴线能差 2 cm），遇到孔里露出的暗色柱头就停。半径等于掩码像素宽乘轴线深度、除以 <span class="math-inline">f_x+f_y</span>。</p>
+<h4 id="alignedbands-n-basez-topz-nameslook.py747"><code>aligned(bands, n, base_z, top_z, names=())</code>（<code>look.py:747</code>）<a class="anchor" href="#alignedbands-n-basez-topz-nameslook.py747" aria-label="本节链接">#</a></h4>
+<p>动态规划：色带 <span class="math-inline">j</span> 跨 <span class="math-inline">s_j</span> 个环高，盖住 <span class="math-inline">c</span> 个环的代价是 <span class="math-inline">(s_j-c)^2</span> 加 4 倍色度差；色度不随明暗变，阴影里的环也能比。调用者 <code>stacked</code> 据此分配尺寸，没被盖住的顶环按“越往上越小”外推。</p>
+<h3 id="taskshanoichecks.py"><code>tasks/hanoi/checks.py</code><a class="anchor" href="#taskshanoichecks.py" aria-label="本节链接">#</a></h3>
+<h4 id="hanoisurveychecks.py78"><code>hanoi(survey)</code>（<code>checks.py:78</code>）<a class="anchor" href="#hanoisurveychecks.py78" aria-label="本节链接">#</a></h4>
+<p>列出勘测里的矛盾：色带数与环数一致、大模型环数至少 60% 一致、环从下往上变小、最宽的环放得进相邻两柱之间、掩码盖住露出的顶面（否则报 <code>route: method</code>）。顶面比深度噪声还窄的环不查。</p>
+<h3 id="taskshanoiarrangeauthor.py"><code>tasks/hanoi/arrange/author.py</code><a class="anchor" href="#taskshanoiarrangeauthor.py" aria-label="本节链接">#</a></h3>
+<h4 id="arrangeauthor.writetaskself-brief-factsauthor.py141"><code>ArrangeAuthor.write_task(self, brief, facts)</code>（<code>author.py:141</code>）<a class="anchor" href="#arrangeauthor.writetaskself-brief-factsauthor.py141" aria-label="本节链接">#</a></h4>
+<p>把指令写成排列目标并附上阶段：定目标柱、找被点名的环或“顶上 N 个”、判断大不压小、写终态，再由 <code>_stages</code> 把最短解的每一步写成阶段。解析靠几条英文正则，覆盖的句式有限。</p>
+<h4 id="arrangeauthor.seedself-task-facts-out-indexauthor.py199"><code>ArrangeAuthor.seed(self, task, facts, out, index)</code>（<code>author.py:199</code>）<a class="anchor" href="#arrangeauthor.seedself-task-facts-out-indexauthor.py199" aria-label="本节链接">#</a></h4>
+<p>复制“看、规划、抓、放、再看”的循环种子图，填入每根柱和每个环的样子及目标。两只手臂时调 <code>two_armed</code>，由规划节点按距离决定这一步谁做。图里不调用仿真专用工具，孪生里搜出的图能原样上真机。</p>
+<h4 id="arrangeauthor.editself-graph--kind-failuresauthor.py254"><code>ArrangeAuthor.edit(self, graph, *, kind, failures)</code>（<code>author.py:254</code>）<a class="anchor" href="#arrangeauthor.editself-graph--kind-failuresauthor.py254" aria-label="本节链接">#</a></h4>
+<p>按失败描述改图：<code>script</code> 让抓得更高更斜；<code>topology</code> 在放置前加俯视查偏移和手感螺旋下放，在抓取前加腕部对准；<code>recovery</code> 把下降改成小步受检。改完按内容摘要去重，避免浪费评测预算。</p>
+<h3 id="taskshanoiarrangegraphshanoiscriptsperceive.py"><code>tasks/hanoi/arrange/graphs/hanoi/scripts/perceive.py</code><a class="anchor" href="#taskshanoiarrangegraphshanoiscriptsperceive.py" aria-label="本节链接">#</a></h3>
+<h4 id="runctx-cameras-layout-cameratop-...perceive.py94"><code>run(ctx, cameras, layout, camera=&quot;top&quot;, ...)</code>（<code>perceive.py:94</code>）<a class="anchor" href="#runctx-cameras-layout-cameratop-...perceive.py94" aria-label="本节链接">#</a></h4>
+<p>只用俯视一帧读出当前排列：先确认柱子是否被推动，再按颜色认环、按到柱轴的距离定位。它也是真机的判定器。缺陷是它总把第 i 低的读数交给第 i 大的环，排列永远是大在下，真机上的违规发现不了。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p>这一章把“测工作台、写目标”做成了工程：俯视定位置、腕部量尺寸，几何、颜色、大模型互相校验；读数原样保留、结论另放，检查才能区分再看、重切和放宽；目标、规划、阶段和裁判共用 <code>arrange.py</code>。</p>
+<p>局限：形状写死为等厚圆环和带卡圈的柱；阈值只适合这台工位的灯光；色带数常与环数对不上，真正撑起结果的是大模型和上次勘测的兜底；阶段绑定唯一最短解，换条合法路线进度就被低估。</p>
+<p>改进：用一次概率推断代替投票和兜底，把色带、模型回答、上次勘测当作观测和先验，<code>doubt</code> 直接取后验宽度，并按信息增益选视角；阶段改成单调进度量（如已就位的环数）。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch13.html"><small>上一章</small><span>第 13 章 YAM 真机驱动与 MuJoCo 孪生</span></a><a class="next" href="ch15.html"><small>下一章</small><span>第 15 章 Hanoi 真机策略图（逐脚本）</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1排列" data-target="概念-1排列">概念 1：排列</a></li><li class="l3"><a href="#概念-2俯视与腕部的分工" data-target="概念-2俯视与腕部的分工">概念 2：俯视与腕部的分工</a></li><li class="l3"><a href="#概念-3色带对齐与沿用上次勘测" data-target="概念-3色带对齐与沿用上次勘测">概念 3：色带、对齐与沿用上次勘测</a></li><li class="l3"><a href="#概念-4读数场景和对照帧" data-target="概念-4读数场景和对照帧">概念 4：读数、场景和对照帧</a></li><li class="l3"><a href="#概念-5问题的-kind-与-route" data-target="概念-5问题的-kind-与-route">概念 5：问题的 <code>kind</code> 与 <code>route</code></a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#taskshanoisurvey.py" data-target="taskshanoisurvey.py"><code>tasks/hanoi/survey.py</code></a></li><li class="l3"><a href="#taskshanoilook.py" data-target="taskshanoilook.py"><code>tasks/hanoi/look.py</code></a></li><li class="l3"><a href="#taskshanoichecks.py" data-target="taskshanoichecks.py"><code>tasks/hanoi/checks.py</code></a></li><li class="l3"><a href="#taskshanoiarrangeauthor.py" data-target="taskshanoiarrangeauthor.py"><code>tasks/hanoi/arrange/author.py</code></a></li><li class="l3"><a href="#taskshanoiarrangegraphshanoiscriptsperceive.py" data-target="taskshanoiarrangegraphshanoiscriptsperceive.py"><code>tasks/hanoi/arrange/graphs/hanoi/scripts/perceive.py</code></a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

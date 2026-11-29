@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 08 章 任务执行层与在线监控 · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="08" data-prev="ch07.html" data-next="ch09.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 08 章 · 任务执行层与在线监控</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li class="active"><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 08 章 · 约 13 分钟</div>
+<h1>08 · viper/jobs/：任务执行层与在线监控</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：预演和真机执行怎样变成一个任务目录，在本机或远端 GPU 机上分片跑完再取回；为什么有的失败算策略的错、有的算故障被剔除；在线监控怎样把策略图一段段地跑，并在出错处就地补救。
+<strong>对应代码</strong>：<code>viper/jobs/</code> 下的 <code>sides.py</code>、<code>executor.py</code>、<code>episode.py</code>、<code>online.py</code>、<code>bundles.py</code></p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p>VIPER 核心只用标准库，不能导入仿真器和真机驱动；仿真器各有自己的 Python 和 CUDA，常装在另一台 GPU 机器上。可闭环里最频繁的事都离不开它们：release 和 recoveries 在孪生里预演成百上千次候选策略，诊断在孪生里重放失败，real 在机器人上跑 20 次。这一层就是两边之间的桥：VIPER 把“要跑什么”写成任务目录，执行器在本机或经 SSH 起若干 worker 进程，每个实例写回一行 JSON，VIPER 再把每行变成 <code>Rollout</code>（一次运行的记录）。两边只交换这些文件。</p>
+<p>它还负责<strong>在线监控</strong>：设置 <code>real_online</code> 后，真机一个顶层节点一个顶层节点地跑，节点之间读机器人报告的事实，不对劲就补救。没有这一层，每个后端都得各写一套分片、跑图、判定和归因，统计口径也会各不相同。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1任务目录job">概念 1：任务目录（job）<a class="anchor" href="#概念-1任务目录job" aria-label="本节链接">#</a></h3>
+<p>一个普通目录：<code>job.json</code>（模式、场景、目标、实例、变体）、策略图副本 <code>graph/</code>、仿真自带的 <code>worker.py</code>，以及共享文件 <code>episode.py</code>、<code>online.py</code>、<code>bundles.py</code>。跑完多出每个分片的 <code>results-&lt;k&gt;.jsonl</code> 和日志。它是 VIPER 与仿真器之间唯一的接口，也是可复现的快照：在任何机器上执行 <code>python worker.py &lt;目录&gt; 0 1</code> 就能重跑。</p>
+<h3 id="概念-2workerbench-和分片">概念 2：worker、Bench 和分片<a class="anchor" href="#概念-2workerbench-和分片" aria-label="本节链接">#</a></h3>
+<p>worker 只需定义一个 <code>Bench</code> 类，即“一个世界”的接口：建世界、摆到起点、交出 <code>robot.*</code> 工具、判目标、报告事实；最后一行调共享的 <code>serve</code>。所以同一张图能在 PyBullet、MuJoCo 孪生和 YAM 真机上原样运行。实例分给 <code>shards</code> 个 worker 并行，第 k 个分片跑下标除以分片数余 k 的实例。</p>
+<h3 id="概念-3失败和故障fault">概念 3：失败和故障（fault）<a class="anchor" href="#概念-3失败和故障fault" aria-label="本节链接">#</a></h3>
+<p>失败行带 <code>close_kind</code>（怎么结束）、<code>blame</code>（怪哪个节点，如 <code>pick_sg/locate</code>）和 <code>error</code>。<code>fault</code> 则表示失败与策略无关：显存不够、模型服务器崩溃、相机没出帧、worker 崩溃。执行器把故障实例补跑一次，仍是故障就打上标记，门槛、搜索和诊断一律剔除它。比如报错里有 <code>CUDA out of memory</code> 是故障；报错是 <code>the jaws closed</code> 则是普通的策略失败。</p>
+<h3 id="概念-4段segment和触发trigger">概念 4：段（segment）和触发（trigger）<a class="anchor" href="#概念-4段segment和触发trigger" aria-label="本节链接">#</a></h3>
+<p>GaP（执行策略图的引擎，<a href="ch04.html" class="xref">第 04 章</a>）跑起来不能暂停也不能改图。监控器把每个顶层节点单独拼成一个小 workflow，叫一个<strong>段</strong>，跑一段调一次 <code>gap.execute</code>。段之间遇到三种情况算<strong>触发</strong>：节点走向失败 end 或抛异常；下一个节点的前提不成立；机器人报告了硬异常。</p>
+<h3 id="概念-5manifest-与四种选择">概念 5：manifest 与四种选择<a class="anchor" href="#概念-5manifest-与四种选择" aria-label="本节链接">#</a></h3>
+<p>每个子图的 manifest 写 <code>needs</code>（前提）、<code>gives</code>（新成立的事实）、<code>clears</code>（不再成立的事实），事实用角色写，如 <code>held(?object)</code>。监控器据此做前向推演。触发时依次考虑：目标已成立就结束；恢复组合（<a href="ch07.html" class="xref">第 07 章</a>）里守卫成立且可达的条目；从标称路径某节点续跑；问人或模型。同一情形不重复同一选择；<code>real_online = true</code> 时每个 episode 最多选 2 次。</p>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p><strong>例子一：预演送到远端 GPU 机。</strong> brief 的 <code>sim_options</code> 写着主机 <code>gpu</code>、<code>shards = 16</code>；搜索要在 24 个实例 <code>train/0</code> 到 <code>train/23</code> 上评估一个候选图。</p>
+<ol>
+<li>打开仿真时，<code>JobSim</code> 把选项分成给 worker 的、给执行器的和不认识的，最后一种直接报错，拼错名字开局就发现。执行器默认超时 3600 秒、补跑 1 轮。</li>
+<li>搜索调 <code>JobSim.rehearse</code>，每个实例变成一个条目，种子由名字的 SHA-256 算出，哪台机器都一样：</li>
+</ol>
+<div class="code"><div class="code-bar"><span>python</span><button class="copy" type="button">复制</button></div><pre class="hl"><code><span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"train/0"</span><span class="p">,</span> <span class="s2">"seed"</span><span class="p">:</span> <span class="mi">2731886508</span><span class="p">,</span>   <span class="c1"># seed_of("sim", "0", "train/0")</span>
+ <span class="s2">"pose"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"state"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>           <span class="c1"># 回归实例才有要重放的起点</span>
+ <span class="s2">"variant"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"disturb"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>         <span class="c1"># 8 个变体里的第 4 个</span>
+</code></pre></div>
+<ol start="3">
+<li><code>_Jobs._run</code> 写任务目录，<code>job.json</code> 里写死 <code>&quot;privileged&quot;: false</code>，策略拿不到仿真真值。</li>
+<li><code>Executor.run</code> 取实际分片数 <span class="math-inline">\max(1, \min(16, 24)) = 16</span>，唯一的主机拿全部分片。</li>
+<li>ssh 清空远端目录，rsync 上传，再用 <code>ssh -tt</code> 后台起 16 个 worker 并等待。伪终端让本地超时或断线时远端 worker 跟着挂断。断线时清空、上传、取回会重试，间隔从 2 秒翻倍到 30 秒，累计 180 秒放弃。</li>
+<li>分片 0 跑 <code>train/0</code> 和 <code>train/16</code>，同一变体只建一次世界；每个实例重置、跑图、由裁判判定、找出怪谁，写一行立即落盘。</li>
+<li>取回结果、日志和视频，删掉远端目录。缺行和故障的实例在旁边的 <code>-again1</code> 目录补跑；仍缺就报错。</li>
+<li><code>to_rollout</code> 把 24 行变成 24 个 <code>Rollout</code>，交给配对检验（<a href="ch03.html" class="xref">第 03 章</a>）。</li>
+</ol>
+<p><strong>例子二：在线监控救回一次放置。</strong> 图依次是 <code>look</code>、<code>pick</code>、<code>place</code>，成功到 <code>done</code>，失败到 <code>abort</code>；目标是 <code>on(?object, ?target)</code>。</p>
+<ol start="9">
+<li><code>look</code> 输出方块位置，<code>pick</code> 检查前提后把方块拿起。</li>
+<li><code>place</code> 把方块掉回桌面，出口通往 <code>abort</code>，触发。事实是 <code>on(?object, bench)</code>，监控器存下世界状态。</li>
+<li>目标不成立；没有恢复组合；推演时不承认触发前的旧输出，从 <code>pick</code> 起缺 <code>known(object)</code>，从 <code>place</code> 起缺 <code>held(?object)</code>，只有 <code>look</code> 可达。方块掉了，旧位置已过时，必须重看一眼，于是续跑到 <code>look</code>。</li>
+<li>再跑三段成功，行里留下这条决策：</li>
+</ol>
+<div class="code"><div class="code-bar"><span>python</span><button class="copy" type="button">复制</button></div><pre class="hl"><code><span class="p">{</span><span class="s2">"at"</span><span class="p">:</span> <span class="s2">"place"</span><span class="p">,</span> <span class="s2">"trigger"</span><span class="p">:</span> <span class="s2">"exit"</span><span class="p">,</span> <span class="s2">"facts"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"on(?object, bench)"</span><span class="p">],</span>
+ <span class="s2">"state"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"where"</span><span class="p">:</span> <span class="s2">"bench"</span><span class="p">},</span> <span class="s2">"choice"</span><span class="p">:</span> <span class="s2">"resume"</span><span class="p">,</span> <span class="s2">"to"</span><span class="p">:</span> <span class="s2">"look"</span><span class="p">,</span>
+ <span class="s2">"then"</span><span class="p">:</span> <span class="s2">"success end done"</span><span class="p">}</span>
+</code></pre></div>
+<p>真机门槛若仍没过，诊断从这里存的状态生成恢复种子（<a href="ch07.html" class="xref">第 07 章</a>）。</p>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  up[&quot;release、recoveries、诊断、real&quot;]
+  sides[&quot;JobSim 或 JobRobot 写任务目录&quot;]
+  dir[&quot;任务目录&quot;]
+  exe[&quot;Executor 上传并起分片&quot;]
+  srv[&quot;episode.serve 逐实例建世界&quot;]
+  epi[&quot;episode._episode 判定与归因&quot;]
+  whole[&quot;gap.execute 整图运行&quot;]
+  mon[&quot;online.Monitor 逐段运行&quot;]
+  ans[&quot;应答者：人或模型&quot;]
+  brk[&quot;bundles.Broker 共享模型服务器&quot;]
+  res[&quot;results-k.jsonl 结果行&quot;]
+  tor[&quot;to_rollout 得到 Rollout&quot;]
+  up --&gt; sides
+  sides --&gt;|&quot;写&quot;| dir
+  dir --&gt; exe
+  exe --&gt; srv
+  srv --&gt; epi
+  epi --&gt;|&quot;整图&quot;| whole
+  epi --&gt;|&quot;在线&quot;| mon
+  mon --&gt;|&quot;每段一次&quot;| whole
+  mon -.-&gt;|&quot;无候选时&quot;| ans
+  whole -.-&gt;|&quot;工具包调用&quot;| brk
+  srv --&gt;|&quot;每实例一行&quot;| res
+  res --&gt;|&quot;取回与补跑&quot;| exe
+  exe --&gt; tor
+  tor --&gt; up
+</pre></figure>
+<p>数据沿一个方向走两趟。去程：上层经 <code>_Jobs._run</code> 写任务目录，执行器把它送到运行处起 worker。回程：worker 写结果行，执行器取回、补跑缺失和故障，<code>to_rollout</code> 交回上层，上层只认 <code>Rollout</code>。<code>sides.py</code>、<code>executor.py</code> 在 VIPER 进程里；另外三个文件被复制进任务，在仿真器的 Python 里运行，只用标准库。worker 内部有一个分叉：有在线计划且图能切（顶层只有子图和 end）时逐段运行，否则整图运行。虚线是可选的：只有候选都不成立时才问应答者；设置了共享环境变量，工具包调用才经 broker。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<h3 id="viperjobssides.py">viper/jobs/sides.py<a class="anchor" href="#viperjobssides.py" aria-label="本节链接">#</a></h3>
+<h4 id="jobs.runlabel-mode-graph-entries--goal-scene-onlinenonesides"><code>_Jobs._run(label, mode, graph, entries, *, goal, scene, online=None)</code>（<code>sides.py:119</code>）<a class="anchor" href="#jobs.runlabel-mode-graph-entries--goal-scene-onlinenonesides" aria-label="本节链接">#</a></h4>
+<p>写任务目录、交给执行器、返回结果行；预演、拍片、渲染、真机执行都走到这里。目录名带策略图哈希；贴图被复制进任务并改成相对路径，目录搬到哪都能用；有在线计划时把恢复条目的图一并放进去。</p>
+<h4 id="torolloutrow---rolloutsides.py453"><code>to_rollout(row) -&gt; Rollout</code>（<code>sides.py:453</code>）<a class="anchor" href="#torolloutrow---rolloutsides.py453" aria-label="本节链接">#</a></h4>
+<p>VIPER 读结果的唯一入口。失败时把 <code>blame</code> 拆成子图和节点；有完整世界状态就存下来，否则存起始位姿，供回归重放；观测量必须都是数字，否则报错并指明实例；故障用 <code>fault_of</code> 重算，在线决策原样带过。</p>
+<h3 id="viperjobsexecutor.py">viper/jobs/executor.py<a class="anchor" href="#viperjobsexecutor.py" aria-label="本节链接">#</a></h3>
+<h4 id="faultofrow---strexecutor.py77"><code>fault_of(row) -&gt; str</code>（<code>executor.py:77</code>）<a class="anchor" href="#faultofrow---strexecutor.py77" aria-label="本节链接">#</a></h4>
+<p>判断失败是不是故障。成功永远不是；已有 <code>fault</code> 原样返回；worker 崩溃返回 <code>worker_error</code>；否则在报错里找显存不够、CUDA 错误、工具客户端错误等字样，命中就返回 <code>infrastructure: ...</code>。这条规则就是策略失败与故障的分界线。</p>
+<h4 id="executor.runself-job---listdictexecutor.py211"><code>Executor.run(self, job) -&gt; list[dict]</code>（<code>executor.py:211</code>）<a class="anchor" href="#executor.runself-job---listdictexecutor.py211" aria-label="本节链接">#</a></h4>
+<p>跑一遍任务，把分片按取模分给主机，再把缺行和故障的实例放进新的 <code>-againN</code> 目录补跑，原目录保持原样便于排查。真机上运行中断线直接失败、不补跑，因为机械臂可能停在任何位置，必须有人先看过。</p>
+<h3 id="viperjobsepisode.py">viper/jobs/episode.py<a class="anchor" href="#viperjobsepisode.py" aria-label="本节链接">#</a></h3>
+<h4 id="servebenchclass-argv---intepisode.py143"><code>serve(bench_class, argv) -&gt; int</code>（<code>episode.py:143</code>）<a class="anchor" href="#servebenchclass-argv---intepisode.py143" aria-label="本节链接">#</a></h4>
+<p>跑一个分片：挑出自己的实例、按变体排序、逐个跑。单个实例抛异常只记一行带故障的失败，继续下一个；但建世界等几处调用在保护之外，出错会让整个 worker 退出。</p>
+<h4 id="episodebench-job-jobdir-instance-start-shard---dictepisode.p"><code>_episode(bench, job, job_dir, instance, start, shard) -&gt; dict</code>（<code>episode.py:492</code>）<a class="anchor" href="#episodebench-job-jobdir-instance-start-shard---dictepisode.p" aria-label="本节链接">#</a></h4>
+<p>重置后先读观测量供诊断修孪生，再跑策略。成败由裁判决定而非图走到哪个 end，“图以为成功、裁判说没有”记作 <code>goal_unmet</code>。最后找出第一个失败的内层节点，并删掉大轨迹文件。</p>
+<h3 id="viperjobsonline.py">viper/jobs/online.py<a class="anchor" href="#viperjobsonline.py" aria-label="本节链接">#</a></h3>
+<h4 id="graph.segmentself-name---pathonline.py267"><code>Graph.segment(self, name) -&gt; Path</code>（<code>online.py:267</code>）<a class="anchor" href="#graph.segmentself-name---pathonline.py267" aria-label="本节链接">#</a></h4>
+<p>写出只含一个顶层节点的 workflow。每个可能出口各配一个 end，全标成 success，并调用 <code>online.exit</code> 报告出口值；真正怎么走由监控器按原图决定。</p>
+<h4 id="graph.reachself-facts-goal---liststronline.py248"><code>Graph.reach(self, facts, goal) -&gt; list[str]</code>（<code>online.py:248</code>）<a class="anchor" href="#graph.reachself-facts-goal---liststronline.py248" aria-label="本节链接">#</a></h4>
+<p>对标称路径上每个起点，从当前事实依次套用后续节点的 manifest，前提不成立或缺 manifest 就中断；能达到目标的起点按剩余节点数从少到多返回。</p>
+<h4 id="monitor.runself---dictonline.py398"><code>Monitor.run(self) -&gt; dict</code>（<code>online.py:398</code>）<a class="anchor" href="#monitor.runself---dictonline.py398" aria-label="本节链接">#</a></h4>
+<p>主循环，最多 64 段。每轮先查前提，在动作之前拦下错误；再跑一段，按原图找下一步，检查异常和失败出口；触发就交给 <code>_decide</code>。</p>
+<h4 id="monitor.decideself-graph-at-trigger-sawonline.py485"><code>Monitor._decide(self, graph, at, trigger, saw)</code>（<code>online.py:485</code>）<a class="anchor" href="#monitor.decideself-graph-at-trigger-sawonline.py485" aria-label="本节链接">#</a></h4>
+<p>记录决策和触发时的世界状态，次数用完就放弃；否则以图、节点和事实集合为情形键，按“结束、恢复、续跑”取第一个在这个情形下没试过的选择，都没有再问应答者。不重复同一选择，监控器就不会在一处原地打转。</p>
+<h4 id="monitor.checkself-graph-reply-facts---liststronline.py586"><code>Monitor.check(self, graph, reply, facts) -&gt; list[str]</code>（<code>online.py:586</code>）<a class="anchor" href="#monitor.checkself-graph-reply-facts---liststronline.py586" aria-label="本节链接">#</a></h4>
+<p>执行之前审查应答者的回复，返回拒绝理由。回复必须是 JSON 对象；只能改图声明过、未被守护的参数，值在范围内；只能插入前提成立的已有顶层节点；续跑点必须是顶层节点。被拒的回复什么都不改，所以人和模型都不能写代码。</p>
+<h3 id="viperjobsbundles.py">viper/jobs/bundles.py<a class="anchor" href="#viperjobsbundles.py" aria-label="本节链接">#</a></h3>
+<h4 id="broker.giveself---serverbundles.py336"><code>Broker._give(self) -&gt; _Server</code>（<code>bundles.py:336</code>）<a class="anchor" href="#broker.giveself---serverbundles.py336" aria-label="本节链接">#</a></h4>
+<p>同机 worker 共享模型服务器时，把调用者最少的服务器分给新调用者，有名额就另起一个。起因是 7 个 OWLv2 加 7 个 SAM 2 占满了一块 32 GB 的 GPU。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p>这一层用文件做边界，仿真器和真机可以在任何 Python、任何机器上运行；所有后端共用一个 worker 内核，严格区分策略失败与故障；在线监控用切段、推演和受限修补就地补救，并把触发时的状态交给诊断。</p>
+<p>局限：GPU 按全局分片号分配，多主机时每台可能只用一块；一台主机出错整个任务作废；分片是静态的，没有按实例的超时；YAM 真机还不支持在线监控；应答者出错会白白消耗一次选择。</p>
+<p>改进：改成拉取式工作队列，快的 worker 多做，按实例发心跳、单独补跑卡住的实例，一台主机出错只把它的实例记为缺失；用策略图哈希、孪生哈希、实例名和种子做 episode 级结果缓存。在线触发时已存世界状态，可以先在孪生里从这个状态把各候选并行跑几十次，再挑预测成功率最高的上真机。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch07.html"><small>上一章</small><span>第 07 章 发布、恢复、真机、诊断</span></a><a class="next" href="ch09.html"><small>下一章</small><span>第 09 章 直播页、Vi 助手、技能库、打包</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1任务目录job" data-target="概念-1任务目录job">概念 1：任务目录（job）</a></li><li class="l3"><a href="#概念-2workerbench-和分片" data-target="概念-2workerbench-和分片">概念 2：worker、Bench 和分片</a></li><li class="l3"><a href="#概念-3失败和故障fault" data-target="概念-3失败和故障fault">概念 3：失败和故障（fault）</a></li><li class="l3"><a href="#概念-4段segment和触发trigger" data-target="概念-4段segment和触发trigger">概念 4：段（segment）和触发（trigger）</a></li><li class="l3"><a href="#概念-5manifest-与四种选择" data-target="概念-5manifest-与四种选择">概念 5：manifest 与四种选择</a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#viperjobssides.py" data-target="viperjobssides.py">viper/jobs/sides.py</a></li><li class="l3"><a href="#viperjobsexecutor.py" data-target="viperjobsexecutor.py">viper/jobs/executor.py</a></li><li class="l3"><a href="#viperjobsepisode.py" data-target="viperjobsepisode.py">viper/jobs/episode.py</a></li><li class="l3"><a href="#viperjobsonline.py" data-target="viperjobsonline.py">viper/jobs/online.py</a></li><li class="l3"><a href="#viperjobsbundles.py" data-target="viperjobsbundles.py">viper/jobs/bundles.py</a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

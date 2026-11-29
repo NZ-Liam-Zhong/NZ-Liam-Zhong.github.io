@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 12 章 Isaac Sim 后端 · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="12" data-prev="ch11.html" data-next="ch13.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 12 章 · Isaac Sim 后端</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li class="active"><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 12 章 · 约 24 分钟</div>
+<h1>12 · Isaac Sim 后端</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：Isaac 后端为什么被切成“VIPER 侧写 JSON、GPU 侧跑 worker”两半，两半之间只隔一个作业目录；一份 <code>scene.json</code> 怎样变成带孔的环、柱子和两只机械臂组成的 USD 舞台，测得的末端偏差又怎样让仿真里的夹爪真的偏过去；它和 MuJoCo 后端哪里相同、哪里不同，主要短板在哪里。
+<strong>对应代码</strong>：<code>simulation/isaac/</code>（<code>sim.py</code>、<code>worker.py</code>、<code>stage.py</code>、<code>arrange.py</code>、<code>author.py</code> 等），并借用 <code>viper/jobs/</code> 的 <code>JobSim</code>、<code>serve</code>、<code>Executor</code>。</p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p>VIPER 的闭环是 survey → twin → task → release → recoveries → real，真机失败后由诊断把修正写回输入。twin 目标要在某个仿真器里搭出现场的副本（孪生），release、recoveries 和诊断都要在这个副本里“排练”策略。<code>simulation/isaac/</code> 就是用 NVIDIA Isaac Sim 6.2 实现的那个仿真器：同一张 YAM 双臂汉诺塔工作台，物理换成 PhysX 5，画面换成 RTX 光线追踪。brief 里写 <code>sim = &quot;isaac&quot;</code> 就会用它。</p>
+<p>这个后端最大的麻烦在部署：Isaac Sim 只能在有 GPU 的机器上、用它自带的 Python 3.12 运行，而跑 VIPER 的笔记本既没有显卡，也装不了 Isaac。所以代码被切成两半。<code>sim.py</code>、<code>author.py</code>、<code>__init__.py</code> 在 VIPER 进程里运行，只用标准库和 <code>viper.*</code>，负责把孪生写成 JSON 文件；<code>worker.py</code>、<code>stage.py</code>、<code>arrange.py</code> 被拷到 GPU 主机上，在 Isaac 的 Python 里把 JSON 搭成舞台、步进物理、执行策略、渲染相机。两半之间唯一的接口是一个作业目录，进去的是 <code>job.json</code>，出来的是 <code>results-0.jsonl</code>。</p>
+<p>不用它会怎样？MuJoCo 后端（<a href="ch13.html" class="xref">第 13 章</a>）更快，适合 release 的大批量搜索，但物理和画面都只有 MuJoCo 自己那一套。Isaac 后端提供的是“第二个物理引擎加真实感渲染”：同一张策略图不改一个字就能在两边排练，两边结果不一样时，差异只可能来自接触和画面，这正是交叉验证的价值。另外，只有 Isaac 后端支持“生成式孪生”：由外部的孪生作者根据勘测照片生成一个 USD 舞台，用来描述柱子加环这种固定结构以外的任意桌面。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1作业目录和-worker">概念 1：作业目录和 worker<a class="anchor" href="#概念-1作业目录和-worker" aria-label="本节链接">#</a></h3>
+<p>一次“让仿真器干活”的请求被写成一个目录，叫作业目录。里面有 <code>job.json</code>（场景、目标、实例清单、变体清单）、策略图 <code>graph/</code>、后端的 <code>worker.py</code> 和它要 import 的 <code>episode.py</code>、<code>arrange.py</code>、<code>stage.py</code>。执行器 <code>Executor</code>（<a href="ch08.html" class="xref">第 08 章</a>）在仿真器自己的 Python 里运行 <code>python worker.py &lt;作业目录&gt; &lt;分片号&gt; &lt;分片数&gt;</code>，worker 每跑完一个实例就往 <code>results-&lt;分片号&gt;.jsonl</code> 写一行。worker 只需提供一个 <code>Bench</code> 类，实现一组固定名字的方法（<code>start</code>、<code>reset</code>、<code>snapshot</code>、<code>observe</code>、<code>judge</code>、<code>tools</code> 等），这套约定叫 Bench 协议，所有基于作业的后端共用同一个 <code>serve</code> 循环。用目录做接口，两边谁也不用 import 谁，能 SSH、能 <code>rsync</code> 就能跑。</p>
+<h3 id="概念-2带孔的环与碰撞组">概念 2：带孔的环与碰撞组<a class="anchor" href="#概念-2带孔的环与碰撞组" aria-label="本节链接">#</a></h3>
+<p>USD 舞台（stage）是一棵路径树，每个节点叫 prim，比如 <code>/World/movables/ring_small</code>；刚体、碰撞、关节、材质都以属性的形式挂在 prim 上。麻烦在于 PhysX 的动态刚体只支持凸形状，一个“带孔的环”没法直接做碰撞体。办法是用碰撞组（PhysX 的一种过滤：只有被声明为互相接触的组之间才碰撞）把它“雕”出来：环由一个实心圆盘（组 <code>disc</code>）加八片围成孔的薄墙（组 <code>hole</code>）组成。关系表 <code>TOUCHES</code> 规定柱子只碰手和孔墙，圆盘碰手、底板和别的圆盘。于是柱子能穿过实心圆盘，却被孔墙挡住，环就“套”在了柱子上，同时还能叠在别的环上。</p>
+<h3 id="概念-3变体和范围">概念 3：变体和范围<a class="anchor" href="#概念-3变体和范围" aria-label="本节链接">#</a></h3>
+<p>孪生不是一个场景，而是“一族”场景。<code>variants.json</code> 里有若干个覆盖片段：第 0 个是 <code>{}</code>（原样），其余每个在范围内把相机平移、柱子位置、末端偏差、孔半径、环厚度、深度噪声各抽一个值。其中“测得不准的物理量”的范围另写进 <code>support.json</code>，缺省场景是：</p>
+<div class="code"><div class="code-bar"><span>json</span><button class="copy" type="button">复制</button></div><pre class="hl"><code><span class="p">{</span><span class="nt">"ring_height_mm"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">11.5</span><span class="p">,</span><span class="w"> </span><span class="mf">12.5</span><span class="p">],</span><span class="w"> </span><span class="nt">"hole_mm"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">7.5</span><span class="p">,</span><span class="w"> </span><span class="mf">9.5</span><span class="p">],</span><span class="w"> </span><span class="nt">"depth_noise_mm"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">3.0</span><span class="p">]}</span>
+</code></pre></div>
+<p><code>hole_mm</code> 是孔的半径，不是直径。每个实例按名字确定性地分到一个变体，同一个实例对两个候选策略总是同一个世界，搜索才能做配对比较。诊断（<a href="ch07.html" class="xref">第 07 章</a>）拿真机测量值和 <code>support.json</code> 比，落在范围外就写修正。</p>
+<h3 id="概念-4末端偏差tcpbias">概念 4：末端偏差（tcp_bias）<a class="anchor" href="#概念-4末端偏差tcpbias" aria-label="本节链接">#</a></h3>
+<p>机械臂“以为”自己的工具中心（TCP，两指之间那个点）在 <span class="math-inline">X</span>，实际在 <span class="math-inline">X + b</span>，这个三维的 <span class="math-inline">b</span> 就是末端偏差，单位毫米，来自标定误差或夹爪装歪。它是最常见的仿真与现实差距之一。孪生必须把测到的偏差放进去，并且做到“策略看不出自己偏了”：仿真里的夹爪实际偏 <span class="math-inline">b</span>，而读末端位姿的工具报告的仍是命令的位置，就像真机一样。只有这样，搜索出的策略才会学会补偿，而不是靠仿真里不存在的精确度成功。</p>
+<h3 id="概念-5排列和裁判">概念 5：排列和裁判<a class="anchor" href="#概念-5排列和裁判" aria-label="本节链接">#</a></h3>
+<p>汉诺塔类任务的成败只取决于“每根柱子上从下到上套着哪些环”，这叫排列，写成 <code>{&quot;peg_left&quot;: [&quot;ring_large&quot;, &quot;ring_medium&quot;, &quot;ring_small&quot;], &quot;peg_middle&quot;: [], &quot;peg_right&quot;: []}</code>。目标用 S 表达式写，比如 <code>(once (stacked peg_right ring_large ring_medium ring_small))</code> 表示三个环按大中小套到右柱上，<code>(always (larger-below))</code> 表示每次松手后都必须大的在下面。裁判 <code>Referee</code> 从环的真实位置读出排列，判断目标是否成立。目标语言写在 <code>arrange.py</code> 一个文件里，同时拷给裁判和策略，两边对目标的理解不会分叉。</p>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p>场景：release 搜索的第一次排练，用训练实例 <code>train/0</code> 到 <code>train/23</code>（搜索每批 24 个）评估一个种子策略。brief 写 <code>sim = &quot;isaac&quot;</code>，主机名 <code>gpu</code>，没写 <code>[twin]</code>，所以用缺省的三柱三环台；勘测给孪生的第一条修正是 <code>{&quot;measured&quot;: {&quot;tcp_bias_y_mm&quot;: 3.5}}</code>；目标是三个环全部套到右柱上。</p>
+<ol>
+<li>
+<p><strong>打开模拟器。</strong> <code>open_sim</code> 确认 <code>yam_dual</code> 在 <code>simulation.toml</code> 的支持列表里，调 <code>make_sim</code> 建 <code>IsaacSim</code>。构造函数取走 <code>model</code>（GPU 主机上的 MJCF 路径）、<code>arm</code>、<code>author</code> 三个专有选项，其余交给 <code>JobSim</code>：执行器是一个分片、失败重试一次、超时 3600 秒，工具是 toml 里列的 17 个（每只臂 8 个，加 <code>robot.get_observation</code>）。到这里没有占用任何 GPU。</p>
+</li>
+<li>
+<p><strong>写孪生。</strong> twin 目标调 <code>build_twin</code>。场景从缺省台出发；修正里只有 y 轴偏差，于是写成 <code>arm.tcp_bias_mm = [0.0, 3.5, 0.0]</code>。步数预算按三个环算：<span class="math-inline">20 \times 2^3 / 0.002 = 80000</span> 步，即 160 秒仿真时间。接着抽 8 个变体，种子键 <code>&quot;twin/0&quot;</code>；其中第 4 号把偏差抽成 <code>[-0.46, 2.17, 0.0]</code>（以测得的 3.5 mm 为中心、±1.5 mm），三个环厚度都是 12.2 mm、孔半径都是 8 mm，深度噪声 1.93 mm。<code>check_twin</code> 返回通过，指标是 3 根柱子、3 个环。</p>
+</li>
+<li>
+<p><strong>自检目标。</strong> release 先调继承来的 <code>check_goal</code>：提交一个 <code>selftest</code> 作业，四个实例只复位、问“目标在起点就成立吗”。三个环都在左柱，回答都是否，自检通过。README 实测这一步经 SSH 要 94 秒，大部分花在启动 Isaac 上。</p>
+</li>
+<li>
+<p><strong>写作业目录。</strong> 搜索调 <code>rehearse</code>，它对每个实例名算一条描述。<code>train/0</code> 的种子是 2731886508（实例名的 SHA-256 前 8 位十六进制，任何进程算出来都一样），变体编号是另一个种子对 8 取模，等于 4。作业目录名为 <code>184815-sim-00001-rollout-de1d8211ed</code>，末尾是策略图哈希的前 10 位，里面装着 <code>graph/</code>、<code>worker.py</code> 等文件和包含 24 条实例、8 个变体的 <code>job.json</code>。</p>
+</li>
+<li>
+<p><strong>送到 GPU 主机。</strong> <code>Executor</code> 先 <code>ssh</code> 清空远端目录，<code>rsync</code> 拷上去，再执行 <code>python worker.py &lt;作业&gt; 0 1</code>；结束后把 <code>results-*.jsonl</code>、日志和 <code>media/</code> 拉回，删掉远端目录。作业之间不复用 worker，每次都要重新启动 Isaac（README 实测 60 秒，首次 230 秒）。</p>
+</li>
+<li>
+<p><strong>启动和搭台。</strong> worker 只调用一次 <code>launch()</code>，24 个实例共用这个 Isaac 应用。<code>serve</code> 把实例按变体编号排序，变体变了才重建 <code>Bench</code>，所以本例搭 8 次舞台，每次约 5.7 秒。</p>
+</li>
+<li>
+<p><strong>复位。</strong> <code>train/0</code> 在第 4 号变体里。<code>reset</code> 把两只臂放回工作姿态，用实例种子给每个环抽偏航角和 ±1.5 mm 的水平抖动，从底板上表面一个个叠到左柱上，再静置 0.3 秒（150 步）。<code>observe</code> 返回左柱 3 个环、另两根柱子 0 个。</p>
+</li>
+<li>
+<p><strong>执行策略。</strong> GaP 运行时调用工具。策略让左臂去 <span class="math-inline">y = 0.376</span> m 的环中心，<code>go_to_pose</code> 解逆运动学时瞄准“目标加偏差”，指尖实际落在 <span class="math-inline">y = 0.37817</span> m，偏了 2.17 mm；<code>get_ee_pose</code> 报告时又减掉偏差，仍是 0.376。<code>close_gripper</code> 以最大 40 N 合拢、等 0.8 秒。每个物理步都计数，满 80000 步就以“超时”结束。</p>
+</li>
+<li>
+<p><strong>判定。</strong> 策略跑完后 <code>judge</code> 观察 0.5 秒，每 20 毫秒看一次，连续 25 次“没有违规、环静止、手已离开、排列满足目标”才算成功。结果行写进 <code>results-0.jsonl</code>，结束类型是 <code>success</code>、<code>truncated</code>、<code>goal_unmet</code> 或 <code>graph_failure</code> 之一，失败时还带终态快照和被怪罪的节点。</p>
+</li>
+<li>
+<p><strong>回到 VIPER。</strong> <code>Executor</code> 检查每个实例都有结果行，缺的放进新作业重跑一次；每一行经 <code>to_rollout</code> 变成一个 <code>Rollout</code> 交给搜索。因为 Isaac 的 <code>Bench</code> 没有检查点，阶段只能从成败和被怪罪的子图推断。</p>
+</li>
+</ol>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+    n1[&quot;twin 目标&quot;] --&gt; n2[&quot;IsaacSim.build_twin 写 scene.json 和 variants.json&quot;]
+    n3[&quot;release、recoveries、诊断&quot;] --&gt; n4[&quot;JobSim.rehearse 写作业目录&quot;]
+    n5[&quot;重建门槛&quot;] --&gt;|&quot;look_twin&quot;| n4
+    n2 --&gt;|&quot;随作业拷贝&quot;| n4
+    n4 --&gt; n6[&quot;Executor 经 SSH 和 rsync 送到 GPU 主机&quot;]
+    n6 --&gt; n7[&quot;worker.main 启动 Isaac 并交给 serve&quot;]
+    n7 --&gt; n8[&quot;Bench 按变体搭 World 舞台&quot;]
+    n8 --&gt; n9[&quot;工具调用 Arm 和 MuJoCo 逆运动学&quot;]
+    n9 --&gt; n10[&quot;Referee 用 arrange.py 判定&quot;]
+    n10 --&gt; n11[&quot;results-0.jsonl 和 media&quot;]
+    n11 --&gt;|&quot;rsync 拉回&quot;| n12[&quot;to_rollout 变成 Rollout&quot;]
+    n12 --&gt; n3
+</pre></figure>
+<p>数据只朝两个方向流。往下，VIPER 侧把孪生 JSON（纹理和生成式 USD 都以 base64 内联）、策略图、实例清单和变体清单装进作业目录，连同 <code>worker.py</code>、<code>stage.py</code>、<code>arrange.py</code>、<code>episode.py</code> 一起送到 GPU 主机；主机上没有孪生目录的任何文件，作业目录自给自足。往上，worker 每个实例写一行 JSON，视频放进 <code>media/</code>；重建门槛用的 <code>look</code> 作业则为每个视角写一个 JSON，里面是图片、逐物体掩码和中位深度。</p>
+<p>边界上有三点值得记住。第一，<code>sim.py</code> 不依赖 Isaac，<code>worker.py</code> 和 <code>stage.py</code> 只在 GPU 主机上被 import，两边唯一共用的是 <code>arrange.py</code>。第二，GPU 侧内部分工清楚：<code>World</code> 管舞台、物理和渲染，<code>Arm</code> 和 <code>Kinematics</code> 管运动学，<code>Bench</code> 把它们包装成 17 个工具，<code>Referee</code> 只管判定。第三，生成式孪生有自己的作业通道：<code>author.generate</code> 复用同一个 <code>Executor</code> 类，但在作者主机上跑 <code>author_worker.py</code>。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<h3 id="simulationisaacsim.py">simulation/isaac/sim.py<a class="anchor" href="#simulationisaacsim.py" aria-label="本节链接">#</a></h3>
+<h4 id="class-isaacsimjobsimsim.py174"><code>class IsaacSim(JobSim)</code>（<code>sim.py:174</code>）<a class="anchor" href="#class-isaacsimjobsimsim.py174" aria-label="本节链接">#</a></h4>
+<p>VIPER 侧的模拟器对象，一次在 GPU 主机上跑一个作业，自己不持有任何 GPU 资源。它自己实现“建孪生、判孪生”那一半（<code>build_twin</code>、<code>check_twin</code>）和两个可选能力（<code>look_twin</code>、<code>vary</code>），“排练”那一半（<code>check_goal</code>、<code>rehearse</code>、<code>see_twin</code>、<code>film</code>）全部继承自 <code>JobSim</code>。类变量 <code>support</code> 列出要拷到 worker 旁边的 <code>episode.py</code>、<code>arrange.py</code>、<code>stage.py</code>；<code>disturbs = False</code> 声明 worker 不会制造扰动。</p>
+<h4 id="isaacsim.buildtwinbrief-fixes-outsim.py209"><code>IsaacSim.build_twin(brief, fixes, out)</code>（<code>sim.py:209</code>）<a class="anchor" href="#isaacsim.buildtwinbrief-fixes-outsim.py209" aria-label="本节链接">#</a></h4>
+<p>从 brief 的估计出发，依次叠上每条修正，最后写出孪生目录的五个文件：<code>scene.json</code>、<code>facts.json</code>、<code>support.json</code>、<code>variants.json</code>、<code>disturbances.json</code>。结构化孪生从缺省台合并 brief 开始；修正里的 <code>scene</code> 会整体替换 <code>supports</code>、<code>movables</code>、<code>start</code>（勘测看到几根柱子孪生就有几根，不残留缺省值），其余键深合并；<code>measured</code> 里只要有一个轴的偏差，就把三个轴一起写成 <code>tcp_bias_mm</code>，缺的轴记 0。<code>facts.json</code> 只放目标能提到的物体，所以修末端偏差不会让 task 目标重建。</p>
+<h4 id="variantsscene-spread-supported-count-keysim.py487"><code>variants(scene, spread, supported, count, key)</code>（<code>sim.py:487</code>）<a class="anchor" href="#variantsscene-spread-supported-count-keysim.py487" aria-label="本节链接">#</a></h4>
+<p>生成 <code>count</code> 个变体，第 0 个是 <code>{}</code>，其余用以 <code>key</code> 为种子的随机数在每个范围里各抽一个值，转成能直接深合并进场景的覆盖片段。相机平移各 ±2 mm，柱子位置各 ±1.5 mm，末端偏差以测得值为中心 ±1.5 mm。三个环的孔和厚度共用同一个偏移，这样原本相同的环仍然相同、原本有大小之分的环不会乱序。缺点是抽出的孔半径不再经过检查，范围下界太小时有的变体里环套不进柱子。</p>
+<h4 id="isaacsim.looktwintwin-views-outsim.py321"><code>IsaacSim.look_twin(twin, views, out)</code>（<code>sim.py:321</code>）<a class="anchor" href="#isaacsim.looktwintwin-views-outsim.py321" aria-label="本节链接">#</a></h4>
+<p>供重建门槛（<a href="ch05.html" class="xref">第 05 章</a>）调用：把孪生从勘测的每个视角渲染出来，返回每个视角的图片、每个任务物体的掩码（按行游程编码）和中位深度、布景物的包围框，以及每只机械臂的基座、指尖、腕部相机落在哪个像素。它提交一个 <code>view</code> 模式的作业，场景里加 <code>look: True</code>，让 worker 返回 JSON 而不是单张图片；重名的相机先改名为 <code>v00_top</code>、<code>v01_top</code>，避免图片互相覆盖。</p>
+<h3 id="simulationisaacworker.py">simulation/isaac/worker.py<a class="anchor" href="#simulationisaacworker.py" aria-label="本节链接">#</a></h3>
+<h4 id="launchwidth640-height480worker.py115"><code>launch(width=640, height=480)</code>（<code>worker.py:115</code>）<a class="anchor" href="#launchwidth640-height480worker.py115" aria-label="本节链接">#</a></h4>
+<p>在本进程里启动一次无界面的 Isaac 应用，渲染器是实时光线追踪，结果存进全局 <code>APP</code>，之后再调用直接返回它。关键一步是把 <code>/app/player/playSimulations</code> 设为假：时间线播放时物理不再自动推进，只在代码里显式步进，所以一次工具调用推进多少步是精确可数的，步数预算和可复现性都靠这一点。所有 <code>omni.*</code>、<code>pxr</code> 的 import 必须在它之后，因此 worker 里全是函数内的延迟 import。<code>main</code> 跑完 <code>serve</code> 后直接 <code>os._exit</code>，跳过可能长达几分钟的 Isaac 关闭过程。</p>
+<h4 id="world.initsceneworker.py142"><code>World.__init__(scene)</code>（<code>worker.py:142</code>）<a class="anchor" href="#world.initsceneworker.py142" aria-label="本节链接">#</a></h4>
+<p>把合并了变体的场景搭成一个舞台：关掉旧舞台，新建空舞台，建物理场景（每秒 500 步、TGS 求解器、CPU 物理），建材质缓存和五个碰撞组，然后搭桌子、底板、胶囊形的柱子和环（生成式孪生则把 USD 引用到 <code>/World/twin</code>），加布景和缺省灯光，再把每只臂的 MJCF 写成关节体。最后让 PhysX 接管舞台，为每只臂建关节视图、为每个环建刚体视图，供读写位姿。舞台按变体整体重建而不是原地修改，因为变体改的是孔径、厚度这些几何和碰撞形状。</p>
+<h4 id="world.rendername-size-intrinsics-t--depthfalse-idsfalseworke"><code>World._render(name, size, intrinsics, T, *, depth=False, ids=False)</code>（<code>worker.py:582</code>）<a class="anchor" href="#world.rendername-size-intrinsics-t--depthfalse-idsfalseworke" aria-label="本节链接">#</a></h4>
+<p>所有相机画面的唯一入口：策略看图、直播、重建门槛、拍片都走它。它用 <code>stage.camera</code> 把 OpenCV 针孔内参换成 USD 相机（固定胶片宽 20.955 mm，焦距据此换算，姿态右乘 <span class="math-inline">\mathrm{diag}(1,-1,-1)</span> 换轴），每个“相机名加分辨率”只建一次渲染产品并缓存，渲染时只打开当前这一个的更新。之后更新应用 3 次让 RTX 画出当前世界，新相机最多再等 300 次；README 实测首张 1.1 秒，之后每张 67 毫秒。返回 RGB、按需的深度和“每个像素属于哪个物体”的编号图。</p>
+<h4 id="kinematics.solveposition-r-qworker.py716"><code>Kinematics.solve(position, R, q)</code>（<code>worker.py:716</code>）<a class="anchor" href="#kinematics.solveposition-r-qworker.py716" aria-label="本节链接">#</a></h4>
+<p>用 Isaac 自带的 MuJoCo 在机械臂的 MJCF 上解逆运动学：从关节角 <code>q</code> 出发，用阻尼最小二乘最多迭代 60 次，每次更新 <span class="math-inline">q \leftarrow q + J^\top (J J^\top + 10^{-4} I)^{-1} [\Delta p;\ \Delta r]</span>，再截到关节范围内。剩余误差超过 2 mm 或 0.02 弧度就抛 <code>Rejected</code>。不用 Isaac 自己的求解器，是为了和 MuJoCo 孪生、真机运动服务器得到同样的解，让两个仿真之间的差异只剩动力学和接触。</p>
+<h4 id="bench.resetstart-noiseseedworker.py816"><code>Bench.reset(start, noise_seed)</code>（<code>worker.py:816</code>）<a class="anchor" href="#bench.resetstart-noiseseedworker.py816" aria-label="本节链接">#</a></h4>
+<p>把两只臂瞬移回起点姿态，按起点排列把环一个个叠到柱子上：每个环一个随机偏航角和 ±1.5 mm 的水平抖动，随机数来自实例种子，所以同一个实例每次起点相同，不同实例各不相同。然后静置 0.3 秒，并把步数、裁判的违规记录、深度噪声发生器全部重置。它永远从底板上表面开始叠，不看柱子的套环，这和 MuJoCo 后端不同。</p>
+<h4 id="bench.gotoposeside-poseworker.py1023"><code>Bench.go_to_pose(side, pose)</code>（<code>worker.py:1023</code>）<a class="anchor" href="#bench.gotoposeside-poseworker.py1023" aria-label="本节链接">#</a></h4>
+<p>让工具沿直线移动到目标位姿。先检查不加偏差的目标在这只臂的工作盒里，再把路径切成每段不超过 1 cm 或 0.08 弧度的小段，每段瞄准“插值点加偏差”，从上一段的解出发调 <code>Kinematics.solve</code>；整条路径都解出来才开始动，任何一段无解都在动之前抛 <code>Rejected</code>。然后 <code>_drive</code> 以最快 1 rad/s 逐段驱动关节，走完停 0.2 秒；按“机械臂以为”的口径算出的误差超过 12 mm 就报错。末端偏差正是在这里生效的。</p>
+<h4 id="bench.judgeworker.py876"><code>Bench.judge()</code>（<code>worker.py:876</code>）<a class="anchor" href="#bench.judgeworker.py876" aria-label="本节链接">#</a></h4>
+<p>策略结束后的最终判定。它反复问裁判 <code>Referee.holds</code>：没有违规、所有环速度不超过 0.02 m/s、手离环足够远、终态条件全部满足，成立就推进一个 20 ms 的控制周期，缺省连续 25 次（0.5 秒）都成立才返回真。这段推进不计入步数预算。要求“持续成立”，排除了环正好路过目标位置随后滑落的情况。过程约束则只在 <code>open_gripper</code> 松手时由 <code>Referee.released</code> 检查。</p>
+<h3 id="simulationisaacstage.py">simulation/isaac/stage.py<a class="anchor" href="#simulationisaacstage.py" aria-label="本节链接">#</a></h3>
+<h4 id="ringstage-path-outer-inner-height-rgb-looks-groupsstage.py53"><code>ring(stage, path, outer, inner, height, rgb, looks, groups)</code>（<code>stage.py:535</code>）<a class="anchor" href="#ringstage-path-outer-inner-height-rgb-looks-groupsstage.py53" aria-label="本节链接">#</a></h4>
+<p>建一个环形刚体：外观是 48 边的平环网格；碰撞是一个半径为外半径的实心圆盘（组 <code>disc</code>，摩擦 0.6）加 8 片 2 mm 厚的孔墙（组 <code>hole</code>，摩擦 0.2，相邻墙片多留 5% 重叠不留缝）。质量按密度 650 kg/m³ 计算，大环约 21 g、小环约 6.6 g。孔墙摩擦低，环能顺着柱子滑下去。</p>
+<h4 id="armstage-root-model-tworldbase-spec-looks-groupsstage.py594"><code>arm(stage, root, model, T_world_base, spec, looks, groups)</code>（<code>stage.py:594</code>）<a class="anchor" href="#armstage-root-model-tworldbase-spec-looks-groupsstage.py594" aria-label="本节链接">#</a></h4>
+<p>把 MuJoCo 编译好的模型写成固定基座的 USD 关节体：每个 body 一个平铺的刚体连杆，质量和惯量照抄编译结果，连杆不受重力（对应 MuJoCo 孪生的重力补偿）；每个转动或滑动关节变成带位置驱动的 USD 关节。只有手掌网格参与碰撞，手指用指尖 3 cm 的平面指垫夹持，夹持力上限 40 N。不用 Isaac 自带的 MJCF 导入器，是为了让连杆位姿、质量、惯量和 MuJoCo 孪生逐项相同。</p>
+<h3 id="simulationisaacarrange.py">simulation/isaac/arrange.py<a class="anchor" href="#simulationisaacarrange.py" aria-label="本节链接">#</a></h3>
+<h4 id="planstate-goal-sizesnone-limit200000arrange.py148"><code>plan(state, goal, sizes=None, limit=200_000)</code>（<code>arrange.py:148</code>）<a class="anchor" href="#planstate-goal-sizesnone-limit200000arrange.py148" aria-label="本节链接">#</a></h4>
+<p>用广度优先搜索找从当前排列到终态条件成立的最短移动序列，每一步都要满足 <code>always</code> 约束，最多访问 20 万个排列，找不到返回 <code>None</code>。三层汉诺塔在 <code>larger-below</code> 约束下得到 <span class="math-inline">2^3 - 1 = 7</span> 步。worker 本身不调用它，用的是策略图里的规划脚本；但它和裁判读的是同一份目标语言，这正是把目标写在一个文件里的意义。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p>Isaac 后端把编排和仿真彻底分开：VIPER 侧只写 JSON，GPU 侧只认作业目录，笔记本上就能跑完整条闭环，Isaac 只在需要时经 SSH 被叫起来。它刻意让物理和画面以外的一切都和真机、MuJoCo 孪生一致，包括逆运动学算法、17 个工具、裁判和目标语言，两个仿真结果不同时差异只能来自接触和渲染。孪生以测量为中心，偏差、范围和变体都可追溯，修正会让构建键改变、下游自动重建。</p>
+<p>主要局限有四点。一是 Bench 协议只实现了必需部分，没有检查点、感知终态和扰动，所以阶段诊断和在线监控不可用；而 <code>build_twin</code> 仍照写 <code>disturbances.json</code>，恢复目标的扰动探测会在没有扰动的情况下“通过”。二是随机化只覆盖几何上的小偏移，光照、材质、摩擦、夹持力都是常数。三是吞吐量低：CPU 物理比实时慢约 2.6 倍，每个作业还要 60 秒启动。四是过程约束只在松手时检查，<code>go_to_pose</code> 还会静默吞掉 <code>speed_scale</code> 这类参数。</p>
+<p>改进方向：先补 <code>checkpoint</code> 和 <code>sensed</code>，并按 <code>disturbs</code> 写空的扰动表；把 MuJoCo 已有的光照、颜色、夹持力和摩擦随机化搬过来；把“双引擎成功率一致”做成上真机前的门槛；长期把 <code>World</code> 改成 Isaac Lab 式的 GPU 多环境克隆，让高保真物理也能承担大批量搜索。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch11.html"><small>上一章</small><span>第 11 章 MuJoCo 与 LIBERO</span></a><a class="next" href="ch13.html"><small>下一章</small><span>第 13 章 YAM 真机驱动与 MuJoCo 孪生</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1作业目录和-worker" data-target="概念-1作业目录和-worker">概念 1：作业目录和 worker</a></li><li class="l3"><a href="#概念-2带孔的环与碰撞组" data-target="概念-2带孔的环与碰撞组">概念 2：带孔的环与碰撞组</a></li><li class="l3"><a href="#概念-3变体和范围" data-target="概念-3变体和范围">概念 3：变体和范围</a></li><li class="l3"><a href="#概念-4末端偏差tcpbias" data-target="概念-4末端偏差tcpbias">概念 4：末端偏差（tcp_bias）</a></li><li class="l3"><a href="#概念-5排列和裁判" data-target="概念-5排列和裁判">概念 5：排列和裁判</a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#simulationisaacsim.py" data-target="simulationisaacsim.py">simulation/isaac/sim.py</a></li><li class="l3"><a href="#simulationisaacworker.py" data-target="simulationisaacworker.py">simulation/isaac/worker.py</a></li><li class="l3"><a href="#simulationisaacstage.py" data-target="simulationisaacstage.py">simulation/isaac/stage.py</a></li><li class="l3"><a href="#simulationisaacarrange.py" data-target="simulationisaacarrange.py">simulation/isaac/arrange.py</a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

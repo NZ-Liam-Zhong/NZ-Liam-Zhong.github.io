@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 07 章 发布、恢复、真机、诊断 · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="07" data-prev="ch06.html" data-next="ch08.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 07 章 · 发布、恢复、真机、诊断</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li class="active"><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 07 章 · 约 14 分钟</div>
+<h1>07 · 发布、恢复、真机与诊断</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：发布、恢复、真机三个目标各读什么、写什么、怎么判门槛；诊断如何用 S/G/K/execution 分类和固定的路由优先级把真机失败送回能修它的输入；大模型作者为什么只写意图、不写图。
+<strong>对应代码</strong>：<code>viper/stages/</code> 与 <code>viper/authors/model.py</code>。</p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p>闭环的前三个目标（勘测、孪生、任务，见第 05、06 章）把现实搬进仿真，这一章讲后三个目标和回路。发布（release）在孪生里搜索策略，过统计门槛就发布；恢复（recoveries）收集发布在哪些状态下失败，在失败出口上接“怎么救”的分支；真机（real）把带恢复的图交给机器人跑 20 个 episode 验收。</p>
+<p>真机没过时，构建器调诊断（diagnose）。它不修任何东西，只回答“该谁修”，并把答案写成一个输入文件：孪生参数测错了写 <code>twin_fixes</code>，孪生能复现写 <code>regressions</code>，复现不了但知道停在哪儿写 <code>recovery_seeds</code>，还缺测量写 <code>survey_requests</code>。输入一变，依赖它的目标构建键就变，下一轮自动重建，所以“修复”只是普通的重建。没有这一层，工程师只能对着一个笼统的成功率猜原因。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1门槛运行gate-runs">概念 1：门槛运行（gate runs）<a class="anchor" href="#概念-1门槛运行gate-runs" aria-label="本节链接">#</a></h3>
+<p>发布结束时，最好的候选在全部门槛实例（100 个 <code>holdout</code>，加上回归实例）上各跑一次，存成 <code>gate.json</code>；恢复目标的图变了时会在同一批实例上重跑并另写一份。它是“这个策略在孪生里表现如何”的完整记录：诊断拿它当孪生一侧的对照组，恢复目标从它里面找失败。</p>
+<h3 id="概念-2回归实例与恢复种子">概念 2：回归实例与恢复种子<a class="anchor" href="#概念-2回归实例与恢复种子" aria-label="本节链接">#</a></h3>
+<p>两者都是诊断写回的状态，区别在从哪里跑。回归实例（regression instance）存真机失败的<strong>起始状态</strong>，如 <code>{&quot;seed&quot;: 1}</code>，下一次发布把它当成实例 <code>regression/0000</code> 并进训练和门槛（只进 Wilson 下界的统计，不是逐条必过）。恢复种子（recovery seed）存<strong>停止状态</strong>，如方块掉在桌上的位姿 <code>{&quot;cube&quot;: [0.1, 0.0, 0.013, 0.0]}</code>，恢复搜索从那里起跑。</p>
+<h3 id="概念-3缺口与恢复变体">概念 3：缺口与恢复变体<a class="anchor" href="#概念-3缺口与恢复变体" aria-label="本节链接">#</a></h3>
+<p>缺口（gap）是失败 rollout 在某决策点出现、而所有成功 rollout 在同一点都没有的抽象事实，如 <code>!held(?object)</code>（没拿住）。恢复变体（variant）是在某个顶层节点失败出口上嫁接（graft）了一串子图副本的整图；副本和它的参数都加前缀 <code>rec1_</code>，恢复搜索只能动副本。变体来源有三种：manifest（按子图清单规划能抵消缺口的链）、hub（借技能库技能）、splice（重跑原图经过该节点的尾巴）。</p>
+<h3 id="概念-4阶段发现-s--g--k--execution">概念 4：阶段发现 S / G / K / execution<a class="anchor" href="#概念-4阶段发现-s--g--k--execution" aria-label="本节链接">#</a></h3>
+<p>诊断逐阶段比较真机和孪生的到达率，分母是到达前一阶段的次数。真机失败过的阶段得到结论：<strong>S</strong>，真机显著更差（单侧两比例检验 <span class="math-inline">p&lt;0.05</span>），孪生没表现出真机的情况；<strong>G</strong>，两边差不多且有可调参数作用于此，搜索能学；<strong>K</strong>，两边差不多但没有可调参数，是技能缺口；<strong>execution</strong>，episode 带 <code>fault</code>（机器人没跑完），不路由。</p>
+<h3 id="概念-5模型作者modelauthor">概念 5：模型作者（ModelAuthor）<a class="anchor" href="#概念-5模型作者modelauthor" aria-label="本节链接">#</a></h3>
+<p>brief 的 <code>[author]</code> 写 <code>kind = &quot;model&quot;</code> 时启用，包在任务作者外面。大模型负责拆步骤、为每步挑零件组合种子、按搜索要求做结构编辑，但只回受限的 JSON（用哪个零件、改哪个参数、接哪条边），真正写图的是 <code>viper/policy/edits.py</code>。检查不过的回复带着问题发回重写，最多 <code>repairs</code>（默认 2）次。</p>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p><code>viper demo</code> 第 1 轮：孪生 <code>support.json</code> 是 <code>{&quot;tcp_bias_mm&quot;: [-2.5, 2.5]}</code>，目标 <code>on(red_cube, plate)</code>，分 grasp、place 两阶段；玩具真机的末端其实偏了 7 mm。</p>
+<ol>
+<li><strong>发布。</strong> <code>ReleaseRecipe.make</code> 先自检目标，再让任务作者写 3 个种子。第 1 轮没有上次发布、外部种子和回归实例，实例是 <code>train/0..95</code> 加 <code>holdout/0..99</code>。<code>Search</code>（<a href="ch03.html" class="xref">第 03 章</a>）第 0 轮最好 68/100，第 1 轮 <code>n0003</code> 达到 94/100、Wilson 下界 0.8752 ≥ 0.8，停下，写出 <code>graph/</code>、<code>gate.json</code>、<code>release.json</code>。</li>
+<li><strong>恢复。</strong> <code>find_gaps</code> 找到缺口 <code>!held(?object)</code>（5 个失败）和 <code>!on(?object, ?target)</code>（1 个）。但玩具 rollout 不填 <code>end_state</code>，没有可起跑的失败状态，所以没有分组；图没变，判决沿用 94/100，恢复组合是 0 条的 v1。</li>
+<li><strong>真机。</strong> <code>RealRecipe.make</code> 写 <code>deployed.json</code>，<code>deploy_refusals</code> 放行，跑 20 个 episode：13 个成功，7 个都怪 <code>grasp_sg/missed_right</code>，每条带观测值 <code>tcp_bias_mm</code>。<code>accept</code> 算出 0.65 &lt; 0.8，判失败，<code>run</code> 调诊断。</li>
+<li><strong>阶段发现。</strong> <code>find</code> 以恢复目标的 <code>gate.json</code> 为对照：grasp 真机 13/20、孪生 95/100；place 真机没失败，不出结论。<span class="math-inline">\bar p = 108/120 = 0.9</span>，<span class="math-inline">z = (0.65-0.95)/0.07348 = -4.08</span>，<span class="math-inline">p \approx 2.23\times10^{-5}</span>，判 S，日志 <code>grasp: S, robot 13/20, twin 95/100, p=0.0000</code>。</li>
+<li><strong>孪生修正优先。</strong> <code>_twin_fix</code> 取 20 个读数的中位数 <span class="math-inline">(6.4723+6.5456)/2</span>，记成 6.509，在 <span class="math-inline">[-2.5, 2.5]</span> 之外；离散程度是中位数绝对偏差乘 1.4826，得 1.1456。诊断立刻只返回这一条路由，回放根本没调用。</li>
+<li><strong>写回。</strong> <code>run</code> 写出 <code>inputs/twin_fixes/0000.json</code>：</li>
+</ol>
+<div class="code"><div class="code-bar"><span>json</span><button class="copy" type="button">复制</button></div><pre class="hl"><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"doubt"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"tcp_bias_mm"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.1456</span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"measured"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"tcp_bias_mm"</span><span class="p">:</span><span class="w"> </span><span class="mf">6.509</span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"real"</span><span class="p">:</span><span class="w"> </span><span class="s2">"f5557a9bd968ba72"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"stages"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"S"</span><span class="p">,</span><span class="w"> </span><span class="nt">"p"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"robot"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">13</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">],</span><span class="w"> </span><span class="nt">"stage"</span><span class="p">:</span><span class="w"> </span><span class="s2">"grasp"</span><span class="p">,</span>
+<span class="w">              </span><span class="nt">"subgraphs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"grasp_sg"</span><span class="p">],</span><span class="w"> </span><span class="nt">"twin"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">95</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">]}]</span>
+<span class="p">}</span>
+</code></pre></div>
+<ol start="7">
+<li><strong>第 2 轮。</strong> 孪生按 6.509 重建（覆盖 [4.009, 9.009]），发布、恢复、真机跟着重建，真机 20/20 通过。</li>
+</ol>
+<p>demo 没走到的两条路见单元测试：一个失败在孪生里从起点重放也失败，进 <code>regressions</code>；另一个重放成功但带停止状态，进 <code>recovery_seeds</code>。下一轮恢复把它排在最前，变体 <code>[&quot;pick_sg&quot;, &quot;place_sg&quot;]</code> 首批 8/8，接进图后整图 100/100。</p>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+    twin[&quot;孪生 support.json 与 facts.json&quot;]
+    task[&quot;任务 task.json 与阶段&quot;]
+    auth[&quot;作者 写种子和结构编辑&quot;]
+    rel[&quot;发布 搜索并写 gate.json&quot;]
+    reco[&quot;恢复 缺口 变体 组合 整图重判&quot;]
+    realrun[&quot;真机 跑 20 个 episode&quot;]
+    diag[&quot;诊断 diagnose&quot;]
+    fnd[&quot;阶段发现 S G K execution&quot;]
+    tfix[&quot;twin_fixes&quot;]
+    reg[&quot;regressions&quot;]
+    rseed[&quot;recovery_seeds&quot;]
+    sreq[&quot;survey_requests&quot;]
+    twin --&gt; rel
+    task --&gt; rel
+    auth --&gt;|&quot;种子与编辑&quot;| rel
+    rel --&gt;|&quot;图与门槛运行&quot;| reco
+    reco --&gt;|&quot;图 goal.json 组合&quot;| realrun
+    realrun --&gt;|&quot;rollouts.json&quot;| diag
+    diag --&gt; fnd
+    diag --&gt;|&quot;读数超出覆盖范围&quot;| tfix
+    diag --&gt;|&quot;孪生能复现&quot;| reg
+    diag --&gt;|&quot;复现不了但有停止状态 或 K&quot;| rseed
+    diag --&gt;|&quot;有 S 或复现不了且还能测&quot;| sreq
+    tfix --&gt;|&quot;孪生过期&quot;| twin
+    reg --&gt;|&quot;发布过期&quot;| rel
+    rseed --&gt;|&quot;恢复过期&quot;| reco
+</pre></figure>
+<p>一条链加一个回环。链上，发布读孪生、任务、回归实例和外部种子，搜出策略；恢复读发布结果和恢复种子，长出恢复分支；真机只依赖恢复，部署它的图。回环上，真机失败后 <code>run</code> 调诊断，诊断读真机 rollout、孪生覆盖范围、部署目标的门槛运行和可调参数，必要时请仿真器回放，返回的每条路由追加成输入文件，构建器按摘要决定谁过期。没有新东西可送时闭环停下。嫁接和恢复组合见<a href="ch04.html" class="xref">第 04 章</a>。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<h3 id="viperstagesrelease.py">viper/stages/release.py<a class="anchor" href="#viperstagesrelease.py" aria-label="本节链接">#</a></h3>
+<h4 id="releaserecipe.makectx-outrelease.py102"><code>ReleaseRecipe.make(ctx, out)</code>（<code>release.py:102</code>）<a class="anchor" href="#releaserecipe.makectx-outrelease.py102" aria-label="本节链接">#</a></h4>
+<p>依次自检目标、把孪生事实加覆盖范围交给作者写种子、加入上一次发布和外部种子、并入回归实例、跑 <code>Search</code>，再写 <code>graph/</code>、<code>gate.json</code>、<code>release.json</code>。上一次发布即使没过门槛也当种子，修完孪生后的重建就从上次能用的开始。作者只给起点，质量由门槛把关。</p>
+<h3 id="viperstagesrecoveries.py">viper/stages/recoveries.py<a class="anchor" href="#viperstagesrecoveries.py" aria-label="本节链接">#</a></h3>
+<h4 id="recoveriesrecipe.makectx-outrecoveries.py232"><code>RecoveriesRecipe.make(ctx, out)</code>（<code>recoveries.py:232</code>）<a class="anchor" href="#recoveriesrecipe.makectx-outrecoveries.py232" aria-label="本节链接">#</a></h4>
+<p>失败状态来自三处：发布门槛运行、孪生按 <code>disturbances.json</code> 制造意外的扰动探测、真机恢复种子。它先聚类缺口，挑出带 <code>end_state</code> 的失败（真机的在前），按放弃的顶层节点分组，逐组调 <code>_search</code>；前一组的恢复接进图后，下一组在新图上继续嫁接。图变了才重跑门槛，并用配对符号检验确认不比发布差。</p>
+<h4 id="recoveriesrecipe.searchgraph-at-states--tag-...recoveries.py"><code>RecoveriesRecipe._search(graph, at, states, *, tag, ...)</code>（<code>recoveries.py:393</code>）<a class="anchor" href="#recoveriesrecipe.searchgraph-at-states--tag-...recoveries.py" aria-label="本节链接">#</a></h4>
+<p>为一个节点找恢复：生成变体，把每个失败状态展开成训练和留出实例，在首批上打分排序，再跑一个只有 <code>ParamStep(scope=&quot;rec1_&quot;)</code> 和 <code>Retry(scope=&quot;rec1_&quot;)</code> 的小搜索，原图碰不到。最后 <code>_keep</code> 为每个缺口挑最好的变体放进恢复组合，供真机在线时按状态查表。</p>
+<h4 id="recoveriesrecipe.variantsgraph-at-states-tag-root-contextrec"><code>RecoveriesRecipe._variants(graph, at, states, tag, root, context)</code>（<code>recoveries.py:522</code>）<a class="anchor" href="#recoveriesrecipe.variantsgraph-at-states-tag-root-contextrec" aria-label="本节链接">#</a></h4>
+<p>manifest 来源从缺口事实出发，在清单的 needs、gives、clears 上广度优先搜索，优先交还到走不回 <code>at</code> 的入口；hub 来源把借来的技能放在尾巴前；splice 来源任何图都有，是兜底。每个候选用 <code>graft</code> 接到失败出口，同图按摘要合并。</p>
+<h3 id="viperstagesreal.py">viper/stages/real.py<a class="anchor" href="#viperstagesreal.py" aria-label="本节链接">#</a></h3>
+<h4 id="realrecipe.acceptctx-outreal.py171"><code>RealRecipe.accept(ctx, out)</code>（<code>real.py:171</code>）<a class="anchor" href="#realrecipe.acceptctx-outreal.py171" aria-label="本节链接">#</a></h4>
+<p>去掉带 <code>fault</code> 的 episode，要求剩下的跑满 20 个且成功率不低于 0.8。不算置信下界，因为统计证据已由发布给出；代价是一个 fault 就必败。</p>
+<h4 id="deployrefusalsgraph-robotreal.py270"><code>deploy_refusals(graph, robot)</code>（<code>real.py:270</code>）<a class="anchor" href="#deployrefusalsgraph-robotreal.py270" aria-label="本节链接">#</a></h4>
+<p>三类拒绝：图里有模型写的脚本；受保护（<code>guarded</code>）参数偏离默认值而真机没过对应检查；真机 <code>preflight</code> 不放行。这些风险孪生看不出来。</p>
+<h3 id="viperstagesdiagnose.py">viper/stages/diagnose.py<a class="anchor" href="#viperstagesdiagnose.py" aria-label="本节链接">#</a></h3>
+<h4 id="diagnosews--replaynone-maxregressions8diagnose.py78"><code>diagnose(ws, *, replay=None, max_regressions=8)</code>（<code>diagnose.py:78</code>）<a class="anchor" href="#diagnosews--replaynone-maxregressions8diagnose.py78" aria-label="本节链接">#</a></h4>
+<p>路由有严格先后。一，<code>_twin_fix</code> 有结果就只返回它，因为孪生错了，“能否复现”不可信。二，失败全是 fault 时抛 <code>Stopped</code>，该修机器人。三，K 阶段失败有停止状态的直接进 <code>recovery_seeds</code>。四，其余从起始状态回放：复现的进 <code>regressions</code>，没复现但有停止状态的进 <code>recovery_seeds</code>；有 S 或没复现、且真机还有没测的量时进 <code>survey_requests</code>。什么都送不出就抛 <code>Stopped</code>。停止状态由 <code>stopped_state</code> 给出：在线时取监控器第一次触发的状态，否则取 <code>end_state</code>。</p>
+<h4 id="twinfixrollouts-support-realdiagnose.py362"><code>_twin_fix(rollouts, support, real)</code>（<code>diagnose.py:362</code>）<a class="anchor" href="#twinfixrollouts-support-realdiagnose.py362" aria-label="本节链接">#</a></h4>
+<p>对每个数字区间收集全部 rollout 的读数，中位数落在范围外就记 <code>measured</code> 和 <code>doubt</code>（1.4826 倍中位数绝对偏差）。用中位数是为了不被离群读数拉偏。</p>
+<h3 id="viperstagesfindings.py">viper/stages/findings.py<a class="anchor" href="#viperstagesfindings.py" aria-label="本节链接">#</a></h3>
+<h4 id="findstages-robot-twin--tunablefindings.py122"><code>find(stages, robot, twin, *, tunable)</code>（<code>findings.py:122</code>）<a class="anchor" href="#findstages-robot-twin--tunablefindings.py122" aria-label="本节链接">#</a></h4>
+<p><code>tally</code> 数出每阶段的尝试和到达，对真机失败过的阶段算</p>
+<div class="math-block">z = \frac{a_1/n_1 - a_2/n_2}{\sqrt{\bar p(1-\bar p)(1/n_1+1/n_2)}},\quad p = \Phi(z)</div>
+<p><span class="math-inline">p&lt;0.05</span> 判 S；否则失败子图有可调参数判 G，没有判 K；fault 另出 execution。</p>
+<h3 id="viperauthorsmodel.py">viper/authors/model.py<a class="anchor" href="#viperauthorsmodel.py" aria-label="本节链接">#</a></h3>
+<h4 id="modelauthor.editgraph--kind-failuresmodel.py279"><code>ModelAuthor.edit(graph, *, kind, failures)</code>（<code>model.py:279</code>）<a class="anchor" href="#modelauthor.editgraph--kind-failuresmodel.py279" aria-label="本节链接">#</a></h4>
+<p>按 <code>script</code>、<code>recovery</code>、<code>topology</code> 三类请模型写最多 4 个操作，<code>edits.apply</code> 写草稿后过 <code>edits.check</code> 和发布检查；没改动或写出旧策略也算问题。对话按消息哈希存进 <code>author/replies/</code>，续跑逐字回放。失败只返回 <code>False</code>，搜索不会失败。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p>发布用 100 个以上实例的 Wilson 下界给出证据，恢复只接在失败出口上且整图重判，真机只做 20 次验收。诊断靠“孪生看不看得见、调不调得动”把失败送到能修它的输入。大模型只写受限的意图。</p>
+<p>局限：恢复副本复制参数时丢了 <code>guarded</code>，<code>deploy_refusals</code> 看不到副本上的保护，是安全漏洞；仿真器没有 <code>vary</code> 时，失败状态被原样复制成多个样本，下界偏乐观；真机门槛 16/20 就过（下界仅 0.584），一个 fault 就必败；两比例检验在小样本上夸大显著性，也没做多重比较校正；<code>_twin_fix</code> 只看中位数，读数漂移时不修。</p>
+<p>改进：副本复制完整参数并按原件检查保护；真机改成以发布为先验的序贯检验并自动补跑 fault；小样本用 Fisher 精确检验加 Holm 校正；孪生修正用读数分位区间拟合分布。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch06.html"><small>上一章</small><span>第 06 章 评审、勘测、孪生、任务</span></a><a class="next" href="ch08.html"><small>下一章</small><span>第 08 章 任务执行层与在线监控</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1门槛运行gate-runs" data-target="概念-1门槛运行gate-runs">概念 1：门槛运行（gate runs）</a></li><li class="l3"><a href="#概念-2回归实例与恢复种子" data-target="概念-2回归实例与恢复种子">概念 2：回归实例与恢复种子</a></li><li class="l3"><a href="#概念-3缺口与恢复变体" data-target="概念-3缺口与恢复变体">概念 3：缺口与恢复变体</a></li><li class="l3"><a href="#概念-4阶段发现-s--g--k--execution" data-target="概念-4阶段发现-s--g--k--execution">概念 4：阶段发现 S / G / K / execution</a></li><li class="l3"><a href="#概念-5模型作者modelauthor" data-target="概念-5模型作者modelauthor">概念 5：模型作者（ModelAuthor）</a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#viperstagesrelease.py" data-target="viperstagesrelease.py">viper/stages/release.py</a></li><li class="l3"><a href="#viperstagesrecoveries.py" data-target="viperstagesrecoveries.py">viper/stages/recoveries.py</a></li><li class="l3"><a href="#viperstagesreal.py" data-target="viperstagesreal.py">viper/stages/real.py</a></li><li class="l3"><a href="#viperstagesdiagnose.py" data-target="viperstagesdiagnose.py">viper/stages/diagnose.py</a></li><li class="l3"><a href="#viperstagesfindings.py" data-target="viperstagesfindings.py">viper/stages/findings.py</a></li><li class="l3"><a href="#viperauthorsmodel.py" data-target="viperauthorsmodel.py">viper/authors/model.py</a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

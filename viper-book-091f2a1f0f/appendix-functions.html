@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>附录 A 函数索引 · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="functions" data-prev="ch17.html" data-next="appendix-concepts.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">附录 A · 函数索引</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li class="active"><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+<ul class="side-sub">
+<li><a href="#letter-A" data-target="letter-A">A</a></li>
+<li><a href="#letter-B" data-target="letter-B">B</a></li>
+<li><a href="#letter-C" data-target="letter-C">C</a></li>
+<li><a href="#letter-D" data-target="letter-D">D</a></li>
+<li><a href="#letter-E" data-target="letter-E">E</a></li>
+<li><a href="#letter-F" data-target="letter-F">F</a></li>
+<li><a href="#letter-G" data-target="letter-G">G</a></li>
+<li><a href="#letter-H" data-target="letter-H">H</a></li>
+<li><a href="#letter-I" data-target="letter-I">I</a></li>
+<li><a href="#letter-J" data-target="letter-J">J</a></li>
+<li><a href="#letter-K" data-target="letter-K">K</a></li>
+<li><a href="#letter-L" data-target="letter-L">L</a></li>
+<li><a href="#letter-M" data-target="letter-M">M</a></li>
+<li><a href="#letter-O" data-target="letter-O">O</a></li>
+<li><a href="#letter-P" data-target="letter-P">P</a></li>
+<li><a href="#letter-R" data-target="letter-R">R</a></li>
+<li><a href="#letter-S" data-target="letter-S">S</a></li>
+<li><a href="#letter-T" data-target="letter-T">T</a></li>
+<li><a href="#letter-V" data-target="letter-V">V</a></li>
+<li><a href="#letter-W" data-target="letter-W">W</a></li>
+<li><a href="#letter-Y" data-target="letter-Y">Y</a></li>
+</ul>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">附录 A</div>
+<h1>附录 A · 函数索引</h1>
+<p class="lead">全书讲到的关键函数，共 <b>205</b> 个。在下面的框里输入函数名、类名或文件名即可筛选，点击跳到讲解它的位置。</p>
+<div class="filter"><input id="fn-filter" type="search" placeholder="筛选：比如 build_twin、search.py、Workspace" aria-label="筛选函数"></div>
+<h2 id="letter-A">A<a class="anchor" href="#letter-A">#</a></h2>
+<ul class="fn-list">
+<li data-k="add_retry(workflow, subgraph, *, max_attempts=3) rewrites.py:36 viper/policy/rewrites.py"><a href="ch04.html#addretryworkflow-subgraph--maxattempts3rewrites.py36"><code>add_retry(workflow, subgraph, *, max_attempts=3)</code></a> <span class="fn-loc">rewrites.py:36</span> <span class="fn-ch">第 04 章 策略图、编辑与恢复拼接</span></li>
+<li data-k="_again(item, ctx, quantity, need, things) critic.py:817 viper/stages/critic.py"><a href="ch06.html#againitem-ctx-quantity-need-thingscritic.py817"><code>_again(item, ctx, quantity, need, things)</code></a> <span class="fn-loc">critic.py:817</span> <span class="fn-ch">第 06 章 评审、勘测、孪生、任务</span></li>
+<li data-k="aligned(bands, n, base_z, top_z, names=()) look.py:747 tasks/hanoi/look.py"><a href="ch14.html#alignedbands-n-basez-topz-nameslook.py747"><code>aligned(bands, n, base_z, top_z, names=())</code></a> <span class="fn-loc">look.py:747</span> <span class="fn-ch">第 14 章 Hanoi 勘测、视觉与作者</span></li>
+<li data-k="all_of(*checks) checks.py:71 viper/policy/checks.py"><a href="ch04.html#allofcheckschecks.py71"><code>all_of(*checks)</code></a> <span class="fn-loc">checks.py:71</span> <span class="fn-ch">第 04 章 策略图、编辑与恢复拼接</span></li>
+<li data-k="apply(graph, edits, library, *, ops, code=false, arms=()) edits.py:250 viper/policy/edits.py"><a href="ch04.html#applygraph-edits-library--ops-codefalse-armsedits.py250"><code>apply(graph, edits, library, *, ops, code=False, arms=())</code></a> <span class="fn-loc">edits.py:250</span> <span class="fn-ch">第 04 章 策略图、编辑与恢复拼接</span></li>
+<li data-k="arm(stage, root, model, t_world_base, spec, looks, groups) stage.py:594 simulation/isaac/stage.py"><a href="ch12.html#armstage-root-model-tworldbase-spec-looks-groupsstage.py594"><code>arm(stage, root, model, T_world_base, spec, looks, groups)</code></a> <span class="fn-loc">stage.py:594</span> <span class="fn-ch">第 12 章 Isaac Sim 后端</span></li>
+<li data-k="arrangeauthor.edit(self, graph, *, kind, failures) author.py:254 tasks/hanoi/arrange/author.py"><a href="ch14.html#arrangeauthor.editself-graph--kind-failuresauthor.py254"><code>ArrangeAuthor.edit(self, graph, *, kind, failures)</code></a> <span class="fn-loc">author.py:254</span> <span class="fn-ch">第 14 章 Hanoi 勘测、视觉与作者</span></li>
+<li data-k="arrangeauthor.seed(self, task, facts, out, index) author.py:199 tasks/hanoi/arrange/author.py"><a href="ch14.html#arrangeauthor.seedself-task-facts-out-indexauthor.py199"><code>ArrangeAuthor.seed(self, task, facts, out, index)</code></a> <span class="fn-loc">author.py:199</span> <span class="fn-ch">第 14 章 Hanoi 勘测、视觉与作者</span></li>
+<li data-k="arrangeauthor.write_task(self, brief, facts) author.py:141 tasks/hanoi/arrange/author.py"><a href="ch14.html#arrangeauthor.writetaskself-brief-factsauthor.py141"><code>ArrangeAuthor.write_task(self, brief, facts)</code></a> <span class="fn-loc">author.py:141</span> <span class="fn-ch">第 14 章 Hanoi 勘测、视觉与作者</span></li>
+<li data-k="_ask(...) gemini_eye.py:325 gemini_eye.py（工作副本）"><a href="ch15.html#ask...geminieye.py325"><code>_ask(...)</code></a> <span class="fn-loc">gemini_eye.py:325</span> <span class="fn-ch">第 15 章 Hanoi 真机策略图（逐脚本）</span></li>
+<li data-k="authoredit.__call__(self, parent, runs, child) operators.py:153 viper/policy/operators.py"><a href="ch04.html#authoredit.callself-parent-runs-childoperators.py153"><code>AuthorEdit.__call__(self, parent, runs, child)</code></a> <span class="fn-loc">operators.py:153</span> <span class="fn-ch">第 04 章 策略图、编辑与恢复拼接</span></li>
+</ul>
+<h2 id="letter-B">B<a class="anchor" href="#letter-B">#</a></h2>
+<ul class="fn-list">
+<li data-k="bandit.pick(k, among=none) bandit.py:48 viper/engine/bandit.py"><a href="ch03.html#bandit.pickk-amongnonebandit.py48"><code>Bandit.pick(k, among=None)</code></a> <span class="fn-loc">bandit.py:48</span> <span class="fn-ch">第 03 章 搜索引擎与统计门槛</span></li>
+<li data-k="class bars look.py:179 viper/stages/look.py"><a href="ch05.html#class-barslook.py179"><code>class Bars</code></a> <span class="fn-loc">look.py:179</span> <span class="fn-ch">第 05 章 孪生重建门槛 look</span></li>
+<li data-k="bench._holds(self, predicate) worker.py:526 simulation/mujoco/worker.py"><a href="ch11.html#bench.holdsself-predicateworker.py526"><code>Bench._holds(self, predicate)</code></a> <span class="fn-loc">worker.py:526</span> <span class="fn-ch">第 11 章 MuJoCo 与 LIBERO</span></li>
+<li data-k="bench.checkpoint(self) worker.py:375 simulation/mujoco/worker.py"><a href="ch11.html#bench.checkpointselfworker.py375"><code>Bench.checkpoint(self)</code></a> <span class="fn-loc">worker.py:375</span> <span class="fn-ch">第 11 章 MuJoCo 与 LIBERO</span></li>
+<li data-k="bench.go_to_pose(side, pose) worker.py:1023 simulation/isaac/worker.py"><a href="ch12.html#bench.gotoposeside-poseworker.py1023"><code>Bench.go_to_pose(side, pose)</code></a> <span class="fn-loc">worker.py:1023</span> <span class="fn-ch">第 12 章 Isaac Sim 后端</span></li>
+<li data-k="bench.judge() worker.py:876 simulation/isaac/worker.py"><a href="ch12.html#bench.judgeworker.py876"><code>Bench.judge()</code></a> <span class="fn-loc">worker.py:876</span> <span class="fn-ch">第 12 章 Isaac Sim 后端</span></li>
+<li data-k="bench.move(self, position, rotation, steps, guard) worker.py:597 simulation/mujoco/worker.py"><a href="ch11.html#bench.moveself-position-rotation-steps-guardworker.py597"><code>Bench.move(self, position, rotation, steps, guard)</code></a> <span class="fn-loc">worker.py:597</span> <span class="fn-ch">第 11 章 MuJoCo 与 LIBERO</span></li>
+<li data-k="bench.reset(start, noise_seed) worker.py:816 simulation/isaac/worker.py"><a href="ch12.html#bench.resetstart-noiseseedworker.py816"><code>Bench.reset(start, noise_seed)</code></a> <span class="fn-loc">worker.py:816</span> <span class="fn-ch">第 12 章 Isaac Sim 后端</span></li>
+<li data-k="bench.start(self, instance, goal) worker.py:314 simulation/mujoco/worker.py"><a href="ch11.html#bench.startself-instance-goalworker.py314"><code>Bench.start(self, instance, goal)</code></a> <span class="fn-loc">worker.py:314</span> <span class="fn-ch">第 11 章 MuJoCo 与 LIBERO</span></li>
+<li data-k="_bias(thing, good, bars, config, turns) look.py:2184 viper/stages/look.py"><a href="ch05.html#biasthing-good-bars-config-turnslook.py2184"><code>_bias(thing, good, bars, config, turns)</code></a> <span class="fn-loc">look.py:2184</span> <span class="fn-ch">第 05 章 孪生重建门槛 look</span></li>
+<li data-k="_bias(bench, scene, side, post, view) calibrate_twin.py:90 tasks/hanoi/real/calibrate_twin.py"><a href="ch16.html#biasbench-scene-side-post-viewcalibratetwin.py90"><code>_bias(bench, scene, side, post, view)</code></a> <span class="fn-loc">calibrate_twin.py:90</span> <span class="fn-ch">第 16 章 Hanoi 真机工具、孪生数据与测试</span></li>
+<li data-k="broker._give(self) -&gt; _server bundles.py:336 viper/jobs/bundles.py"><a href="ch08.html#broker.giveself---serverbundles.py336"><code>Broker._give(self) -&gt; _Server</code></a> <span class="fn-loc">bundles.py:336</span> <span class="fn-ch">第 08 章 任务执行层与在线监控</span></li>
+<li data-k="_build(ws, order, builds, stale) build.py:293 viper/build.py"><a href="ch02.html#buildws-order-builds-stalebuild.py293"><code>_build(ws, order, builds, stale)</code></a> <span class="fn-loc">build.py:293</span> <span class="fn-ch">第 02 章 构建器、流水线、零件、命令行</span></li>
+<li data-k="build(ws, targets, until=none, redo=()) build.py:190 viper/build.py"><a href="ch02.html#buildws-targets-untilnone-redobuild.py190"><code>build(ws, targets, until=None, redo=())</code></a> <span class="fn-loc">build.py:190</span> <span class="fn-ch">第 02 章 构建器、流水线、零件、命令行</span></li>
+<li data-k="build_twin(brief, fixes, out) -&gt; none simulation/fake/sim.py:61 simulation/fake/sim.py"><a href="ch10.html#buildtwinbrief-fixes-out---nonesimulationfakesim.py61"><code>build_twin(brief, fixes, out) -&gt; None</code></a> <span class="fn-loc">simulation/fake/sim.py:61</span> <span class="fn-ch">第 10 章 小型仿真后端</span></li>
+<li data-k="build_twin(brief, fixes, out) -&gt; none simulation/cube_on_pad/twin.py:92 simulation/cube_on_pad/twin.py"><a href="ch10.html#buildtwinbrief-fixes-out---nonesimulationcubeonpadtwin.py92"><code>build_twin(brief, fixes, out) -&gt; None</code></a> <span class="fn-loc">simulation/cube_on_pad/twin.py:92</span> <span class="fn-ch">第 10 章 小型仿真后端</span></li>
+<li data-k="class bulletsim(cubesim) simulation/pybullet/sim.py:57 simulation/pybullet/sim.py"><a href="ch10.html#class-bulletsimcubesimsimulationpybulletsim.py57"><code>class BulletSim(CubeSim)</code></a> <span class="fn-loc">simulation/pybullet/sim.py:57</span> <span class="fn-ch">第 10 章 小型仿真后端</span></li>
+</ul>
+<h2 id="letter-C">C<a class="anchor" href="#letter-C">#</a></h2>
+<ul class="fn-list">
+<li data-k="_calibrate(inputs, twin) rehearse.py:118 tasks/hanoi/real/rehearse.py"><a href="ch16.html#calibrateinputs-twinrehearse.py118"><code>_calibrate(inputs, twin)</code></a> <span class="fn-loc">rehearse.py:118</span> <span class="fn-ch">第 16 章 Hanoi 真机工具、孪生数据与测试</span></li>
+<li data-k="chains(workflow, subgraph) recovery.py:276 viper/policy/recovery.py"><a href="ch04.html#chainsworkflow-subgraphrecovery.py276"><code>chains(workflow, subgraph)</code></a> <span class="fn-loc">recovery.py:276</span> <span class="fn-ch">第 04 章 策略图、编辑与恢复拼接</span></li>
+<li data-k="_channel.checkpoint(where) live.py:288 viper/core/live.py"><a href="ch01.html#channel.checkpointwherelive.py288"><code>_Channel.checkpoint(where)</code></a> <span class="fn-loc">live.py:288</span> <span class="fn-ch">第 01 章 core 基础层</span></li>
+<li data-k="check(graph) edits.py:405 viper/policy/edits.py"><a href="ch04.html#checkgraphedits.py405"><code>check(graph)</code></a> <span class="fn-loc">edits.py:405</span> <span class="fn-ch">第 04 章 策略图、编辑与恢复拼接</span></li>
+<li data-k="check_goal(task, twin) -&gt; verdict simulation/fake/sim.py:134 simulation/fake/sim.py"><a href="ch10.html#checkgoaltask-twin---verdictsimulationfakesim.py134"><code>check_goal(task, twin) -&gt; Verdict</code></a> <span class="fn-loc">simulation/fake/sim.py:134</span> <span class="fn-ch">第 10 章 小型仿真后端</span></li>
+<li data-k="checkpoint() -&gt; dict simulation/cube_on_pad/bench.py:437 simulation/cube_on_pad/bench.py"><a href="ch10.html#checkpoint---dictsimulationcubeonpadbench.py437"><code>checkpoint() -&gt; dict</code></a> <span class="fn-loc">simulation/cube_on_pad/bench.py:437</span> <span class="fn-ch">第 10 章 小型仿真后端</span></li>
+<li data-k="classify(match, looked=none) look.py:823 viper/stages/look.py"><a href="ch05.html#classifymatch-lookednonelook.py823"><code>classify(match, looked=None)</code></a> <span class="fn-loc">look.py:823</span> <span class="fn-ch">第 05 章 孪生重建门槛 look</span></li>
+<li data-k="compare(seen, twin, survey, config, *, nominal, carried) look.py:489 viper/stages/look.py"><a href="ch05.html#compareseen-twin-survey-config--nominal-carriedlook.py489"><code>compare(seen, twin, survey, config, *, nominal, carried)</code></a> <span class="fn-loc">look.py:489</span> <span class="fn-ch">第 05 章 孪生重建门槛 look</span></li>
+<li data-k="confirm(incumbent, child, config) gate.py:59 viper/engine/gate.py"><a href="ch03.html#confirmincumbent-child-configgate.py59"><code>confirm(incumbent, child, config)</code></a> <span class="fn-loc">gate.py:59</span> <span class="fn-ch">第 03 章 搜索引擎与统计门槛</span></li>
+<li data-k="critique(pair, critics) critic.py:1191 viper/stages/critic.py"><a href="ch06.html#critiquepair-criticscritic.py1191"><code>critique(pair, critics)</code></a> <span class="fn-loc">critic.py:1191</span> <span class="fn-ch">第 06 章 评审、勘测、孪生、任务</span></li>
+<li data-k="cuberobot._bias(out) -&gt; list[list[float]] cube_suite/robot.py:147 benchmarks/"><a href="ch17.html#cuberobot.biasout---listlistfloatcubesuiterobot.py147"><code>CubeRobot._bias(out) -&gt; list[list[float]]</code></a> <span class="fn-loc">cube_suite/robot.py:147</span> <span class="fn-ch">第 17 章 拾放任务与基准</span></li>
+<li data-k="cuberobot.survey(asked, out) -&gt; dict cube_suite/robot.py:79 benchmarks/"><a href="ch17.html#cuberobot.surveyasked-out---dictcubesuiterobot.py79"><code>CubeRobot.survey(asked, out) -&gt; dict</code></a> <span class="fn-loc">cube_suite/robot.py:79</span> <span class="fn-ch">第 17 章 拾放任务与基准</span></li>
+</ul>
+<h2 id="letter-D">D<a class="anchor" href="#letter-D">#</a></h2>
+<ul class="fn-list">
+<li data-k="deploy_refusals(graph, robot) real.py:270 viper/stages/real.py"><a href="ch07.html#deployrefusalsgraph-robotreal.py270"><code>deploy_refusals(graph, robot)</code></a> <span class="fn-loc">real.py:270</span> <span class="fn-ch">第 07 章 发布、恢复、真机、诊断</span></li>
+<li data-k="descend(bench, frame, xy, grip, tag) probe_low_pick.py:116 tasks/hanoi/real/probe_low_pick.py"><a href="ch16.html#descendbench-frame-xy-grip-tagprobelowpick.py116"><code>descend(bench, frame, xy, grip, tag)</code></a> <span class="fn-loc">probe_low_pick.py:116</span> <span class="fn-ch">第 16 章 Hanoi 真机工具、孪生数据与测试</span></li>
+<li data-k="diagnose(ws, *, replay=none, max_regressions=8) diagnose.py:78 viper/stages/diagnose.py"><a href="ch07.html#diagnosews--replaynone-maxregressions8diagnose.py78"><code>diagnose(ws, *, replay=None, max_regressions=8)</code></a> <span class="fn-loc">diagnose.py:78</span> <span class="fn-ch">第 07 章 发布、恢复、真机、诊断</span></li>
+<li data-k="diagnosis(sim) pipeline.py:335 viper/pipeline.py"><a href="ch02.html#diagnosissimpipeline.py335"><code>diagnosis(sim)</code></a> <span class="fn-loc">pipeline.py:335</span> <span class="fn-ch">第 02 章 构建器、流水线、零件、命令行</span></li>
+<li data-k="digest_path(path, without=()) files.py:30 viper/core/files.py"><a href="ch01.html#digestpathpath-withoutfiles.py30"><code>digest_path(path, without=())</code></a> <span class="fn-loc">files.py:30</span> <span class="fn-ch">第 01 章 core 基础层</span></li>
+<li data-k="draw(ranges, key) ranges.py:106 viper/core/ranges.py"><a href="ch01.html#drawranges-keyranges.py106"><code>draw(ranges, key)</code></a> <span class="fn-loc">ranges.py:106</span> <span class="fn-ch">第 01 章 core 基础层</span></li>
+<li data-k="class draws simulation/fake/world.py:52 simulation/fake/world.py"><a href="ch10.html#class-drawssimulationfakeworld.py52"><code>class Draws</code></a> <span class="fn-loc">simulation/fake/world.py:52</span> <span class="fn-ch">第 10 章 小型仿真后端</span></li>
+</ul>
+<h2 id="letter-E">E<a class="anchor" href="#letter-E">#</a></h2>
+<ul class="fn-list">
+<li data-k="_embodiment(item, ctx) critic.py:698 viper/stages/critic.py"><a href="ch06.html#embodimentitem-ctxcritic.py698"><code>_embodiment(item, ctx)</code></a> <span class="fn-loc">critic.py:698</span> <span class="fn-ch">第 06 章 评审、勘测、孪生、任务</span></li>
+<li data-k="enter(workflow, node) recovery.py:379 viper/policy/recovery.py"><a href="ch04.html#enterworkflow-noderecovery.py379"><code>enter(workflow, node)</code></a> <span class="fn-loc">recovery.py:379</span> <span class="fn-ch">第 04 章 策略图、编辑与恢复拼接</span></li>
+<li data-k="entries(differences) critic.py:661 viper/stages/critic.py"><a href="ch06.html#entriesdifferencescritic.py661"><code>entries(differences)</code></a> <span class="fn-loc">critic.py:661</span> <span class="fn-ch">第 06 章 评审、勘测、孪生、任务</span></li>
+<li data-k="_episode(bench, job, job_dir, instance, start, shard) -&gt; dict episode.py:492 viper/jobs/episode.py"><a href="ch08.html#episodebench-job-jobdir-instance-start-shard---dictepisode.p"><code>_episode(bench, job, job_dir, instance, start, shard) -&gt; dict</code></a> <span class="fn-loc">episode.py:492</span> <span class="fn-ch">第 08 章 任务执行层与在线监控</span></li>
+<li data-k="_episode(bench, job, job_dir, instance, shard) worker.py:1566 simulation/mujoco/worker.py"><a href="ch11.html#episodebench-job-jobdir-instance-shardworker.py1566"><code>_episode(bench, job, job_dir, instance, shard)</code></a> <span class="fn-loc">worker.py:1566</span> <span class="fn-ch">第 11 章 MuJoCo 与 LIBERO</span></li>
+<li data-k="episode(policy, draws, bias_mm, instance, cube_mm=cube_mm) -&gt; rollout simulation/fake/world.py:137 simulation/fake/world.py"><a href="ch10.html#episodepolicy-draws-biasmm-instance-cubemmcubemm---rolloutsi"><code>episode(policy, draws, bias_mm, instance, cube_mm=CUBE_MM) -&gt; Rollout</code></a> <span class="fn-loc">simulation/fake/world.py:137</span> <span class="fn-ch">第 10 章 小型仿真后端</span></li>
+<li data-k="_execute(brief, out, *, until, rounds, redo=()) main.py:514 viper/cli/main.py"><a href="ch02.html#executebrief-out--until-rounds-redomain.py514"><code>_execute(brief, out, *, until, rounds, redo=())</code></a> <span class="fn-loc">main.py:514</span> <span class="fn-ch">第 02 章 构建器、流水线、零件、命令行</span></li>
+<li data-k="executor.run(self, job) -&gt; list[dict] executor.py:211 viper/jobs/executor.py"><a href="ch08.html#executor.runself-job---listdictexecutor.py211"><code>Executor.run(self, job) -&gt; list[dict]</code></a> <span class="fn-loc">executor.py:211</span> <span class="fn-ch">第 08 章 任务执行层与在线监控</span></li>
+<li data-k="export(ws, dest, *, outcome=none) package.py:92 viper/package.py"><a href="ch09.html#exportws-dest--outcomenonepackage.py92"><code>export(ws, dest, *, outcome=None)</code></a> <span class="fn-loc">package.py:92</span> <span class="fn-ch">第 09 章 直播页、Vi 助手、技能库、打包</span></li>
+</ul>
+<h2 id="letter-F">F<a class="anchor" href="#letter-F">#</a></h2>
+<ul class="fn-list">
+<li data-k="fakeauthor.edit(graph, *, kind, failures) -&gt; bool toy/author.py:133 tasks/pick_place/"><a href="ch17.html#fakeauthor.editgraph--kind-failures---booltoyauthor.py133"><code>FakeAuthor.edit(graph, *, kind, failures) -&gt; bool</code></a> <span class="fn-loc">toy/author.py:133</span> <span class="fn-ch">第 17 章 拾放任务与基准</span></li>
+<li data-k="fakerobot.execute(graph, *, episodes, out) -&gt; list[rollout] toy/robot.py:161 benchmarks/"><a href="ch17.html#fakerobot.executegraph--episodes-out---listrollouttoyrobot.p"><code>FakeRobot.execute(graph, *, episodes, out) -&gt; list[Rollout]</code></a> <span class="fn-loc">toy/robot.py:161</span> <span class="fn-ch">第 17 章 拾放任务与基准</span></li>
+<li data-k="fault_of(row) -&gt; str executor.py:77 viper/jobs/executor.py"><a href="ch08.html#faultofrow---strexecutor.py77"><code>fault_of(row) -&gt; str</code></a> <span class="fn-loc">executor.py:77</span> <span class="fn-ch">第 08 章 任务执行层与在线监控</span></li>
+<li data-k="find(stages, robot, twin, *, tunable) findings.py:122 viper/stages/findings.py"><a href="ch07.html#findstages-robot-twin--tunablefindings.py122"><code>find(stages, robot, twin, *, tunable)</code></a> <span class="fn-loc">findings.py:122</span> <span class="fn-ch">第 07 章 发布、恢复、真机、诊断</span></li>
+<li data-k="further(incumbent, challenger, p_value) gate.py:69 viper/engine/gate.py"><a href="ch03.html#furtherincumbent-challenger-pvaluegate.py69"><code>further(incumbent, challenger, p_value)</code></a> <span class="fn-loc">gate.py:69</span> <span class="fn-ch">第 03 章 搜索引擎与统计门槛</span></li>
+</ul>
+<h2 id="letter-G">G<a class="anchor" href="#letter-G">#</a></h2>
+<ul class="fn-list">
+<li data-k="go_to_pose(pose, **_) -&gt; dict simulation/cube_on_pad/bench.py:493 simulation/cube_on_pad/bench.py"><a href="ch10.html#gotoposepose----dictsimulationcubeonpadbench.py493"><code>go_to_pose(pose, **_) -&gt; dict</code></a> <span class="fn-loc">simulation/cube_on_pad/bench.py:493</span> <span class="fn-ch">第 10 章 小型仿真后端</span></li>
+<li data-k="graft(workflow, at, chain, tag, *, back, params=(), ...) recovery.py:145 viper/policy/recovery.py"><a href="ch04.html#graftworkflow-at-chain-tag--back-params-...recovery.py145"><code>graft(workflow, at, chain, tag, *, back, params=(), ...)</code></a> <span class="fn-loc">recovery.py:145</span> <span class="fn-ch">第 04 章 策略图、编辑与恢复拼接</span></li>
+<li data-k="graph.reach(self, facts, goal) -&gt; list[str] online.py:248 viper/jobs/online.py"><a href="ch08.html#graph.reachself-facts-goal---liststronline.py248"><code>Graph.reach(self, facts, goal) -&gt; list[str]</code></a> <span class="fn-loc">online.py:248</span> <span class="fn-ch">第 08 章 任务执行层与在线监控</span></li>
+<li data-k="graph.segment(self, name) -&gt; path online.py:267 viper/jobs/online.py"><a href="ch08.html#graph.segmentself-name---pathonline.py267"><code>Graph.segment(self, name) -&gt; Path</code></a> <span class="fn-loc">online.py:267</span> <span class="fn-ch">第 08 章 任务执行层与在线监控</span></li>
+</ul>
+<h2 id="letter-H">H<a class="anchor" href="#letter-H">#</a></h2>
+<ul class="fn-list">
+<li data-k="hanoi(survey) checks.py:78 tasks/hanoi/checks.py"><a href="ch14.html#hanoisurveychecks.py78"><code>hanoi(survey)</code></a> <span class="fn-loc">checks.py:78</span> <span class="fn-ch">第 14 章 Hanoi 勘测、视觉与作者</span></li>
+<li data-k="hanoibench._hang(hand) worker.py:1522 simulation/mujoco/yam/worker.py"><a href="ch13.html#hanoibench.hanghandworker.py1522"><code>HanoiBench._hang(hand)</code></a> <span class="fn-loc">worker.py:1522</span> <span class="fn-ch">第 13 章 YAM 真机驱动与 MuJoCo 孪生</span></li>
+<li data-k="hanoibench._level(hand, target) worker.py:1598 simulation/mujoco/yam/worker.py"><a href="ch13.html#hanoibench.levelhand-targetworker.py1598"><code>HanoiBench._level(hand, target)</code></a> <span class="fn-loc">worker.py:1598</span> <span class="fn-ch">第 13 章 YAM 真机驱动与 MuJoCo 孪生</span></li>
+<li data-k="hanoibench.go_to_pose(pose, hand=none, speed_scale=1.0, z_approach=0.0) worker.py:613 simulation/mujoco/yam/worker.py"><a href="ch13.html#hanoibench.gotoposepose-handnone-speedscale1.0-zapproach0.0w"><code>HanoiBench.go_to_pose(pose, hand=None, speed_scale=1.0, z_approach=0.0)</code></a> <span class="fn-loc">worker.py:613</span> <span class="fn-ch">第 13 章 YAM 真机驱动与 MuJoCo 孪生</span></li>
+<li data-k="hanoisurvey._scene_from(self, layout, supports, close, ...) survey.py:806 tasks/hanoi/survey.py"><a href="ch14.html#hanoisurvey.scenefromself-layout-supports-close-...survey.py"><code>HanoiSurvey._scene_from(self, layout, supports, close, ...)</code></a> <span class="fn-loc">survey.py:806</span> <span class="fn-ch">第 14 章 Hanoi 勘测、视觉与作者</span></li>
+<li data-k="hanoisurvey.remeasure(self, hub, survey, frames, methods, out) survey.py:167 tasks/hanoi/survey.py"><a href="ch14.html#hanoisurvey.remeasureself-hub-survey-frames-methods-outsurve"><code>HanoiSurvey.remeasure(self, hub, survey, frames, methods, out)</code></a> <span class="fn-loc">survey.py:167</span> <span class="fn-ch">第 14 章 Hanoi 勘测、视觉与作者</span></li>
+<li data-k="hanoisurvey.survey(self, robot, asked, out, looks=none) survey.py:280 tasks/hanoi/survey.py"><a href="ch14.html#hanoisurvey.surveyself-robot-asked-out-looksnonesurvey.py280"><code>HanoiSurvey.survey(self, robot, asked, out, looks=None)</code></a> <span class="fn-loc">survey.py:280</span> <span class="fn-ch">第 14 章 Hanoi 勘测、视觉与作者</span></li>
+<li data-k="held_out(run, brief, holdout) -&gt; dict run.py:108 benchmarks/"><a href="ch17.html#heldoutrun-brief-holdout---dictrun.py108"><code>held_out(run, brief, holdout) -&gt; dict</code></a> <span class="fn-loc">run.py:108</span> <span class="fn-ch">第 17 章 拾放任务与基准</span></li>
+<li data-k="hops(p0, q0_xyzw, p1, q1_xyzw, limits) link.py:664 embodiments/yam_dual/real/link.py"><a href="ch13.html#hopsp0-q0xyzw-p1-q1xyzw-limitslink.py664"><code>hops(p0, q0_xyzw, p1, q1_xyzw, limits)</code></a> <span class="fn-loc">link.py:664</span> <span class="fn-ch">第 13 章 YAM 真机驱动与 MuJoCo 孪生</span></li>
+</ul>
+<h2 id="letter-I">I<a class="anchor" href="#letter-I">#</a></h2>
+<ul class="fn-list">
+<li data-k="_insert(ctx, move, entry, through, lowered, memory, ...) insert_left.py:152 insert_left.py"><a href="ch15.html#insertctx-move-entry-through-lowered-memory-...insertleft.py"><code>_insert(ctx, move, entry, through, lowered, memory, ...)</code></a> <span class="fn-loc">insert_left.py:152</span> <span class="fn-ch">第 15 章 Hanoi 真机策略图（逐脚本）</span></li>
+<li data-k="class isaacsim(jobsim) sim.py:174 simulation/isaac/sim.py"><a href="ch12.html#class-isaacsimjobsimsim.py174"><code>class IsaacSim(JobSim)</code></a> <span class="fn-loc">sim.py:174</span> <span class="fn-ch">第 12 章 Isaac Sim 后端</span></li>
+<li data-k="isaacsim.build_twin(brief, fixes, out) sim.py:209 simulation/isaac/sim.py"><a href="ch12.html#isaacsim.buildtwinbrief-fixes-outsim.py209"><code>IsaacSim.build_twin(brief, fixes, out)</code></a> <span class="fn-loc">sim.py:209</span> <span class="fn-ch">第 12 章 Isaac Sim 后端</span></li>
+<li data-k="isaacsim.look_twin(twin, views, out) sim.py:321 simulation/isaac/sim.py"><a href="ch12.html#isaacsim.looktwintwin-views-outsim.py321"><code>IsaacSim.look_twin(twin, views, out)</code></a> <span class="fn-loc">sim.py:321</span> <span class="fn-ch">第 12 章 Isaac Sim 后端</span></li>
+</ul>
+<h2 id="letter-J">J<a class="anchor" href="#letter-J">#</a></h2>
+<ul class="fn-list">
+<li data-k="_jobs._run(label, mode, graph, entries, *, goal, scene, online=none) sides.py:119 viper/jobs/sides.py"><a href="ch08.html#jobs.runlabel-mode-graph-entries--goal-scene-onlinenonesides"><code>_Jobs._run(label, mode, graph, entries, *, goal, scene, online=None)</code></a> <span class="fn-loc">sides.py:119</span> <span class="fn-ch">第 08 章 任务执行层与在线监控</span></li>
+<li data-k="judge(stages, rollout) staged.py:215 viper/engine/staged.py"><a href="ch03.html#judgestages-rolloutstaged.py215"><code>judge(stages, rollout)</code></a> <span class="fn-loc">staged.py:215</span> <span class="fn-ch">第 03 章 搜索引擎与统计门槛</span></li>
+<li data-k="judge(verdict, twin_dir, config) look.py:907 viper/stages/look.py"><a href="ch05.html#judgeverdict-twindir-configlook.py907"><code>judge(verdict, twin_dir, config)</code></a> <span class="fn-loc">look.py:907</span> <span class="fn-ch">第 05 章 孪生重建门槛 look</span></li>
+<li data-k="judge() -&gt; bool simulation/cube_on_pad/bench.py:298 simulation/cube_on_pad/bench.py"><a href="ch10.html#judge---boolsimulationcubeonpadbench.py298"><code>judge() -&gt; bool</code></a> <span class="fn-loc">simulation/cube_on_pad/bench.py:298</span> <span class="fn-ch">第 10 章 小型仿真后端</span></li>
+</ul>
+<h2 id="letter-K">K<a class="anchor" href="#letter-K">#</a></h2>
+<ul class="fn-list">
+<li data-k="kinematics.solve(position, r, q) worker.py:716 simulation/isaac/worker.py"><a href="ch12.html#kinematics.solveposition-r-qworker.py716"><code>Kinematics.solve(position, R, q)</code></a> <span class="fn-loc">worker.py:716</span> <span class="fn-ch">第 12 章 Isaac Sim 后端</span></li>
+</ul>
+<h2 id="letter-L">L<a class="anchor" href="#letter-L">#</a></h2>
+<ul class="fn-list">
+<li data-k="launch(width=640, height=480) worker.py:115 simulation/isaac/worker.py"><a href="ch12.html#launchwidth640-height480worker.py115"><code>launch(width=640, height=480)</code></a> <span class="fn-loc">worker.py:115</span> <span class="fn-ch">第 12 章 Isaac Sim 后端</span></li>
+<li data-k="layered(*layers) scenery.py:366 viper/core/scenery.py"><a href="ch01.html#layeredlayersscenery.py366"><code>layered(*layers)</code></a> <span class="fn-loc">scenery.py:366</span> <span class="fn-ch">第 01 章 core 基础层</span></li>
+<li data-k="ledger.append(kind, **fields) ledger.py:41 viper/core/ledger.py"><a href="ch01.html#ledger.appendkind-fieldsledger.py41"><code>Ledger.append(kind, **fields)</code></a> <span class="fn-loc">ledger.py:41</span> <span class="fn-ch">第 01 章 core 基础层</span></li>
+<li data-k="liberoauthor.seed(task, facts, out, index) -&gt; none libero/author.py:105 tasks/pick_place/"><a href="ch17.html#liberoauthor.seedtask-facts-out-index---noneliberoauthor.py1"><code>LiberoAuthor.seed(task, facts, out, index) -&gt; None</code></a> <span class="fn-loc">libero/author.py:105</span> <span class="fn-ch">第 17 章 拾放任务与基准</span></li>
+<li data-k="liberorobot.execute(graph, *, episodes, out, online=none) -&gt; list[rollout] libero/robot.py:389 benchmarks/"><a href="ch17.html#liberorobot.executegraph--episodes-out-onlinenone---listroll"><code>LiberoRobot.execute(graph, *, episodes, out, online=None) -&gt; list[Rollout]</code></a> <span class="fn-loc">libero/robot.py:389</span> <span class="fn-ch">第 17 章 拾放任务与基准</span></li>
+<li data-k="liberosim.build_twin(self, brief, fixes, out) libero.py:157 simulation/mujoco/libero.py"><a href="ch11.html#liberosim.buildtwinself-brief-fixes-outlibero.py157"><code>LiberoSim.build_twin(self, brief, fixes, out)</code></a> <span class="fn-loc">libero.py:157</span> <span class="fn-ch">第 11 章 MuJoCo 与 LIBERO</span></li>
+<li data-k="libraryauthor.seed(task, facts, out, index) -&gt; none cube/author.py:123 tasks/pick_place/"><a href="ch17.html#libraryauthor.seedtask-facts-out-index---nonecubeauthor.py12"><code>LibraryAuthor.seed(task, facts, out, index) -&gt; None</code></a> <span class="fn-loc">cube/author.py:123</span> <span class="fn-ch">第 17 章 拾放任务与基准</span></li>
+<li data-k="libraryauthor.write_task(brief, facts) -&gt; dict cube/author.py:96 tasks/pick_place/"><a href="ch17.html#libraryauthor.writetaskbrief-facts---dictcubeauthor.py96"><code>LibraryAuthor.write_task(brief, facts) -&gt; dict</code></a> <span class="fn-loc">cube/author.py:96</span> <span class="fn-ch">第 17 章 拾放任务与基准</span></li>
+<li data-k="load(package, ws, *, brief=none) package.py:205 viper/package.py"><a href="ch09.html#loadpackage-ws--briefnonepackage.py205"><code>load(package, ws, *, brief=None)</code></a> <span class="fn-loc">package.py:205</span> <span class="fn-ch">第 09 章 直播页、Vi 助手、技能库、打包</span></li>
+<li data-k="lock(graph, hub=none) hub.py:582 viper/hub.py"><a href="ch09.html#lockgraph-hubnonehub.py582"><code>lock(graph, hub=None)</code></a> <span class="fn-loc">hub.py:582</span> <span class="fn-ch">第 09 章 直播页、Vi 助手、技能库、打包</span></li>
+</ul>
+<h2 id="letter-M">M<a class="anchor" href="#letter-M">#</a></h2>
+<ul class="fn-list">
+<li data-k="main(argv=none) main.py:81 viper/cli/main.py"><a href="ch02.html#mainargvnonemain.py81"><code>main(argv=None)</code></a> <span class="fn-loc">main.py:81</span> <span class="fn-ch">第 02 章 构建器、流水线、零件、命令行</span></li>
+<li data-k="main() hold_session.py:42 embodiments/yam_dual/real/host/hold_session.py"><a href="ch13.html#mainholdsession.py42"><code>main()</code></a> <span class="fn-loc">hold_session.py:42</span> <span class="fn-ch">第 13 章 YAM 真机驱动与 MuJoCo 孪生</span></li>
+<li data-k="main() miscalibrate.py:51 tasks/hanoi/real/miscalibrate.py"><a href="ch16.html#mainmiscalibrate.py51"><code>main()</code></a> <span class="fn-loc">miscalibrate.py:51</span> <span class="fn-ch">第 16 章 Hanoi 真机工具、孪生数据与测试</span></li>
+<li data-k="main(argv=none) -&gt; int run.py:186 benchmarks/"><a href="ch17.html#mainargvnone---intrun.py186"><code>main(argv=None) -&gt; int</code></a> <span class="fn-loc">run.py:186</span> <span class="fn-ch">第 17 章 拾放任务与基准</span></li>
+<li data-k="measure(depth) -&gt; dict[str, float] simulation/cube_on_pad/cube.py:198 simulation/cube_on_pad/cube.py"><a href="ch10.html#measuredepth---dictstr-floatsimulationcubeonpadcube.py198"><code>measure(depth) -&gt; dict[str, float]</code></a> <span class="fn-loc">simulation/cube_on_pad/cube.py:198</span> <span class="fn-ch">第 10 章 小型仿真后端</span></li>
+<li data-k="_measured(survey, survey_dir, asked, out, ground) twin.py:313 viper/stages/twin.py"><a href="ch06.html#measuredsurvey-surveydir-asked-out-groundtwin.py313"><code>_measured(survey, survey_dir, asked, out, ground)</code></a> <span class="fn-loc">twin.py:313</span> <span class="fn-ch">第 06 章 评审、勘测、孪生、任务</span></li>
+<li data-k="_method_route(match, survey, measures, fixed, blamed) look.py:1783 viper/stages/look.py"><a href="ch05.html#methodroutematch-survey-measures-fixed-blamedlook.py1783"><code>_method_route(match, survey, measures, fixed, blamed)</code></a> <span class="fn-loc">look.py:1783</span> <span class="fn-ch">第 05 章 孪生重建门槛 look</span></li>
+<li data-k="miscalibrated(variant, scene, spread, draw) __init__.py:705 simulation/mujoco/yam/__init__.py"><a href="ch13.html#miscalibratedvariant-scene-spread-drawinit.py705"><code>miscalibrated(variant, scene, spread, draw)</code></a> <span class="fn-loc">__init__.py:705</span> <span class="fn-ch">第 13 章 YAM 真机驱动与 MuJoCo 孪生</span></li>
+<li data-k="_miss(reading, bars) look.py:2140 viper/stages/look.py"><a href="ch05.html#missreading-barslook.py2140"><code>_miss(reading, bars)</code></a> <span class="fn-loc">look.py:2140</span> <span class="fn-ch">第 05 章 孪生重建门槛 look</span></li>
+<li data-k="modelauthor.edit(graph, *, kind, failures) model.py:279 viper/authors/model.py"><a href="ch07.html#modelauthor.editgraph--kind-failuresmodel.py279"><code>ModelAuthor.edit(graph, *, kind, failures)</code></a> <span class="fn-loc">model.py:279</span> <span class="fn-ch">第 07 章 发布、恢复、真机、诊断</span></li>
+<li data-k="monitor._decide(self, graph, at, trigger, saw) online.py:485 viper/jobs/online.py"><a href="ch08.html#monitor.decideself-graph-at-trigger-sawonline.py485"><code>Monitor._decide(self, graph, at, trigger, saw)</code></a> <span class="fn-loc">online.py:485</span> <span class="fn-ch">第 08 章 任务执行层与在线监控</span></li>
+<li data-k="monitor.check(self, graph, reply, facts) -&gt; list[str] online.py:586 viper/jobs/online.py"><a href="ch08.html#monitor.checkself-graph-reply-facts---liststronline.py586"><code>Monitor.check(self, graph, reply, facts) -&gt; list[str]</code></a> <span class="fn-loc">online.py:586</span> <span class="fn-ch">第 08 章 任务执行层与在线监控</span></li>
+<li data-k="monitor.run(self) -&gt; dict online.py:398 viper/jobs/online.py"><a href="ch08.html#monitor.runself---dictonline.py398"><code>Monitor.run(self) -&gt; dict</code></a> <span class="fn-loc">online.py:398</span> <span class="fn-ch">第 08 章 任务执行层与在线监控</span></li>
+</ul>
+<h2 id="letter-O">O<a class="anchor" href="#letter-O">#</a></h2>
+<ul class="fn-list">
+<li data-k="one(args) rehearse.py:64 tasks/hanoi/real/rehearse.py"><a href="ch16.html#oneargsrehearse.py64"><code>one(args)</code></a> <span class="fn-loc">rehearse.py:64</span> <span class="fn-ch">第 16 章 Hanoi 真机工具、孪生数据与测试</span></li>
+<li data-k="open_sim(name, options, *, embodiment, cameras) parts.py:590 viper/parts.py"><a href="ch02.html#opensimname-options--embodiment-camerasparts.py590"><code>open_sim(name, options, *, embodiment, cameras)</code></a> <span class="fn-loc">parts.py:590</span> <span class="fn-ch">第 02 章 构建器、流水线、零件、命令行</span></li>
+</ul>
+<h2 id="letter-P">P<a class="anchor" href="#letter-P">#</a></h2>
+<ul class="fn-list">
+<li data-k="paired(incumbent, challenger) stats.py:146 viper/core/stats.py"><a href="ch01.html#pairedincumbent-challengerstats.py146"><code>paired(incumbent, challenger)</code></a> <span class="fn-loc">stats.py:146</span> <span class="fn-ch">第 01 章 core 基础层</span></li>
+<li data-k="class pandabench(cubebench) simulation/cube_on_pad/bench.py:122 simulation/cube_on_pad/bench.py"><a href="ch10.html#class-pandabenchcubebenchsimulationcubeonpadbench.py122"><code>class PandaBench(CubeBench)</code></a> <span class="fn-loc">simulation/cube_on_pad/bench.py:122</span> <span class="fn-ch">第 10 章 小型仿真后端</span></li>
+<li data-k="paramstep.__call__(self, parent, runs, child) operators.py:72 viper/policy/operators.py"><a href="ch04.html#paramstep.callself-parent-runs-childoperators.py72"><code>ParamStep.__call__(self, parent, runs, child)</code></a> <span class="fn-loc">operators.py:72</span> <span class="fn-ch">第 04 章 策略图、编辑与恢复拼接</span></li>
+<li data-k="place(world, layout, seed, spread=true) layout.py:208 simulation/mujoco/layout.py"><a href="ch11.html#placeworld-layout-seed-spreadtruelayout.py208"><code>place(world, layout, seed, spread=True)</code></a> <span class="fn-loc">layout.py:208</span> <span class="fn-ch">第 11 章 MuJoCo 与 LIBERO</span></li>
+<li data-k="_plan(bench, scene, bodies, worker, watcher, post, phase, grip) plan_watch.py:122 tasks/hanoi/real/plan_watch.py"><a href="ch16.html#planbench-scene-bodies-worker-watcher-post-phase-gripplanwat"><code>_plan(bench, scene, bodies, worker, watcher, post, phase, grip)</code></a> <span class="fn-loc">plan_watch.py:122</span> <span class="fn-ch">第 16 章 Hanoi 真机工具、孪生数据与测试</span></li>
+<li data-k="plan(match, survey, entries, *, looks_left=true) look.py:1020 viper/stages/look.py"><a href="ch05.html#planmatch-survey-entries--lookslefttruelook.py1020"><code>plan(match, survey, entries, *, looks_left=True)</code></a> <span class="fn-loc">look.py:1020</span> <span class="fn-ch">第 05 章 孪生重建门槛 look</span></li>
+<li data-k="plan(state, goal, sizes=none, limit=200_000) arrange.py:148 simulation/isaac/arrange.py"><a href="ch12.html#planstate-goal-sizesnone-limit200000arrange.py148"><code>plan(state, goal, sizes=None, limit=200_000)</code></a> <span class="fn-loc">arrange.py:148</span> <span class="fn-ch">第 12 章 Isaac Sim 后端</span></li>
+<li data-k="plan(state, goal, sizes=none, limit=200_000) arrange.py:148 arrange.py"><a href="ch15.html#planstate-goal-sizesnone-limit200000arrange.py148"><code>plan(state, goal, sizes=None, limit=200_000)</code></a> <span class="fn-loc">arrange.py:148</span> <span class="fn-ch">第 15 章 Hanoi 真机策略图（逐脚本）</span></li>
+<li data-k="_poor(ours, viewing) look.py:2154 viper/stages/look.py"><a href="ch05.html#poorours-viewinglook.py2154"><code>_poor(ours, viewing)</code></a> <span class="fn-loc">look.py:2154</span> <span class="fn-ch">第 05 章 孪生重建门槛 look</span></li>
+<li data-k="private(graph, into, calibration) rehearse.py:98 tasks/hanoi/real/rehearse.py"><a href="ch16.html#privategraph-into-calibrationrehearse.py98"><code>private(graph, into, calibration)</code></a> <span class="fn-loc">rehearse.py:98</span> <span class="fn-ch">第 16 章 Hanoi 真机工具、孪生数据与测试</span></li>
+<li data-k="problem(layout, goal, language) layout.py:60 simulation/mujoco/layout.py"><a href="ch11.html#problemlayout-goal-languagelayout.py60"><code>problem(layout, goal, language)</code></a> <span class="fn-loc">layout.py:60</span> <span class="fn-ch">第 11 章 MuJoCo 与 LIBERO</span></li>
+</ul>
+<h2 id="letter-R">R<a class="anchor" href="#letter-R">#</a></h2>
+<ul class="fn-list">
+<li data-k="_reach(bench, hand, position, r, seed=none) plan_watch.py:307 tasks/hanoi/real/plan_watch.py"><a href="ch16.html#reachbench-hand-position-r-seednoneplanwatch.py307"><code>_reach(bench, hand, position, R, seed=None)</code></a> <span class="fn-loc">plan_watch.py:307</span> <span class="fn-ch">第 16 章 Hanoi 真机工具、孪生数据与测试</span></li>
+<li data-k="_read(thing, camera, ours, theirs, view, bars) look.py:2060 viper/stages/look.py"><a href="ch05.html#readthing-camera-ours-theirs-view-barslook.py2060"><code>_read(thing, camera, ours, theirs, view, bars)</code></a> <span class="fn-loc">look.py:2060</span> <span class="fn-ch">第 05 章 孪生重建门槛 look</span></li>
+<li data-k="read(graph) -&gt; policy simulation/fake/world.py:109 simulation/fake/world.py"><a href="ch10.html#readgraph---policysimulationfakeworld.py109"><code>read(graph) -&gt; Policy</code></a> <span class="fn-loc">simulation/fake/world.py:109</span> <span class="fn-ch">第 10 章 小型仿真后端</span></li>
+<li data-k="realbench.close_gripper(side=&quot;left&quot;) worker.py:301 embodiments/yam_dual/real/worker.py"><a href="ch13.html#realbench.closegrippersideleftworker.py301"><code>RealBench.close_gripper(side=&quot;left&quot;)</code></a> <span class="fn-loc">worker.py:301</span> <span class="fn-ch">第 13 章 YAM 真机驱动与 MuJoCo 孪生</span></li>
+<li data-k="realbench.go_to_pose(pose, side=&quot;left&quot;) worker.py:255 embodiments/yam_dual/real/worker.py"><a href="ch13.html#realbench.gotoposepose-sideleftworker.py255"><code>RealBench.go_to_pose(pose, side=&quot;left&quot;)</code></a> <span class="fn-loc">worker.py:255</span> <span class="fn-ch">第 13 章 YAM 真机驱动与 MuJoCo 孪生</span></li>
+<li data-k="realrecipe.accept(ctx, out) real.py:171 viper/stages/real.py"><a href="ch07.html#realrecipe.acceptctx-outreal.py171"><code>RealRecipe.accept(ctx, out)</code></a> <span class="fn-loc">real.py:171</span> <span class="fn-ch">第 07 章 发布、恢复、真机、诊断</span></li>
+<li data-k="_rebuilt(surveyed, instruction, measured, doubt, spans) libero.py:308 simulation/mujoco/libero.py"><a href="ch11.html#rebuiltsurveyed-instruction-measured-doubt-spanslibero.py308"><code>_rebuilt(surveyed, instruction, measured, doubt, spans)</code></a> <span class="fn-loc">libero.py:308</span> <span class="fn-ch">第 11 章 MuJoCo 与 LIBERO</span></li>
+<li data-k="reconcile(critiques) critic.py:528 viper/stages/critic.py"><a href="ch06.html#reconcilecritiquescritic.py528"><code>reconcile(critiques)</code></a> <span class="fn-loc">critic.py:528</span> <span class="fn-ch">第 06 章 评审、勘测、孪生、任务</span></li>
+<li data-k="recoveriesrecipe._search(graph, at, states, *, tag, ...) recoveries.py:393 viper/stages/recoveries.py"><a href="ch07.html#recoveriesrecipe.searchgraph-at-states--tag-...recoveries.py"><code>RecoveriesRecipe._search(graph, at, states, *, tag, ...)</code></a> <span class="fn-loc">recoveries.py:393</span> <span class="fn-ch">第 07 章 发布、恢复、真机、诊断</span></li>
+<li data-k="recoveriesrecipe._variants(graph, at, states, tag, root, context) recoveries.py:522 viper/stages/recoveries.py"><a href="ch07.html#recoveriesrecipe.variantsgraph-at-states-tag-root-contextrec"><code>RecoveriesRecipe._variants(graph, at, states, tag, root, context)</code></a> <span class="fn-loc">recoveries.py:522</span> <span class="fn-ch">第 07 章 发布、恢复、真机、诊断</span></li>
+<li data-k="recoveriesrecipe.make(ctx, out) recoveries.py:232 viper/stages/recoveries.py"><a href="ch07.html#recoveriesrecipe.makectx-outrecoveries.py232"><code>RecoveriesRecipe.make(ctx, out)</code></a> <span class="fn-loc">recoveries.py:232</span> <span class="fn-ch">第 07 章 发布、恢复、真机、诊断</span></li>
+<li data-k="referee(goal, sizes) common.py:132 simulation/mujoco/yam/common.py"><a href="ch13.html#refereegoal-sizescommon.py132"><code>Referee(goal, sizes)</code></a> <span class="fn-loc">common.py:132</span> <span class="fn-ch">第 13 章 YAM 真机驱动与 MuJoCo 孪生</span></li>
+<li data-k="rehearse(graph, instances, *, task, twin, regressions) -&gt; list[rollout] simulation/fake/sim.py:141 simulation/fake/sim.py"><a href="ch10.html#rehearsegraph-instances--task-twin-regressions---listrollout"><code>rehearse(graph, instances, *, task, twin, regressions) -&gt; list[Rollout]</code></a> <span class="fn-loc">simulation/fake/sim.py:141</span> <span class="fn-ch">第 10 章 小型仿真后端</span></li>
+<li data-k="release(outcomes, config) gate.py:96 viper/engine/gate.py"><a href="ch03.html#releaseoutcomes-configgate.py96"><code>release(outcomes, config)</code></a> <span class="fn-loc">gate.py:96</span> <span class="fn-ch">第 03 章 搜索引擎与统计门槛</span></li>
+<li data-k="releaserecipe.make(ctx, out) release.py:102 viper/stages/release.py"><a href="ch07.html#releaserecipe.makectx-outrelease.py102"><code>ReleaseRecipe.make(ctx, out)</code></a> <span class="fn-loc">release.py:102</span> <span class="fn-ch">第 07 章 发布、恢复、真机、诊断</span></li>
+<li data-k="resolve(brief) parts.py:761 viper/parts.py"><a href="ch02.html#resolvebriefparts.py761"><code>resolve(brief)</code></a> <span class="fn-loc">parts.py:761</span> <span class="fn-ch">第 02 章 构建器、流水线、零件、命令行</span></li>
+<li data-k="retry.__call__(self, parent, runs, child) operators.py:126 viper/policy/operators.py"><a href="ch04.html#retry.callself-parent-runs-childoperators.py126"><code>Retry.__call__(self, parent, runs, child)</code></a> <span class="fn-loc">operators.py:126</span> <span class="fn-ch">第 04 章 策略图、编辑与恢复拼接</span></li>
+<li data-k="ring(stage, path, outer, inner, height, rgb, looks, groups) stage.py:535 simulation/isaac/stage.py"><a href="ch12.html#ringstage-path-outer-inner-height-rgb-looks-groupsstage.py53"><code>ring(stage, path, outer, inner, height, rgb, looks, groups)</code></a> <span class="fn-loc">stage.py:535</span> <span class="fn-ch">第 12 章 Isaac Sim 后端</span></li>
+<li data-k="_route(ws, route, loop=&quot;&quot;) build.py:424 viper/build.py"><a href="ch02.html#routews-route-loopbuild.py424"><code>_route(ws, route, loop=&quot;&quot;)</code></a> <span class="fn-loc">build.py:424</span> <span class="fn-ch">第 02 章 构建器、流水线、零件、命令行</span></li>
+<li data-k="route(item, ctx) critic.py:559 viper/stages/critic.py"><a href="ch06.html#routeitem-ctxcritic.py559"><code>route(item, ctx)</code></a> <span class="fn-loc">critic.py:559</span> <span class="fn-ch">第 06 章 评审、勘测、孪生、任务</span></li>
+<li data-k="routes(ws) look.py:974 viper/stages/look.py"><a href="ch05.html#routeswslook.py974"><code>routes(ws)</code></a> <span class="fn-loc">look.py:974</span> <span class="fn-ch">第 05 章 孪生重建门槛 look</span></li>
+<li data-k="class rsssim(cubesim) simulation/robosimstudio/sim.py:69 simulation/robosimstudio/sim.py"><a href="ch10.html#class-rsssimcubesimsimulationrobosimstudiosim.py69"><code>class RssSim(CubeSim)</code></a> <span class="fn-loc">simulation/robosimstudio/sim.py:69</span> <span class="fn-ch">第 10 章 小型仿真后端</span></li>
+<li data-k="run(ws, targets, *, diagnose, rounds=3, after_round) build.py:349 viper/build.py"><a href="ch02.html#runws-targets--diagnose-rounds3-afterroundbuild.py349"><code>run(ws, targets, *, diagnose, rounds=3, after_round)</code></a> <span class="fn-loc">build.py:349</span> <span class="fn-ch">第 02 章 构建器、流水线、零件、命令行</span></li>
+<li data-k="run(ctx, cameras, layout, camera=&quot;top&quot;, ...) perceive.py:94 tasks/hanoi/arrange/graphs/hanoi/scripts/perceive.py"><a href="ch14.html#runctx-cameras-layout-cameratop-...perceive.py94"><code>run(ctx, cameras, layout, camera=&quot;top&quot;, ...)</code></a> <span class="fn-loc">perceive.py:94</span> <span class="fn-ch">第 14 章 Hanoi 勘测、视觉与作者</span></li>
+<li data-k="run(ctx, cameras, layout, ...) look_closer.py:92 look_closer.py"><a href="ch15.html#runctx-cameras-layout-...lookcloser.py92"><code>run(ctx, cameras, layout, ...)</code></a> <span class="fn-loc">look_closer.py:92</span> <span class="fn-ch">第 15 章 Hanoi 真机策略图（逐脚本）</span></li>
+<li data-k="run(ctx, scene, goal, arms, lean, belief, places, tries=3) plan_move.py:60 plan_move.py"><a href="ch15.html#runctx-scene-goal-arms-lean-belief-places-tries3planmove.py6"><code>run(ctx, scene, goal, arms, lean, belief, places, tries=3)</code></a> <span class="fn-loc">plan_move.py:60</span> <span class="fn-ch">第 15 章 Hanoi 真机策略图（逐脚本）</span></li>
+<li data-k="run(ctx, move, scene, views, ...) observe_left.py:78 observe_left.py"><a href="ch15.html#runctx-move-scene-views-...observeleft.py78"><code>run(ctx, move, scene, views, ...)</code></a> <span class="fn-loc">observe_left.py:78</span> <span class="fn-ch">第 15 章 Hanoi 真机策略图（逐脚本）</span></li>
+<li data-k="run(ctx, move, scene, grasp, lifted, ...) aim_left.py:114 aim_left.py"><a href="ch15.html#runctx-move-scene-grasp-lifted-...aimleft.py114"><code>run(ctx, move, scene, grasp, lifted, ...)</code></a> <span class="fn-loc">aim_left.py:114</span> <span class="fn-ch">第 15 章 Hanoi 真机策略图（逐脚本）</span></li>
+<li data-k="run(ctx, move, scene, grasp, lifted, colours, memory, ...) lift_left.py:68 lift_left.py"><a href="ch15.html#runctx-move-scene-grasp-lifted-colours-memory-...liftleft.py"><code>run(ctx, move, scene, grasp, lifted, colours, memory, ...)</code></a> <span class="fn-loc">lift_left.py:68</span> <span class="fn-ch">第 15 章 Hanoi 真机策略图（逐脚本）</span></li>
+<li data-k="run(ctx, move, scene, entry, through, lowered, ...) dock_left.py:84 dock_left.py"><a href="ch15.html#runctx-move-scene-entry-through-lowered-...dockleft.py84"><code>run(ctx, move, scene, entry, through, lowered, ...)</code></a> <span class="fn-loc">dock_left.py:84</span> <span class="fn-ch">第 15 章 Hanoi 真机策略图（逐脚本）</span></li>
+<li data-k="run(ctx, move, scene, entry, ..., steer=true, docked=false) watch_place_left.py:114 watch_place_left.py"><a href="ch15.html#runctx-move-scene-entry-...-steertrue-dockedfalsewatchplacel"><code>run(ctx, move, scene, entry, ..., steer=True, docked=False)</code></a> <span class="fn-loc">watch_place_left.py:114</span> <span class="fn-ch">第 15 章 Hanoi 真机策略图（逐脚本）</span></li>
+<li data-k="runner.start(argv) runner.py:83 viper/watch/runner.py"><a href="ch09.html#runner.startargvrunner.py83"><code>Runner.start(argv)</code></a> <span class="fn-loc">runner.py:83</span> <span class="fn-ch">第 09 章 直播页、Vi 助手、技能库、打包</span></li>
+<li data-k="runview.snapshot() state.py:106 viper/watch/state.py"><a href="ch09.html#runview.snapshotstate.py106"><code>RunView.snapshot()</code></a> <span class="fn-loc">state.py:106</span> <span class="fn-ch">第 09 章 直播页、Vi 助手、技能库、打包</span></li>
+</ul>
+<h2 id="letter-S">S<a class="anchor" href="#letter-S">#</a></h2>
+<ul class="fn-list">
+<li data-k="class sapiensim(cubesim) simulation/sapien/sim.py:34 simulation/sapien/sim.py"><a href="ch10.html#class-sapiensimcubesimsimulationsapiensim.py34"><code>class SapienSim(CubeSim)</code></a> <span class="fn-loc">simulation/sapien/sim.py:34</span> <span class="fn-ch">第 10 章 小型仿真后端</span></li>
+<li data-k="save_version(ws, outcome) package.py:170 viper/package.py"><a href="ch09.html#saveversionws-outcomepackage.py170"><code>save_version(ws, outcome)</code></a> <span class="fn-loc">package.py:170</span> <span class="fn-ch">第 09 章 直播页、Vi 助手、技能库、打包</span></li>
+<li data-k="scan(eyes, views, named, catalogue, vlm) scan.py:339 simulation/mujoco/scan.py"><a href="ch11.html#scaneyes-views-named-catalogue-vlmscan.py339"><code>scan(eyes, views, named, catalogue, vlm)</code></a> <span class="fn-loc">scan.py:339</span> <span class="fn-ch">第 11 章 MuJoCo 与 LIBERO</span></li>
+<li data-k="screen(parent, child, config) gate.py:51 viper/engine/gate.py"><a href="ch03.html#screenparent-child-configgate.py51"><code>screen(parent, child, config)</code></a> <span class="fn-loc">gate.py:51</span> <span class="fn-ch">第 03 章 搜索引擎与统计门槛</span></li>
+<li data-k="search._evaluate(node, instances) search.py:504 viper/engine/search.py"><a href="ch03.html#search.evaluatenode-instancessearch.py504"><code>Search._evaluate(node, instances)</code></a> <span class="fn-loc">search.py:504</span> <span class="fn-ch">第 03 章 搜索引擎与统计门槛</span></li>
+<li data-k="search._propose(parent, name, runs) search.py:400 viper/engine/search.py"><a href="ch03.html#search.proposeparent-name-runssearch.py400"><code>Search._propose(parent, name, runs)</code></a> <span class="fn-loc">search.py:400</span> <span class="fn-ch">第 03 章 搜索引擎与统计门槛</span></li>
+<li data-k="search._select() search.py:473 viper/engine/search.py"><a href="ch03.html#search.selectsearch.py473"><code>Search._select()</code></a> <span class="fn-loc">search.py:473</span> <span class="fn-ch">第 03 章 搜索引擎与统计门槛</span></li>
+<li data-k="search.run(seeds) search.py:244 viper/engine/search.py"><a href="ch03.html#search.runseedssearch.py244"><code>Search.run(seeds)</code></a> <span class="fn-loc">search.py:244</span> <span class="fn-ch">第 03 章 搜索引擎与统计门槛</span></li>
+<li data-k="see(sim, survey, survey_dir, twin_dir, config, *, round, rounds, ...) look.py:362 viper/stages/look.py"><a href="ch05.html#seesim-survey-surveydir-twindir-config--round-rounds-...look"><code>see(sim, survey, survey_dir, twin_dir, config, *, round, rounds, ...)</code></a> <span class="fn-loc">look.py:362</span> <span class="fn-ch">第 05 章 孪生重建门槛 look</span></li>
+<li data-k="_seen(bench, watch, arm, worker_parts, work, q, names, phase) plan_watch.py:390 tasks/hanoi/real/plan_watch.py"><a href="ch16.html#seenbench-watch-arm-workerparts-work-q-names-phaseplanwatch."><code>_seen(bench, watch, arm, worker_parts, work, q, names, phase)</code></a> <span class="fn-loc">plan_watch.py:390</span> <span class="fn-ch">第 16 章 Hanoi 真机工具、孪生数据与测试</span></li>
+<li data-k="segmented(call, frame, t, axis_xy, base_z, top_z, ...) look.py:167 tasks/hanoi/look.py"><a href="ch14.html#segmentedcall-frame-t-axisxy-basez-topz-...look.py167"><code>segmented(call, frame, T, axis_xy, base_z, top_z, ...)</code></a> <span class="fn-loc">look.py:167</span> <span class="fn-ch">第 14 章 Hanoi 勘测、视觉与作者</span></li>
+<li data-k="serve(bench_class, argv) -&gt; int episode.py:143 viper/jobs/episode.py"><a href="ch08.html#servebenchclass-argv---intepisode.py143"><code>serve(bench_class, argv) -&gt; int</code></a> <span class="fn-loc">episode.py:143</span> <span class="fn-ch">第 08 章 任务执行层与在线监控</span></li>
+<li data-k="serve(argv) worker.py:1028 simulation/mujoco/worker.py"><a href="ch11.html#serveargvworker.py1028"><code>serve(argv)</code></a> <span class="fn-loc">worker.py:1028</span> <span class="fn-ch">第 11 章 MuJoCo 与 LIBERO</span></li>
+<li data-k="session.start(timeout_s=300.0) link.py:407 embodiments/yam_dual/real/link.py"><a href="ch13.html#session.starttimeouts300.0link.py407"><code>Session.start(timeout_s=300.0)</code></a> <span class="fn-loc">link.py:407</span> <span class="fn-ch">第 13 章 YAM 真机驱动与 MuJoCo 孪生</span></li>
+<li data-k="set_literal(workflow, ref, value) graph.py:119 viper/policy/graph.py"><a href="ch04.html#setliteralworkflow-ref-valuegraph.py119"><code>set_literal(workflow, ref, value)</code></a> <span class="fn-loc">graph.py:119</span> <span class="fn-ch">第 04 章 策略图、编辑与恢复拼接</span></li>
+<li data-k="settle(match, survey, config, *, entries, limits) look.py:1144 viper/stages/look.py"><a href="ch05.html#settlematch-survey-config--entries-limitslook.py1144"><code>settle(match, survey, config, *, entries, limits)</code></a> <span class="fn-loc">look.py:1144</span> <span class="fn-ch">第 05 章 孪生重建门槛 look</span></li>
+<li data-k="sign_test(wins, losses) stats.py:48 viper/core/stats.py"><a href="ch03.html#signtestwins-lossesstats.py48"><code>sign_test(wins, losses)</code></a> <span class="fn-loc">stats.py:48</span> <span class="fn-ch">第 03 章 搜索引擎与统计门槛</span></li>
+<li data-k="site(workflow, subgraph) recovery.py:261 viper/policy/recovery.py"><a href="ch04.html#siteworkflow-subgraphrecovery.py261"><code>site(workflow, subgraph)</code></a> <span class="fn-loc">recovery.py:261</span> <span class="fn-ch">第 04 章 策略图、编辑与恢复拼接</span></li>
+<li data-k="_stage(bench, scene, worker, post, phase, grip, shift) plan_watch.py:231 tasks/hanoi/real/plan_watch.py"><a href="ch16.html#stagebench-scene-worker-post-phase-grip-shiftplanwatch.py231"><code>_stage(bench, scene, worker, post, phase, grip, shift)</code></a> <span class="fn-loc">plan_watch.py:231</span> <span class="fn-ch">第 16 章 Hanoi 真机工具、孪生数据与测试</span></li>
+<li data-k="survey_fix(survey) survey.py:166 viper/stages/survey.py"><a href="ch06.html#surveyfixsurveysurvey.py166"><code>survey_fix(survey)</code></a> <span class="fn-loc">survey.py:166</span> <span class="fn-ch">第 06 章 评审、勘测、孪生、任务</span></li>
+<li data-k="surveyrecipe.accept(self, ctx, out) survey.py:143 viper/stages/survey.py"><a href="ch06.html#surveyrecipe.acceptself-ctx-outsurvey.py143"><code>SurveyRecipe.accept(self, ctx, out)</code></a> <span class="fn-loc">survey.py:143</span> <span class="fn-ch">第 06 章 评审、勘测、孪生、任务</span></li>
+<li data-k="surveyrecipe.make(self, ctx, out) survey.py:79 viper/stages/survey.py"><a href="ch06.html#surveyrecipe.makeself-ctx-outsurvey.py79"><code>SurveyRecipe.make(self, ctx, out)</code></a> <span class="fn-loc">survey.py:79</span> <span class="fn-ch">第 06 章 评审、勘测、孪生、任务</span></li>
+</ul>
+<h2 id="letter-T">T<a class="anchor" href="#letter-T">#</a></h2>
+<ul class="fn-list">
+<li data-k="table_texture(views, scene) make_textures.py:99 tasks/hanoi/real/textures/make_textures.py"><a href="ch16.html#tabletextureviews-scenemaketextures.py99"><code>table_texture(views, scene)</code></a> <span class="fn-loc">make_textures.py:99</span> <span class="fn-ch">第 16 章 Hanoi 真机工具、孪生数据与测试</span></li>
+<li data-k="targets(*, sim, real, task_author, graph_author, settings, ...) pipeline.py:137 viper/pipeline.py"><a href="ch02.html#targets-sim-real-taskauthor-graphauthor-settings-...pipeline"><code>targets(*, sim, real, task_author, graph_author, settings, ...)</code></a> <span class="fn-loc">pipeline.py:137</span> <span class="fn-ch">第 02 章 构建器、流水线、零件、命令行</span></li>
+<li data-k="taskrecipe.accept(self, ctx, out) task.py:52 viper/stages/task.py"><a href="ch06.html#taskrecipe.acceptself-ctx-outtask.py52"><code>TaskRecipe.accept(self, ctx, out)</code></a> <span class="fn-loc">task.py:52</span> <span class="fn-ch">第 06 章 评审、勘测、孪生、任务</span></li>
+<li data-k="to_rollout(row) -&gt; rollout sides.py:453 viper/jobs/sides.py"><a href="ch08.html#torolloutrow---rolloutsides.py453"><code>to_rollout(row) -&gt; Rollout</code></a> <span class="fn-loc">sides.py:453</span> <span class="fn-ch">第 08 章 任务执行层与在线监控</span></li>
+<li data-k="_tool(aim, view, seat) plan_watch.py:288 tasks/hanoi/real/plan_watch.py"><a href="ch16.html#toolaim-view-seatplanwatch.py288"><code>_tool(aim, view, seat)</code></a> <span class="fn-loc">plan_watch.py:288</span> <span class="fn-ch">第 16 章 Hanoi 真机工具、孪生数据与测试</span></li>
+<li data-k="toolcheck.__call__(self, graph) checks.py:62 viper/policy/checks.py"><a href="ch04.html#toolcheck.callself-graphchecks.py62"><code>ToolCheck.__call__(self, graph)</code></a> <span class="fn-loc">checks.py:62</span> <span class="fn-ch">第 04 章 策略图、编辑与恢复拼接</span></li>
+<li data-k="tools_used(graph) graph.py:148 viper/policy/graph.py"><a href="ch04.html#toolsusedgraphgraph.py148"><code>tools_used(graph)</code></a> <span class="fn-loc">graph.py:148</span> <span class="fn-ch">第 04 章 策略图、编辑与恢复拼接</span></li>
+<li data-k="_twin_fix(rollouts, support, real) diagnose.py:362 viper/stages/diagnose.py"><a href="ch07.html#twinfixrollouts-support-realdiagnose.py362"><code>_twin_fix(rollouts, support, real)</code></a> <span class="fn-loc">diagnose.py:362</span> <span class="fn-ch">第 07 章 发布、恢复、真机、诊断</span></li>
+<li data-k="twinrecipe.make(self, ctx, out) twin.py:85 viper/stages/twin.py"><a href="ch06.html#twinrecipe.makeself-ctx-outtwin.py85"><code>TwinRecipe.make(self, ctx, out)</code></a> <span class="fn-loc">twin.py:85</span> <span class="fn-ch">第 06 章 评审、勘测、孪生、任务</span></li>
+<li data-k="two_prop_p(a1, n1, a2, n2) stats.py:96 viper/core/stats.py"><a href="ch01.html#twoproppa1-n1-a2-n2stats.py96"><code>two_prop_p(a1, n1, a2, n2)</code></a> <span class="fn-loc">stats.py:96</span> <span class="fn-ch">第 01 章 core 基础层</span></li>
+</ul>
+<h2 id="letter-V">V<a class="anchor" href="#letter-V">#</a></h2>
+<ul class="fn-list">
+<li data-k="variants(scene, spread, supported, count, key) sim.py:487 simulation/isaac/sim.py"><a href="ch12.html#variantsscene-spread-supported-count-keysim.py487"><code>variants(scene, spread, supported, count, key)</code></a> <span class="fn-loc">sim.py:487</span> <span class="fn-ch">第 12 章 Isaac Sim 后端</span></li>
+<li data-k="vi._act(action) assistant.py:834 viper/watch/assistant.py"><a href="ch09.html#vi.actactionassistant.py834"><code>Vi._act(action)</code></a> <span class="fn-loc">assistant.py:834</span> <span class="fn-ch">第 09 章 直播页、Vi 助手、技能库、打包</span></li>
+<li data-k="vi._rules(text) assistant.py:750 viper/watch/assistant.py"><a href="ch09.html#vi.rulestextassistant.py750"><code>Vi._rules(text)</code></a> <span class="fn-loc">assistant.py:750</span> <span class="fn-ch">第 09 章 直播页、Vi 助手、技能库、打包</span></li>
+<li data-k="vi.hear(text) assistant.py:628 viper/watch/assistant.py"><a href="ch09.html#vi.heartextassistant.py628"><code>Vi.hear(text)</code></a> <span class="fn-loc">assistant.py:628</span> <span class="fn-ch">第 09 章 直播页、Vi 助手、技能库、打包</span></li>
+</ul>
+<h2 id="letter-W">W<a class="anchor" href="#letter-W">#</a></h2>
+<ul class="fn-list">
+<li data-k="watcher.tick() server.py:104 viper/watch/server.py"><a href="ch09.html#watcher.tickserver.py104"><code>Watcher.tick()</code></a> <span class="fn-loc">server.py:104</span> <span class="fn-ch">第 09 章 直播页、Vi 助手、技能库、打包</span></li>
+<li data-k="_way(bench, parts, hand, scene, near, p0, r0, pose) plan_watch.py:322 tasks/hanoi/real/plan_watch.py"><a href="ch16.html#waybench-parts-hand-scene-near-p0-r0-poseplanwatch.py322"><code>_way(bench, parts, hand, scene, near, p0, R0, pose)</code></a> <span class="fn-loc">plan_watch.py:322</span> <span class="fn-ch">第 16 章 Hanoi 真机工具、孪生数据与测试</span></li>
+<li data-k="wilson_lower(successes, n, z=z_95) stats.py:72 viper/core/stats.py"><a href="ch01.html#wilsonlowersuccesses-n-zz95stats.py72"><code>wilson_lower(successes, n, z=Z_95)</code></a> <span class="fn-loc">stats.py:72</span> <span class="fn-ch">第 01 章 core 基础层</span></li>
+<li data-k="wilson_lower(successes, n, z=z_95) stats.py:72 viper/core/stats.py"><a href="ch03.html#wilsonlowersuccesses-n-zz95stats.py72"><code>wilson_lower(successes, n, z=Z_95)</code></a> <span class="fn-loc">stats.py:72</span> <span class="fn-ch">第 03 章 搜索引擎与统计门槛</span></li>
+<li data-k="wire.call(op, **fields) link.py:68 embodiments/yam_dual/real/link.py"><a href="ch13.html#wire.callop-fieldslink.py68"><code>Wire.call(op, **fields)</code></a> <span class="fn-loc">link.py:68</span> <span class="fn-ch">第 13 章 YAM 真机驱动与 MuJoCo 孪生</span></li>
+<li data-k="_with_earlier(rings, earlier, words, rest_z, top_z, rest_measured) survey.py:1415 tasks/hanoi/survey.py"><a href="ch14.html#withearlierrings-earlier-words-restz-topz-restmeasuredsurvey"><code>_with_earlier(rings, earlier, words, rest_z, top_z, rest_measured)</code></a> <span class="fn-loc">survey.py:1415</span> <span class="fn-ch">第 14 章 Hanoi 勘测、视觉与作者</span></li>
+<li data-k="workspace.append_input(name, value) workspace.py:166 viper/core/workspace.py"><a href="ch01.html#workspace.appendinputname-valueworkspace.py166"><code>Workspace.append_input(name, value)</code></a> <span class="fn-loc">workspace.py:166</span> <span class="fn-ch">第 01 章 core 基础层</span></li>
+<li data-k="workspace.commit(name, key, scratch, verdict) workspace.py:277 viper/core/workspace.py"><a href="ch01.html#workspace.commitname-key-scratch-verdictworkspace.py277"><code>Workspace.commit(name, key, scratch, verdict)</code></a> <span class="fn-loc">workspace.py:277</span> <span class="fn-ch">第 01 章 core 基础层</span></li>
+<li data-k="workspace.fresh(name, key) workspace.py:254 viper/core/workspace.py"><a href="ch01.html#workspace.freshname-keyworkspace.py254"><code>Workspace.fresh(name, key)</code></a> <span class="fn-loc">workspace.py:254</span> <span class="fn-ch">第 01 章 core 基础层</span></li>
+<li data-k="workspace.key(name, version, needs, unread=()) workspace.py:227 viper/core/workspace.py"><a href="ch01.html#workspace.keyname-version-needs-unreadworkspace.py227"><code>Workspace.key(name, version, needs, unread=())</code></a> <span class="fn-loc">workspace.py:227</span> <span class="fn-ch">第 01 章 core 基础层</span></li>
+<li data-k="workspace.scratch(name, key) workspace.py:259 viper/core/workspace.py"><a href="ch01.html#workspace.scratchname-keyworkspace.py259"><code>Workspace.scratch(name, key)</code></a> <span class="fn-loc">workspace.py:259</span> <span class="fn-ch">第 01 章 core 基础层</span></li>
+<li data-k="world.__init__(scene) worker.py:142 simulation/isaac/worker.py"><a href="ch12.html#world.initsceneworker.py142"><code>World.__init__(scene)</code></a> <span class="fn-loc">worker.py:142</span> <span class="fn-ch">第 12 章 Isaac Sim 后端</span></li>
+<li data-k="world._render(name, size, intrinsics, t, *, depth=false, ids=false) worker.py:582 simulation/isaac/worker.py"><a href="ch12.html#world.rendername-size-intrinsics-t--depthfalse-idsfalseworke"><code>World._render(name, size, intrinsics, T, *, depth=False, ids=False)</code></a> <span class="fn-loc">worker.py:582</span> <span class="fn-ch">第 12 章 Isaac Sim 后端</span></li>
+<li data-k="write_json(path, value) files.py:93 viper/core/files.py"><a href="ch01.html#writejsonpath-valuefiles.py93"><code>write_json(path, value)</code></a> <span class="fn-loc">files.py:93</span> <span class="fn-ch">第 01 章 core 基础层</span></li>
+</ul>
+<h2 id="letter-Y">Y<a class="anchor" href="#letter-Y">#</a></h2>
+<ul class="fn-list">
+<li data-k="yamrobot.execute(graph, *, episodes, out, task=none) __init__.py:268 embodiments/yam_dual/__init__.py"><a href="ch13.html#yamrobot.executegraph--episodes-out-tasknoneinit.py268"><code>YamRobot.execute(graph, *, episodes, out, task=None)</code></a> <span class="fn-loc">__init__.py:268</span> <span class="fn-ch">第 13 章 YAM 真机驱动与 MuJoCo 孪生</span></li>
+<li data-k="yamrobot.linked(*, powered, film=none, station=false) __init__.py:378 embodiments/yam_dual/__init__.py"><a href="ch13.html#yamrobot.linked-powered-filmnone-stationfalseinit.py378"><code>YamRobot.linked(*, powered, film=None, station=False)</code></a> <span class="fn-loc">__init__.py:378</span> <span class="fn-ch">第 13 章 YAM 真机驱动与 MuJoCo 孪生</span></li>
+<li data-k="yamsim.build_twin(brief, fixes, out) __init__.py:256 simulation/mujoco/yam/__init__.py"><a href="ch13.html#yamsim.buildtwinbrief-fixes-outinit.py256"><code>YamSim.build_twin(brief, fixes, out)</code></a> <span class="fn-loc">__init__.py:256</span> <span class="fn-ch">第 13 章 YAM 真机驱动与 MuJoCo 孪生</span></li>
+</ul>
+</article>
+<nav class="pager"><a class="prev" href="ch17.html"><small>上一章</small><span>第 17 章 拾放任务与基准</span></a><a class="next" href="appendix-concepts.html"><small>下一章</small><span>附录 B 概念索引</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#letter-A" data-target="letter-A">A</a></li><li class="l2"><a href="#letter-B" data-target="letter-B">B</a></li><li class="l2"><a href="#letter-C" data-target="letter-C">C</a></li><li class="l2"><a href="#letter-D" data-target="letter-D">D</a></li><li class="l2"><a href="#letter-E" data-target="letter-E">E</a></li><li class="l2"><a href="#letter-F" data-target="letter-F">F</a></li><li class="l2"><a href="#letter-G" data-target="letter-G">G</a></li><li class="l2"><a href="#letter-H" data-target="letter-H">H</a></li><li class="l2"><a href="#letter-I" data-target="letter-I">I</a></li><li class="l2"><a href="#letter-J" data-target="letter-J">J</a></li><li class="l2"><a href="#letter-K" data-target="letter-K">K</a></li><li class="l2"><a href="#letter-L" data-target="letter-L">L</a></li><li class="l2"><a href="#letter-M" data-target="letter-M">M</a></li><li class="l2"><a href="#letter-O" data-target="letter-O">O</a></li><li class="l2"><a href="#letter-P" data-target="letter-P">P</a></li><li class="l2"><a href="#letter-R" data-target="letter-R">R</a></li><li class="l2"><a href="#letter-S" data-target="letter-S">S</a></li><li class="l2"><a href="#letter-T" data-target="letter-T">T</a></li><li class="l2"><a href="#letter-V" data-target="letter-V">V</a></li><li class="l2"><a href="#letter-W" data-target="letter-W">W</a></li><li class="l2"><a href="#letter-Y" data-target="letter-Y">Y</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

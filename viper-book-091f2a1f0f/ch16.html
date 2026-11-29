@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 16 章 Hanoi 真机工具、孪生数据与测试 · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="16" data-prev="ch15.html" data-next="ch17.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 16 章 · Hanoi 真机工具、孪生数据与测试</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li class="active"><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 16 章 · 约 22 分钟</div>
+<h1>16 · Hanoi 真机工具、孪生数据与测试</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：真机图里那些“看起来像魔法数字”的常数（观察视角、标定偏差）是怎样在孪生里离线算出来的；孪生目录 <code>twin/</code> 里每份文件是什么、怎样被预演和诊断使用；测试怎样把孪生的误差模型和图的参数绑在一起，以及这套工具链现在有哪些不一致。
+<strong>对应代码</strong>：<code>tasks/hanoi/real/</code>（不含 <code>graph/</code>），以及 <code>tests/unit_tests/tasks/test_hanoi_*.py</code>、<code>tests/unit_tests/simulation/test_yam*.py</code>。</p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p><a href="ch15.html" class="xref">第 15 章</a>讲的是 Hanoi 真机跑的那张策略图 <code>tasks/hanoi/real/graph/</code>。它最早由 <code>viper run tasks/hanoi/brief.real.toml</code> 的 release 目标写出，之后在 Workbench2 的两台 YAM 机械臂上一次次手工调。要让这张图在真机上跑、在孪生里复现、越调越好，光有图不够，还需要本章这三类东西：</p>
+<ol>
+<li><strong>离线算数的工具</strong>：在孪生里把图需要的常数算出来。最典型的是 <code>plan_watch.py</code>，它替“空闲的那只手”搜一个侧面观察视角；还有 <code>calibrate_twin.py</code>（在孪生里重测图的标定常数）、<code>textures/</code>（用勘测照片给孪生贴图）、<code>miscalibrate.py</code>（给旧孪生补上真机误差）。</li>
+<li><strong>孪生里的批量预演</strong>：<code>rehearse.py</code> 在孪生的很多实例上并行跑图并报告 Wilson 下界，<code>pool_run.sh</code> 把它搬到 GPU 池主机上。</li>
+<li><strong>真机脚本</strong>：<code>run_real.sh</code> 和 <code>real_episode.py</code> 跑一次真机，<code>archive.py</code> 归档影片；<code>peek.py</code>、<code>observe_trial.py</code>、<code>probe_low_pick.py</code>、<code>look_top.py</code> 是“上电试一个动作、拍几张照片”的一次性实验。</li>
+</ol>
+<p>在闭环里，这些工具都<strong>不在</strong> <code>viper run</code> 的 6 个目标之内：没有任何框架代码 import 它们，只有测试读这里的 JSON。<code>rehearse.py</code> 相当于手动跑一次 release 门槛那样的孪生评估，<code>real_episode.py</code> 相当于手动跑一次 <code>real</code> 目标，<code>twin/</code> 则是某次 <code>twin</code> 目标的产物再经人工加工。没有它们，图里的视角只能在真机上逐个试（危险），孪生预演会沿用真机相机的修正量（等于给孪生加一个不存在的误差），真机上见过的失败也不会在孪生里重现。另外要说清楚：这个目录里的工具都不调用大模型，所有“判断”都是几何和像素计数。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1工作手观察手和视角">概念 1：工作手、观察手和“视角”<a class="anchor" href="#概念-1工作手观察手和视角" aria-label="本节链接">#</a></h3>
+<p>Hanoi 有两台 YAM 机械臂。搬环的叫<strong>工作手</strong>（代码里 <code>worker</code>），空着的叫<strong>观察手</strong>（<code>watcher</code>）。插入时工作手自己的腕部相机几乎正上方往下看，环挡住柱子，看不清环孔是否对准；于是让观察手把腕部的 RealSense D405 相机举到侧面看。一个<strong>视角</strong>存成两项：<code>offset</code>（观察手工具位置减去柱脚 <span class="math-inline">(x, y, 0)</span>，单位米）和 <code>rotation</code>（工具朝向四元数 <code>w,x,y,z</code>）。存成“相对柱脚”是因为棋盘每天会被挪动，节点运行时把 <code>offset</code> 加到这次感知到的柱子位置上，视角就跟着棋盘走。一个合格的视角要同时满足：够得着、两臂不相撞、看得见关键物体、棋盘挪一挪也还成立。</p>
+<h3 id="概念-2左臂基座坐标系相机外参和指尖">概念 2：左臂基座坐标系、相机外参和指尖<a class="anchor" href="#概念-2左臂基座坐标系相机外参和指尖" aria-label="本节链接">#</a></h3>
+<p>所有位姿都写在<strong>左臂基座坐标系</strong>里，右臂基座在它 <span class="math-inline">+x</span> 方向 0.62 m 处。每只手的腕部相机相对工具中心点（TCP，tool centre point）的位姿叫 <code>T_tool_from_camera</code>，是手眼标定的结果。于是“相机该在哪”和“工具该在哪”之间只差一次矩阵乘法：</p>
+<div class="math-block">T_{\text{world}\leftarrow\text{tool}} = T_{\text{world}\leftarrow\text{cam}}\,T_{\text{tool}\leftarrow\text{cam}}^{-1}.</div>
+<p><strong>指尖</strong>是两根手指尖的中点，沿工具 <span class="math-inline">z</span> 轴离 TCP 一段距离（真机缺省 0.0102 m）。<code>grasp_frame(heading, tilt)</code> 返回“工具朝下、夹爪沿 heading 闭合、再倾斜 tilt 度”的朝向和指尖偏移。工具脚本里一半的代码都在做这几种换算。</p>
+<h3 id="概念-3孪生目录变体和支撑域">概念 3：孪生目录、变体和支撑域<a class="anchor" href="#概念-3孪生目录变体和支撑域" aria-label="本节链接">#</a></h3>
+<p><code>twin/</code> 是一次 <code>twin</code> 目标的产物：<code>scene.json</code> 是名义场景；<code>variants.json</code> 是 96 个<strong>变体</strong>，每个变体是对名义场景的局部覆盖（挪棋盘、改环尺寸颜色、给相机标定加误差）；<code>support.json</code> 是<strong>支撑域</strong>，写明变体在每个物理量上覆盖的区间。jobs 层（<a href="ch08.html" class="xref">第 08 章</a>）按实例名哈希出变体号，例如 <code>train/0</code> 是 <code>seed_of(&quot;variant&quot;, &quot;0&quot;, &quot;train/0&quot;) % 96 = 44</code>，再把变体深度合并进名义场景。支撑域给 release 目标搜索用，也给诊断（<a href="ch07.html" class="xref">第 07 章</a>）判断“真机读数是否超出孪生覆盖”用。</p>
+<h3 id="概念-4真机误差模型">概念 4：真机误差模型<a class="anchor" href="#概念-4真机误差模型" aria-label="本节链接">#</a></h3>
+<p>孪生 <code>scene.json</code> 里有几块真机才有的系统误差：<code>hold</code>（夹着的环偏离指尖、因自重倾斜）、<code>pinch</code>（抓上面的环时把下面的环带起）、<code>night</code>（夜里相机自动曝光把画面提亮）、<code>cock</code>（环歪着卡在柱上）、<code>arms.left.hang_mm</code>（左手夹环偏向一侧）、<code>arm.sag_mm</code>（合爪下探停在目标上方）。每块都带 <code>from</code> 字段写明证据，比如 <code>pinch</code> 来自 real-1122 那次“左手抓浅绿时带起了白环，指尖在白环顶上约 3 mm”，于是 <code>pinch.within_mm = [3.0, 4.0]</code>。没有这些，图在孪生里会 100% 成功而在真机上失败，搜索和预演就失去意义。</p>
+<h3 id="概念-5标定常数按环境替换以及-scratch-隔离">概念 5：标定常数按环境替换，以及 scratch 隔离<a class="anchor" href="#概念-5标定常数按环境替换以及-scratch-隔离" aria-label="本节链接">#</a></h3>
+<p>真机图里有两类在真机上测出的修正量：observe 节点视角的 <code>bias</code>（看空柱读到的柱顶减真实位置）和 <code>look_sg.perceive</code> 的 <code>wrist_offset</code>（左腕俯看时相机要平移多少）。它们是<strong>真机相机</strong>的误差，孪生里照搬是错的，所以要在孪生里用同样的方法重测、预演时替换。另一件事是节点会往固定目录写信念、手指记忆和关键帧（真机 <code>/tmp/hanoi-diag</code>，孪生 <code>/tmp/hanoi-twin</code>）；<strong>scratch 隔离</strong>指每个预演回合拿一份图副本，把这些路径改成回合自己的目录，免得回合之间互相读到残留。</p>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p>主线：给“左手在中柱放环”找右手的观察视角，让节点用它，再在孪生里预演。图里 <code>place_left_sg.watch</code> 的第一个候选视角是：</p>
+<div class="code"><div class="code-bar"><span>json</span><button class="copy" type="button">复制</button></div><pre class="hl"><code><span class="p">{</span><span class="nt">"offset"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">0.13739</span><span class="p">,</span><span class="w"> </span><span class="mf">-0.14825</span><span class="p">,</span><span class="w"> </span><span class="mf">0.2831</span><span class="p">],</span>
+<span class="w"> </span><span class="nt">"rotation"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"w"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.308333</span><span class="p">,</span><span class="w"> </span><span class="nt">"x"</span><span class="p">:</span><span class="w"> </span><span class="mf">-0.715544</span><span class="p">,</span><span class="w"> </span><span class="nt">"y"</span><span class="p">:</span><span class="w"> </span><span class="mf">-0.06038</span><span class="p">,</span><span class="w"> </span><span class="nt">"z"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.623924</span><span class="p">}}</span>
+</code></pre></div>
+<ol>
+<li><strong>启动。</strong> 工程师运行 <code>plan_watch.py tasks/hanoi/real/twin watch_views.json left:peg_middle:place</code>。<code>main</code> 读本目录的 <code>graph/workflow.json</code>，在临时目录复制孪生并把 <code>arm.model</code> 改成本机路径（孪生里记的是构建机器上的绝对路径），用 <code>posed</code> 摆出 <code>HanoiBench</code>，再用 <code>_bodies</code> 把两臂几何抽成点云。从图里读到左手抓取朝向 <code>(90, 30)</code>，调 <code>_plan</code>。</li>
+<li><strong>定打分。</strong> <code>_plan</code> 算出左手夹爪闭合轴的水平分量 <span class="math-inline">(0, 1)</span>。打分 <span class="math-inline">\text{worth} = g + 0.06\,|j_x\cos\alpha + j_y\sin\alpha|</span>：<span class="math-inline">g</span> 是两臂最小间距，第二项奖励“垂直于闭合轴的方向横在画面上”，因为环只会在这个方向挂偏，横在画面里就能直接用像素读。</li>
+<li><strong>摆场景。</strong> <code>_stage</code> 在中柱上放红、粉两只环，把被夹的橙环悬在柱顶上方 2 cm，注视点取柱顶和环底的中点 <span class="math-inline">(0.26457, 0.28543, 0.1119)</span>，用 IK 把左手摆到位。</li>
+<li><strong>粗筛 5040 个视角。</strong> <code>_sphere</code> 按 36 个方位角、5 个仰角、4 个距离、7 个滚转生成视角。对方位角 310°、仰角 40°、距离 0.38 m、滚转 −40° 这一个，<code>_tool</code> 算出相机光心 <span class="math-inline">(0.45168, 0.06244, 0.35616)</span>，再乘外参的逆得到工具位置 <span class="math-inline">(0.40196, 0.13718, 0.2831)</span>；减去柱脚恰好是 <code>[0.13739, -0.14825, 0.2831]</code>。<code>_reach</code> 确认它在右臂工具盒内、关节离限位至少 0.05 rad；<code>_gap</code> 确认两臂间距不小于 0.07 m（主机拒绝 5 cm 以内，留 2 cm 余量）。</li>
+<li><strong>细查前 40 名。</strong> 按 <code>worth</code> 排序后，<code>_way</code> 模拟右手从 home 沿直线分 10 步走过去的间距，<code>_seen</code> 用分割渲染数像素：被夹的环至少 300 个、两只底环上方裸露的柱子至少 60 个。收满 8 个候选就停。</li>
+<li><strong>挪棋盘复查。</strong> 对另外 4 个棋盘平移（其中 <span class="math-inline">(+6.1, +0.3)</span> cm 是 real-1122-10 那天的实际位置）重摆场景，只复查间距。最后取得分最高者写进 <code>watch_views.json</code>。从这里到 <code>workflow.json</code> 是<strong>人工</strong>一步：在一次 dry 会话里用主机规划器筛过并实际走过，每根柱留 2 到 3 个候选。</li>
+<li><strong>节点使用。</strong> 真机上 <code>watch_place_left.run</code> 把 <code>offset</code> 加到感知到的柱子 xy 上，调 <code>ctx.tool(&quot;robot.right.go_to_pose&quot;)</code>。<code>RealBench.go_to_pose</code> 把目标平移到右臂自己的基座系，变成 <span class="math-inline">(-0.21804, 0.13718, 0.2831)</span>，分段直线走，最后在 2 到 15 mm 的偏差内最多补 2 次。主机拒绝时异常抛回节点，节点试下一个视角。接着 <code>look(&quot;right&quot;)</code> 等 0.3 s 取一帧，用手臂<strong>报告的实际位姿</strong>乘外参算相机位姿，返回 RGB、深度、内参和位姿。</li>
+<li><strong>孪生预演。</strong> 先跑过一次 <code>calibrate_twin.py</code>，在孪生里测得 <code>peg_middle</code> 的 <code>bias</code> 为 <code>[0.0001, 0.0002, -0.0009]</code>、<code>wrist_offset</code> 为 <code>[0, 0, 0]</code>，写进 <code>twin/calibration.json</code>。然后 <code>rehearse.py graph -- train/0 train/1 holdout/0 holdout/1</code>：每个实例由 <code>private</code> 得到私有图副本，真机图的 <code>wrist_offset = [0, 0, -0.003]</code> 被换成 <code>[0, 0, 0]</code>，<code>bias</code> 从 <code>[0, 0, 0.0007]</code> 换成孪生值；4 个子进程并行跑，<code>train/0</code> 落在变体 44。4 个全成功时 Wilson 95% 下界只有 0.510，所以真要下结论得去 GPU 池上用 16 个 worker 跑上百个实例。</li>
+</ol>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  survey[&quot;勘测目标存下的 RGB-D 帧&quot;]
+  tex[&quot;make_textures.py 和 dress.py 贴图&quot;]
+  mis[&quot;miscalibrate.py 补误差和变体&quot;]
+  twin[&quot;twin 目录 scene variants support&quot;]
+  pw[&quot;plan_watch.py 搜观察视角&quot;]
+  ct[&quot;calibrate_twin.py 孪生里重测标定&quot;]
+  cal[&quot;twin/calibration.json&quot;]
+  wf[&quot;graph/workflow.json 策略图&quot;]
+  reh[&quot;rehearse.py 孪生批量预演&quot;]
+  realrun[&quot;run_real.sh 和 real_episode.py 真机&quot;]
+  arch[&quot;archive.py 归档影片&quot;]
+  tests[&quot;测试锁住格式和数值&quot;]
+  survey --&gt; tex --&gt; twin
+  mis --&gt; twin
+  twin --&gt; pw
+  pw -.-&gt;|&quot;人工抄写视角&quot;| wf
+  twin --&gt; ct
+  wf --&gt; ct --&gt; cal
+  wf --&gt; reh
+  twin --&gt; reh
+  cal --&gt; reh
+  wf --&gt; realrun --&gt; arch
+  tests -.-&gt;|&quot;检查&quot;| wf
+  tests -.-&gt;|&quot;检查&quot;| twin
+</pre></figure>
+<p>数据从两个源头出发：勘测帧和 <code>twin</code> 目标写出的孪生。孪生被三类工具加工：贴图工具把俯视照片反投影成桌面、墙、棋盘的正射贴图并写进 <code>scenery</code>；<code>miscalibrate.py</code> 给旧孪生补误差模型和变体；<code>calibrate_twin.py</code> 用图自己的感知代码在孪生里重测标定常数。<code>plan_watch.py</code> 读孪生和图，搜出的视角由人抄进图；上电实验脚本的结论（比如柱脚的环用 20° 倾角）也由人写进图。<code>rehearse.py</code> 把图、孪生、标定合在一起在孪生里跑；<code>run_real.sh</code> 把同一张图送上真机。</p>
+<p>能这样共用，是因为节点只经 <code>ctx.tool(&quot;robot.&lt;arm&gt;.&lt;tool&gt;&quot;)</code> 访问机器人。工具和测试在没装图运行时的环境里先塞一个假的 <code>gap</code> 模块（“gap 桩”），然后直接 import 节点脚本里的函数，所以工具测出的常数和图运行时的读法完全一致。测试不测工具本身，而是守住工具产物的格式，以及孪生误差模型和图参数之间的数值关系。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<h3 id="taskshanoirealplanwatch.py"><code>tasks/hanoi/real/plan_watch.py</code><a class="anchor" href="#taskshanoirealplanwatch.py" aria-label="本节链接">#</a></h3>
+<h4 id="planbench-scene-bodies-worker-watcher-post-phase-gripplanwat"><code>_plan(bench, scene, bodies, worker, watcher, post, phase, grip)</code>（<code>plan_watch.py:122</code>）<a class="anchor" href="#planbench-scene-bodies-worker-watcher-post-phase-gripplanwat" aria-label="本节链接">#</a></h4>
+<p>返回观察手在这个阶段看工作手于这根柱的最佳视角，字典含 <code>offset</code>、<code>rotation</code>、<code>judged</code> 和渲染图，没有合格视角就返回 <code>None</code>。它对 5 个棋盘平移循环：第一轮用最便宜的“视角处间距”粗筛全部 5040 个视角，按 <code>worth</code> 排序后只对前 40 名做路径检查和渲染，控制渲染次数；后四轮只复查间距。两个局限可以直接从代码读出：某一轮工作手解不出 IK 被跳过时，<code>board_moves_held</code> 仍写全部 5 个平移；平移后不重新数像素，棋盘挪了以后可能看不到环。</p>
+<h4 id="stagebench-scene-worker-post-phase-grip-shiftplanwatch.py231"><code>_stage(bench, scene, worker, post, phase, grip, shift)</code>（<code>plan_watch.py:231</code>）<a class="anchor" href="#stagebench-scene-worker-post-phase-grip-shiftplanwatch.py231" aria-label="本节链接">#</a></h4>
+<p>在平移后的柱子上摆出一个代表性构型，返回注视点和关键物体名。place 阶段柱上放两只环、被夹的第三只悬在柱顶上方 2 cm 作“插入入口”，指尖在环顶面下 8 mm，夹爪张开量等于环的外半径；注视点在柱顶与环底的中点，正是插入时最要看清的那道缝。环是直接写位置摆在空中的，不跑物理，只用于渲染和碰撞点云；工作手 IK 失败时返回 <code>None</code>。</p>
+<h4 id="toolaim-view-seatplanwatch.py288"><code>_tool(aim, view, seat)</code>（<code>plan_watch.py:288</code>）<a class="anchor" href="#toolaim-view-seatplanwatch.py288" aria-label="本节链接">#</a></h4>
+<p>把“相机在某方位角、仰角、距离、滚转处看注视点”换成观察手工具的位置和旋转。光心 <span class="math-inline">\mathbf e = \mathbf a + d(\cos\varepsilon\cos\alpha, \cos\varepsilon\sin\alpha, \sin\varepsilon)</span>，光轴指向注视点，画面“向下”取世界向下在像平面上的投影，再绕光轴转滚转角，最后乘外参 <code>seat</code> 的逆。仰角最高 60°，光轴不会竖直，投影那一步不会除以零。</p>
+<h4 id="reachbench-hand-position-r-seednoneplanwatch.py307"><code>_reach(bench, hand, position, R, seed=None)</code>（<code>plan_watch.py:307</code>）<a class="anchor" href="#reachbench-hand-position-r-seednoneplanwatch.py307" aria-label="本节链接">#</a></h4>
+<p>求把工具放到给定位姿的关节解，不行就返回 <code>None</code>。先查工具盒，盒外直接拒绝，和主机运动服务器的规则一致；再依次用 <code>seed</code> 和 home 作初值调阻尼最小二乘 IK；最后要求每个关节离限位至少 0.05 rad。留余量是因为 IK 会把关节截到限位上，贴边的解在真机上容易被拒或接近奇异。</p>
+<h4 id="waybench-parts-hand-scene-near-p0-r0-poseplanwatch.py322"><code>_way(bench, parts, hand, scene, near, p0, R0, pose)</code>（<code>plan_watch.py:322</code>）<a class="anchor" href="#waybench-parts-hand-scene-near-p0-r0-poseplanwatch.py322" aria-label="本节链接">#</a></h4>
+<p>模拟观察手从 home 沿直线走到视角，返回路上两臂的最小间距；有一步解不出就返回 0。位置线性插值、朝向球面插值，共 10 步，每步用上一步的关节解作 IK 初值，避免中途跳到另一支解。真机 <code>go_to_pose</code> 也分段走直线，所以模拟的是实际路径，只是两步之间不检查。</p>
+<h4 id="seenbench-watch-arm-workerparts-work-q-names-phaseplanwatch."><code>_seen(bench, watch, arm, worker_parts, work, q, names, phase)</code>（<code>plan_watch.py:390</code>）<a class="anchor" href="#seenbench-watch-arm-workerparts-work-q-names-phaseplanwatch." aria-label="本节链接">#</a></h4>
+<p>把观察手摆到关节 <code>q</code>，用分割渲染加深度渲染它的腕部画面，数关键物体的像素，不够门槛就返回 <code>None</code>。每个像素知道自己属于哪个几何体，反投影后还知道世界高度，于是“裸露的柱子”可以定义成高度在环堆顶和柱顶之间的柱子像素，被遮挡的部分自然不计数，比“物体在不在视锥里”可靠得多。</p>
+<h3 id="taskshanoirealcalibratetwin.py"><code>tasks/hanoi/real/calibrate_twin.py</code><a class="anchor" href="#taskshanoirealcalibratetwin.py" aria-label="本节链接">#</a></h3>
+<h4 id="biasbench-scene-side-post-viewcalibratetwin.py90"><code>_bias(bench, scene, side, post, view)</code>（<code>calibrate_twin.py:90</code>）<a class="anchor" href="#biasbench-scene-side-post-viewcalibratetwin.py90" aria-label="本节链接">#</a></h4>
+<p>观察手按图里这个视角的 <code>tcp</code>、<code>heading</code>、<code>tilt</code> 去看空柱，返回“读到的柱顶减柱子真实位置”的三维偏差，主机拒绝时返回 <code>None</code>。读柱顶用的是图节点自己的 <code>observe_left.post_top</code>，五个读法参数和节点缺省值逐个相同，唯一区别是期望位置不加 <code>bias</code>，因为要测的正是它。孪生里测得的偏差都在 2 mm 以内，和真机值不同，所以不能照搬。</p>
+<h3 id="taskshanoirealrehearse.py"><code>tasks/hanoi/real/rehearse.py</code><a class="anchor" href="#taskshanoirealrehearse.py" aria-label="本节链接">#</a></h3>
+<h4 id="privategraph-into-calibrationrehearse.py98"><code>private(graph, into, calibration)</code>（<code>rehearse.py:98</code>）<a class="anchor" href="#privategraph-into-calibrationrehearse.py98" aria-label="本节链接">#</a></h4>
+<p>为一个预演回合复制一份图，把 <code>workflow.json</code> 和 <code>scripts/*.py</code> 里的 <code>/tmp/hanoi-twin/</code>、<code>/tmp/hanoi-diag/</code> 都文本替换成回合目录；替换后还出现 <code>/tmp/hanoi-diag</code> 就直接退出，防止预演写进真机目录。随后按 <code>calibration.json</code> 改副本的节点输入。隔离依赖“节点脚本里路径是字面量”这个约定，拼接出来的路径会漏过。</p>
+<h4 id="calibrateinputs-twinrehearse.py118"><code>_calibrate(inputs, twin)</code>（<code>rehearse.py:118</code>）<a class="anchor" href="#calibrateinputs-twinrehearse.py118" aria-label="本节链接">#</a></h4>
+<p>把孪生标定里有、图节点输入里也有的键原地替换成孪生值，两边都是字典就递归，图里没有的键一律不加。“只换不加”保证预演的图和真机图结构完全相同：比如左柱视角在真机图里没有 <code>bias</code>，孪生测到的值就不加进去，节点会和真机上一样报告“这个视角没测过偏差”。</p>
+<h4 id="oneargsrehearse.py64"><code>one(args)</code>（<code>rehearse.py:64</code>）<a class="anchor" href="#oneargsrehearse.py64" aria-label="本节链接">#</a></h4>
+<p>在子进程里为一个实例打开 MuJoCo 仿真，调 <code>sim.rehearse</code>（或拍片时调 <code>sim.film</code>），从回合自己的 jobs 目录里找出该实例的结果行，加上含启动开销的 <code>harness_s</code> 返回。每个回合 jobs 目录独立，结果不会混。局限是找不到结果行时 <code>next</code> 抛异常，经进程池传回会让整批中断，已完成的结果也不写盘。</p>
+<h3 id="taskshanoirealmiscalibrate.py"><code>tasks/hanoi/real/miscalibrate.py</code><a class="anchor" href="#taskshanoirealmiscalibrate.py" aria-label="本节链接">#</a></h3>
+<h4 id="mainmiscalibrate.py51"><code>main()</code>（<code>miscalibrate.py:51</code>）<a class="anchor" href="#mainmiscalibrate.py51" aria-label="本节链接">#</a></h4>
+<p>给建得早的旧孪生补上新孪生构建本该自带的误差：场景加 <code>hold</code>，每只手加 <code>post_depth_mm</code>；保留 <code>variants[0]</code> 作“场景本身”，其余每个变体加腕部和俯视相机的标定误差、柱深误差，以及白环和浅绿环的颜色混淆，不足 16 个时补抽，最后重写 <code>support.json</code>。随机源固定为 <code>miscalibrate/0</code>，结果可复现；已有变体只叠加不重抽，旧预演结果仍能按变体号对照。</p>
+<h3 id="taskshanoirealtexturesmaketextures.py"><code>tasks/hanoi/real/textures/make_textures.py</code><a class="anchor" href="#taskshanoirealtexturesmaketextures.py" aria-label="本节链接">#</a></h3>
+<h4 id="tabletextureviews-scenemaketextures.py99"><code>table_texture(views, scene)</code>（<code>make_textures.py:99</code>）<a class="anchor" href="#tabletextureviews-scenemaketextures.py99" aria-label="本节链接">#</a></h4>
+<p>生成桌面的正射贴图：在桌面高度铺 1.5 mm 网格，投到每张俯视帧里取色并多帧平均；用深度把高出桌面 8 mm 以上的东西（手臂、线缆、棋盘）抠掉，再在照片里找一块最干净的 10 cm × 30 cm 木纹，镜像拼满整张桌面，按局部亮度比让补丁跟着照片的光变，最后平滑融合。这样孪生渲染里没有黑洞或色块，按像素判断的节点在孪生里看到的对比度更接近真机。</p>
+<h3 id="taskshanoirealprobelowpick.py"><code>tasks/hanoi/real/probe_low_pick.py</code><a class="anchor" href="#taskshanoirealprobelowpick.py" aria-label="本节链接">#</a></h3>
+<h4 id="descendbench-frame-xy-grip-tagprobelowpick.py116"><code>descend(bench, frame, xy, grip, tag)</code>（<code>probe_low_pick.py:116</code>）<a class="anchor" href="#descendbench-frame-xy-grip-tagprobelowpick.py116" aria-label="本节链接">#</a></h4>
+<p>上电实验的核心：张开的指尖从 15 cm 高处每次往下 5 mm，每步读手臂报告的实际指尖位置，直到到达抓取高度、被主机拒绝，或实际高度落后目标 12 mm 以上（柱顶顶住了手掌）。它故意绕开 <code>go_to_pose</code> 的到位补偿，因为补偿会抹掉“被挡住”的信号。它测出柱脚的环在 30° 倾角下手掌先碰柱顶，结论“柱脚用 20°、高处保持 30°”已写进图，并由 <code>test_hanoi_plan_pick.py</code> 锁住。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p>这一章的工具把真机上危险或昂贵的试探搬进孪生：观察视角从手工试探变成在 5040 个候选上的系统搜索，标定常数在孪生里用图自己的感知代码重测并按环境替换。孪生通过误差模型重现真机上见过的失败，每一项都注明证据来自哪次真机运行；测试再把这些数和图参数绑死，例如 <code>pinch</code> 的故障带 <span class="math-inline">[3, 4]</span> mm 必须覆盖真机出事的 3 mm，又必须低于图按 8 mm 抓取得出的 6.2 mm，只改一边测试就会失败。预演结果用 Wilson 下界报告，避免小样本的成功率误导人。</p>
+<p>主要局限：工具本身没有单元测试，<code>twin/</code> 各文件之间也没有一致性检查，于是 <code>support.json</code> 的棋盘范围还是 <span class="math-inline">\pm 15</span> mm、没有 <span class="math-inline">y</span> 方向，而变体实际覆盖 <span class="math-inline">x</span> 方向 <span class="math-inline">\pm 60</span> mm、<span class="math-inline">y</span> 方向 <span class="math-inline">\pm 30</span> mm，诊断可能误判“超出孪生覆盖”；<code>facts.json</code> 也没跟着孪生场景更新；96 个变体由仓库外的一步拼成，无法复现。视角从 <code>watch_views.json</code> 到图要人工抄写，<code>calibrate_twin.py</code> 的说明和代码对“摆在哪个变体上”不一致，scratch 隔离靠文本替换。</p>
+<p>改进方向：一是把视角规划做成平台服务，每个棋盘平移都重新渲染，结果经格式校验后直接写进节点输入，不再人工抄；二是让节点声明自己的标定输入和 scratch 目录，由运行时按真机、名义孪生、每个变体分别测量和注入，隔离由构造保证；三是让 <code>twin</code> 目标在构建时自检支撑域、事实文件和变体是否一致，不一致就让目标失败，并把误差模型参数做成从真机日志自动拟合的流水线。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch15.html"><small>上一章</small><span>第 15 章 Hanoi 真机策略图（逐脚本）</span></a><a class="next" href="ch17.html"><small>下一章</small><span>第 17 章 拾放任务与基准</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1工作手观察手和视角" data-target="概念-1工作手观察手和视角">概念 1：工作手、观察手和“视角”</a></li><li class="l3"><a href="#概念-2左臂基座坐标系相机外参和指尖" data-target="概念-2左臂基座坐标系相机外参和指尖">概念 2：左臂基座坐标系、相机外参和指尖</a></li><li class="l3"><a href="#概念-3孪生目录变体和支撑域" data-target="概念-3孪生目录变体和支撑域">概念 3：孪生目录、变体和支撑域</a></li><li class="l3"><a href="#概念-4真机误差模型" data-target="概念-4真机误差模型">概念 4：真机误差模型</a></li><li class="l3"><a href="#概念-5标定常数按环境替换以及-scratch-隔离" data-target="概念-5标定常数按环境替换以及-scratch-隔离">概念 5：标定常数按环境替换，以及 scratch 隔离</a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#taskshanoirealplanwatch.py" data-target="taskshanoirealplanwatch.py"><code>tasks/hanoi/real/plan_watch.py</code></a></li><li class="l3"><a href="#taskshanoirealcalibratetwin.py" data-target="taskshanoirealcalibratetwin.py"><code>tasks/hanoi/real/calibrate_twin.py</code></a></li><li class="l3"><a href="#taskshanoirealrehearse.py" data-target="taskshanoirealrehearse.py"><code>tasks/hanoi/real/rehearse.py</code></a></li><li class="l3"><a href="#taskshanoirealmiscalibrate.py" data-target="taskshanoirealmiscalibrate.py"><code>tasks/hanoi/real/miscalibrate.py</code></a></li><li class="l3"><a href="#taskshanoirealtexturesmaketextures.py" data-target="taskshanoirealtexturesmaketextures.py"><code>tasks/hanoi/real/textures/make_textures.py</code></a></li><li class="l3"><a href="#taskshanoirealprobelowpick.py" data-target="taskshanoirealprobelowpick.py"><code>tasks/hanoi/real/probe_low_pick.py</code></a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

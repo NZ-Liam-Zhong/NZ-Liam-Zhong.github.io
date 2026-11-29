@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 10 章 小型仿真后端 · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="10" data-prev="ch09.html" data-next="ch11.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 10 章 · 小型仿真后端</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li class="active"><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 10 章 · 约 24 分钟</div>
+<h1>10 · 仿真后端协议与小型后端</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：一个仿真后端必须实现哪几个方法、各自要守什么约定；玩具后端 fake 怎么用几行算术“跑完”一张策略图；PyBullet、SAPIEN、RoboSimStudio 三个物理后端怎么共用一个方块世界、又差在哪里。
+<strong>对应代码</strong>：<code>simulation/fake/</code>、<code>simulation/cube_on_pad/</code>、<code>simulation/pybullet/</code>、<code>simulation/sapien/</code>、<code>simulation/robosimstudio/</code></p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p>VIPER 的核心代码 <code>viper/</code> 不认识任何物理引擎。它只知道有一个“仿真器”：能按 brief 搭出孪生，能在孪生里把一张策略图跑若干次，交回每次的报告。<code>simulation/</code> 目录就是这些仿真器的家，每个带 <code>simulation.toml</code> 的子目录就是一个仿真后端（backend），不需要在任何地方注册。</p>
+<p>在闭环里，后端被三个目标调用：twin 目标调它搭孪生，release 和 recoveries 目标调它在孪生里“排练”（rehearse）策略。诊断不调后端，但要读孪生声明的覆盖范围和后端报告的观测。只要后端守住这份契约，换引擎不用改 <code>viper/</code> 的一行代码。</p>
+<p>本章讲五个目录：纯 Python 的玩具后端 <code>fake</code>（<code>viper demo</code> 用的就是它），三个物理引擎后端 <code>pybullet</code>、<code>sapien</code>、<code>robosimstudio</code>，以及这三者共用的方块世界 <code>cube_on_pad</code>（它没有 <code>simulation.toml</code>，本身不是后端）。Hanoi 真机用的 MuJoCo 和 Isaac 后端遵守同一份契约，见第 11、12 章。没有这一层，搜索和诊断这些通用逻辑就得为每个引擎各写一遍，也没法在没有 GPU 的笔记本上几秒跑通整个闭环。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1simulator-协议">概念 1：<code>Simulator</code> 协议<a class="anchor" href="#概念-1simulator-协议" aria-label="本节链接">#</a></h3>
+<p><code>viper/parts.py:385</code> 定义的后端契约，只要求一个属性和四个方法：<code>tools</code>（策略在这里能调的工具）、<code>build_twin(brief, fixes, out)</code>（搭孪生）、<code>check_twin(twin)</code>（判孪生是否合理）、<code>check_goal(task, twin)</code>（确认裁判能判这个目标，而且目标在起点不成立）、<code>rehearse(graph, instances, ...)</code>（在孪生里跑策略，返回与实例同序的 <code>Rollout</code> 列表）。另有一串可选能力，比如拍片 <code>film</code>、从失败状态起步 <code>starts_from_states</code>、扰动失败状态 <code>vary</code>、给直播页画孪生 <code>see_twin</code>，各阶段都先用 <code>getattr</code> 问一句再用。<code>open_sim</code> 按名字导入 <code>simulation.&lt;name&gt;</code>，调用它的 <code>make_sim(spec, options, embodiment)</code> 拿到实例。契约窄、能力可选，新后端就能从最小实现起步。</p>
+<h3 id="概念-2孪生目录与-support.json">概念 2：孪生目录与 <code>support.json</code><a class="anchor" href="#概念-2孪生目录与-support.json" aria-label="本节链接">#</a></h3>
+<p><code>build_twin</code> 往输出目录写文件。协议只强制两个：<code>facts.json</code>（至少有 <code>objects</code>，任务目标只能提到这些物体）和 <code>support.json</code>（孪生对每个“机器人每回合都测得到的量”覆盖的范围）。<code>scene.json</code> 的格式由后端自定；<code>cube_on_pad</code> 还多写 <code>variants.json</code>（场景变体）和 <code>disturbances.json</code>（只施加给名字以 <code>probe/</code> 开头的探针实例的扰动）。fake 第一轮写出的 <code>support.json</code> 是 <code>{&quot;tcp_bias_mm&quot;: [-2.5, 2.5]}</code>。诊断拿真机各回合观测的中位数和它比，落在范围外就判定孪生错了（<a href="ch07.html" class="xref">第 07 章</a>）。所以有一条硬约定：后端在 <code>Rollout.observations</code> 里报告的键名必须和 <code>support.json</code> 同名，否则诊断永远找不到证据。</p>
+<h3 id="概念-3进程内后端与作业后端">概念 3：进程内后端与作业后端<a class="anchor" href="#概念-3进程内后端与作业后端" aria-label="本节链接">#</a></h3>
+<p><code>FakeSim</code> 是进程内后端，<code>rehearse</code> 在 VIPER 自己的进程里循环算完。三个物理后端是作业后端，继承 <code>JobSim</code>（<a href="ch08.html" class="xref">第 08 章</a>）：每次 <code>rehearse</code> 写一个作业目录（job directory），放 <code>job.json</code>（模式、场景、目标、实例、变体）、策略图副本、后端自己的 <code>worker.py</code> 和几个只依赖标准库的辅助文件。执行器在本机或经 SSH 在 GPU 机上用引擎所在的 Python 启动 worker，每个分片把结果按“一个实例一行”写进 <code>results-&lt;k&gt;.jsonl</code>，再由 <code>to_rollout</code> 变回 <code>Rollout</code>。这样 VIPER 本身只用标准库，引擎依赖全隔在另一个进程里，还能切成多个分片并行跑：PyBullet 基准的 brief 在后端选项里写了 <code>host = &quot;gpu&quot;</code>、<code>shards = 16</code>，每次排练的 48 个训练实例就分给 16 个 worker 进程。</p>
+<h3 id="概念-4bench-与-13-个引擎钩子">概念 4：bench 与 13 个引擎钩子<a class="anchor" href="#概念-4bench-与-13-个引擎钩子" aria-label="本节链接">#</a></h3>
+<p>worker 里代表“这张工作台”的对象叫 bench，作业循环 <code>serve</code> 要它提供复位、快照、观测、裁判、工具等方法。<code>PandaBench</code> 把这些用引擎无关的方式全部写好，只留 13 个引擎钩子（engine hook）给子类：推进一步物理、瞬移手臂、瞬移方块、读方块状态和位姿、读工具中心点（TCP，夹爪的抓取点）位姿、读关节角和手指行程、下发关节目标、设夹爪、逆运动学、渲染深度图、渲染彩色图。工具、裁判、相机噪声、滑脱扰动只写一次，同一张图在 PyBullet 和 SAPIEN 上的成功率差距就只反映引擎本身的差异。</p>
+<h3 id="概念-5裁判与-checkpoint-事实">概念 5：裁判与 checkpoint 事实<a class="anchor" href="#概念-5裁判与-checkpoint-事实" aria-label="本节链接">#</a></h3>
+<p>裁判（referee）是判定一次运行成败的代码，它看仿真里的真值，策略看不到。checkpoint 是“走到了哪一步”的世界事实，形如 <code>{&quot;after&quot;: &quot;grasp&quot;, &quot;state&quot;: {&quot;facts&quot;: [&quot;held(red_cube)&quot;]}}</code>。裁判只给一个比特；checkpoint 让分阶段目标分得清“没抓起来”和“抓起来了但没放好”，也让诊断能逐阶段比较真机和孪生。fake 的 checkpoint 是按结局直接拼出来的；<code>PandaBench</code> 在每次工具调用后报告一次，再由作业循环按策略图的顶层节点归并。</p>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p>以 <code>viper demo</code> 为例：把 40 mm 的 <code>red_cube</code> 放到 <code>plate</code> 上。brief 估计机械臂末端偏差 0 mm，“真机” <code>benchmarks/toy</code> 实际偏 7 mm，它复用的是同一个 <code>simulation/fake/world.py</code>。</p>
+<ol>
+<li><strong>搭孪生。</strong> twin 目标调 <code>FakeSim.build_twin</code>。第一轮没有修正，偏差取 brief 的 0，写出 <code>scene.json</code>（偏差、物体、桌面布局）、<code>facts.json</code>（物体是 <code>red_cube</code> 和 <code>plate</code>）和 <code>support.json</code>（偏差范围 <span class="math-inline">[-2.5, 2.5]</span> mm，即估计值加减 2.5）。</li>
+<li><strong>两道自检。</strong> twin 目标的门槛调 <code>check_twin</code>，fake 永远通过，只把偏差报成指标。release 开始前调 <code>check_goal</code>，fake 只核对目标字符串是否恰好是 <code>on(red_cube, plate)</code>。</li>
+<li><strong>出种子。</strong> release 目标把 <code>facts.json</code> 和 <code>support.json</code> 合成一份事实交给作者，作者写 3 个种子图，第 0 个的抓取偏移 <code>offset_mm = 0</code>、下探深度 <code>depth_mm = 20</code>。</li>
+<li><strong>读图。</strong> 搜索器调 <code>rehearse</code>，实例是 <code>train/0</code> 到 <code>train/4</code>。<code>Policy.read</code> 打开 <code>workflow.json</code>，只取五个字段，得到偏移 0、深度 20、单视图、无重试、无特权感知。图里的脚本一行都不执行，工具一次都不调用。</li>
+<li><strong>按名取随机数。</strong> <code>Draws.sample(&quot;sim:0:train/0&quot;)</code> 用实例名播种，抽到感知误差 <span class="math-inline">(1.777, -1.234)</span>、放置均匀数 0.0398、测量误差 1.170。</li>
+<li><strong>跑公式。</strong> <code>episode</code> 先算观测：偏差 <span class="math-inline">0 + 0.8 \times 1.170 = 0.9362</span>。深度 20 在 <span class="math-inline">[12, 28]</span> 内。抓取误差 <span class="math-inline">e = b + \sigma z - o = 0 + 4 \times 1.777 - 0 = 7.108</span> mm，超过 40 mm 方块的容差 5 mm，没抓住；误差为正，签名是 <code>missed_right</code>：</li>
+</ol>
+<div class="code"><div class="code-bar"><span>json</span><button class="copy" type="button">复制</button></div><pre class="hl"><code><span class="p">{</span><span class="nt">"instance"</span><span class="p">:</span><span class="w"> </span><span class="s2">"train/0"</span><span class="p">,</span><span class="w"> </span><span class="nt">"success"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"blame"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"subgraph"</span><span class="p">:</span><span class="w"> </span><span class="s2">"grasp_sg"</span><span class="p">,</span><span class="w"> </span><span class="nt">"signature"</span><span class="p">:</span><span class="w"> </span><span class="s2">"missed_right"</span><span class="p">},</span>
+<span class="w"> </span><span class="nt">"state"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"perception"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">1.777</span><span class="p">,</span><span class="w"> </span><span class="mf">-1.234</span><span class="p">],</span><span class="w"> </span><span class="nt">"place"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0398</span><span class="p">,</span><span class="w"> </span><span class="nt">"measurement"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.170</span><span class="p">},</span>
+<span class="w"> </span><span class="nt">"observations"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"tcp_bias_mm"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.9362</span><span class="p">},</span>
+<span class="w"> </span><span class="nt">"checkpoints"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"after"</span><span class="p">:</span><span class="w"> </span><span class="s2">"perceive"</span><span class="p">,</span><span class="w"> </span><span class="err">...</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="nt">"after"</span><span class="p">:</span><span class="w"> </span><span class="s2">"grasp"</span><span class="p">,</span><span class="w"> </span><span class="err">...</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="nt">"after"</span><span class="p">:</span><span class="w"> </span><span class="s2">"end"</span><span class="p">,</span><span class="w"> </span><span class="err">...</span><span class="p">}]}</span>
+</code></pre></div>
+<ol start="7">
+<li><strong>汇总。</strong> <code>train/1</code> 误差 −4.53 mm，抓住了；放置均匀数 0.583 小于 0.98，放好了，成功。五个实例里三个成功，两个 <code>missed_right</code>。搜索最终在孪生里拿到 94/100，Wilson 下界 0.8752，发布。</li>
+<li><strong>真机失败，写回。</strong> 真机只成功 13/20。诊断收集 20 个回合的同名观测 <code>tcp_bias_mm</code>，中位数 6.509，不在 <span class="math-inline">[-2.5, 2.5]</span> 里，于是追加修正 <code>{&quot;measured&quot;: {&quot;tcp_bias_mm&quot;: 6.509}}</code>。第二轮 <code>build_twin</code> 读到它，孪生偏差变成 6.509，覆盖范围变成 <span class="math-inline">[4.009, 9.009]</span>，新策略学会了补偿。</li>
+<li><strong>换成 PyBullet。</strong> 同样形状的任务，“物理”变成真的。孪生侧的 <code>check_twin</code> 先确认方块在夹爪能夹的 10 到 70 mm 之间；每个实例按名字的哈希落到 8 个变体之一，方块尺寸、深度噪声和 TCP 偏差都在范围里抖动。worker 搭起 Panda、方块和垫子，复位后先用俯视深度图测一次观测，GaP 运行时逐个节点执行 <code>locate.py</code> 这类脚本，脚本调工具驱动引擎，图跑完后裁判再看 0.5 秒。brief 猜方块 50 mm 时，孪生写 <code>cube_size_mm</code> 范围 <span class="math-inline">[45.0, 55.0]</span>；真机替身的方块是 26 mm，每回合观测到的尺寸都在 26 左右，诊断同样写回，孪生重建成 <span class="math-inline">[25.0, 27.0]</span>，作者也随之把“方块顶面高出桌面多少”的搜索带改成 0.0156 到 0.0312 m。</li>
+</ol>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  stages[&quot;viper 的 twin、release、recoveries 目标&quot;]
+  opensim[&quot;parts.open_sim 调 make_sim&quot;]
+  fakesim[&quot;FakeSim 进程内后端&quot;]
+  world[&quot;fake/world.py 误差公式&quot;]
+  cubesim[&quot;CubeSim 共用的孪生构建&quot;]
+  jobsim[&quot;JobSim 写作业目录&quot;]
+  exe[&quot;执行器 启动 worker 进程&quot;]
+  serve[&quot;episode.serve 作业循环&quot;]
+  panda[&quot;PandaBench 工具、裁判、checkpoint&quot;]
+  hooks[&quot;PyBullet 或 SAPIEN 的 13 个钩子&quot;]
+  rssw[&quot;RoboSimStudio 自带 worker&quot;]
+  diag[&quot;诊断 比较 observations 和 support.json&quot;]
+  stages --&gt; opensim
+  opensim --&gt;|&quot;fake&quot;| fakesim
+  opensim --&gt;|&quot;三个物理后端&quot;| cubesim
+  fakesim --&gt; world
+  cubesim --&gt; jobsim
+  jobsim --&gt;|&quot;job.json 和图副本&quot;| exe
+  exe --&gt;|&quot;pybullet、sapien&quot;| serve
+  exe --&gt;|&quot;robosimstudio&quot;| rssw
+  serve --&gt; panda
+  hooks -.-&gt;|&quot;实现钩子&quot;| panda
+  exe --&gt;|&quot;results-k.jsonl 变回 Rollout&quot;| diag
+  world --&gt;|&quot;Rollout&quot;| diag
+</pre></figure>
+<p>各个目标只通过 <code>Simulator</code> 协议和后端说话：twin 目标传进 brief 和修正，拿回一个孪生目录；release 和 recoveries 传进图目录和实例名，拿回等长的 <code>Rollout</code> 列表。</p>
+<p>fake 整条链都在 VIPER 进程里：<code>FakeSim</code> 代入 <code>world.py</code> 的公式算出 <code>Rollout</code>，画面由同目录的绘图文件画成 SVG。三个物理后端共用 <code>CubeSim</code> 搭孪生，再经 <code>JobSim</code> 把每次排练变成一个作业目录。执行器是进程边界：上面是只用标准库的 VIPER，下面是引擎的 Python，只认识作业目录里的文件。PyBullet 和 SAPIEN 的 worker 用 <code>serve</code> 跑循环，bench 由 <code>PandaBench</code> 加 13 个钩子组成；RoboSimStudio 的 worker 自己读 <code>job.json</code>、自己跑，只按约定写结果行。最后所有后端交回的 <code>Rollout</code> 形状一样，诊断用同一套逻辑读它们。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<h3 id="simulationfakesim.py"><code>simulation/fake/sim.py</code><a class="anchor" href="#simulationfakesim.py" aria-label="本节链接">#</a></h3>
+<h4 id="buildtwinbrief-fixes-out---nonesimulationfakesim.py61"><code>build_twin(brief, fixes, out) -&gt; None</code>（<code>simulation/fake/sim.py:61</code>）<a class="anchor" href="#buildtwinbrief-fixes-out---nonesimulationfakesim.py61" aria-label="本节链接">#</a></h4>
+<p>先取 brief 的偏差估计，再让每条修正里测到的 <code>tcp_bias_mm</code> 依次覆盖，越新的越优先。重建门槛给出的数值范围合并后也并进 <code>support.json</code>，桌面布局用勘测和修正里测到的位置、尺寸覆盖真实布局得到。它只写三个文件，不写变体和扰动，协议允许这样。同样的 brief 和修正永远写出同样的孪生，这是构建键能起作用的前提。</p>
+<h4 id="checkgoaltask-twin---verdictsimulationfakesim.py134"><code>check_goal(task, twin) -&gt; Verdict</code>（<code>simulation/fake/sim.py:134</code>）<a class="anchor" href="#checkgoaltask-twin---verdictsimulationfakesim.py134" aria-label="本节链接">#</a></h4>
+<p>读任务文件的目标，必须恰好是 <code>on(red_cube, plate)</code>，否则以“裁判判不了这个目标”拒绝。协议还要求目标在起点不成立，玩具方块从不在盘子上起步，这一条天然满足。作业后端从 <code>JobSim</code> 继承的同名方法则真发一个自检作业：4 个实例只复位、问一次目标是否成立，四个都不成立才通过。</p>
+<h4 id="rehearsegraph-instances--task-twin-regressions---listrollout"><code>rehearse(graph, instances, *, task, twin, regressions) -&gt; list[Rollout]</code>（<code>simulation/fake/sim.py:141</code>）<a class="anchor" href="#rehearsegraph-instances--task-twin-regressions---listrollout" aria-label="本节链接">#</a></h4>
+<p>协议里最重要的方法。它从 <code>scene.json</code> 读偏差，用 <code>Policy.read</code> 读图，每个实例用 <code>sim:{seed}:{instance}</code> 播种取随机数；在 <code>regressions</code> 里的实例改为重放当时记下的随机数，真机失败就这样原样搬回孪生复现。然后逐个调 <code>episode</code>，返回与 <code>instances</code> 同序的 <code>Rollout</code>。有页面在看时，每 12 个实例拼成一张 SVG 推到直播通道。</p>
+<h3 id="simulationfakeworld.py"><code>simulation/fake/world.py</code><a class="anchor" href="#simulationfakeworld.py" aria-label="本节链接">#</a></h3>
+<h4 id="class-drawssimulationfakeworld.py52"><code>class Draws</code>（<code>simulation/fake/world.py:52</code>）<a class="anchor" href="#class-drawssimulationfakeworld.py52" aria-label="本节链接">#</a></h4>
+<p>一个冻结的数据类，装着一个实例的全部随机数：两次抓取的感知误差、放置均匀数、测量误差。它就是 fake 世界里一个实例的“起始状态”：<code>to_json</code> 写进 <code>Rollout.state</code>，<code>from_json</code> 用于重放。按实例名播种，保证两张图在同一实例上面对同一个世界，配对检验才成立。</p>
+<h4 id="readgraph---policysimulationfakeworld.py109"><code>read(graph) -&gt; Policy</code>（<code>simulation/fake/world.py:109</code>）<a class="anchor" href="#readgraph---policysimulationfakeworld.py109" aria-label="本节链接">#</a></h4>
+<p>从 <code>workflow.json</code> 的固定位置取五个字段：抓取子图 <code>plan</code> 节点的 <code>offset_mm</code> 和 <code>depth_mm</code>，感知子图 <code>locate</code> 节点的视图数，感知节点有没有用特权工具 <code>sim.get_object_pose</code>，以及抓空出口是否再指回抓取子图（即重试）。图的形状不对就直接抛 <code>KeyError</code>。这是玩具世界“不执行脚本、改图却仍有效果”的关键：改偏移就改了公式里的 <span class="math-inline">o</span>，加一条重试边就多一次抓取机会。</p>
+<h4 id="episodepolicy-draws-biasmm-instance-cubemmcubemm---rolloutsi"><code>episode(policy, draws, bias_mm, instance, cube_mm=CUBE_MM) -&gt; Rollout</code>（<code>simulation/fake/world.py:137</code>）<a class="anchor" href="#episodepolicy-draws-biasmm-instance-cubemmcubemm---rolloutsi" aria-label="本节链接">#</a></h4>
+<p>fake 的全部物理。下探深度不在 <span class="math-inline">[12, 28]</span> mm 就记 <code>too_shallow</code> 或 <code>too_deep</code>；抓取误差 <span class="math-inline">e = b + \sigma z - o</span>，其中 <span class="math-inline">\sigma = 4/\sqrt{\text{views}}</span>，所有尝试都超过容差 <span class="math-inline">\max(5 + (w-40)/2,\ 0)</span> 时按最后一次的符号记 <code>missed_left</code> 或 <code>missed_right</code>；放置均匀数不小于 0.98 记 <code>dropped</code>。签名分得这么细，是为了让失败的“形状”直接告诉作者该往哪边改参数。</p>
+<h3 id="simulationcubeonpadtwin.py"><code>simulation/cube_on_pad/twin.py</code><a class="anchor" href="#simulationcubeonpadtwin.py" aria-label="本节链接">#</a></h3>
+<h4 id="buildtwinbrief-fixes-out---nonesimulationcubeonpadtwin.py92"><code>build_twin(brief, fixes, out) -&gt; None</code>（<code>simulation/cube_on_pad/twin.py:92</code>）<a class="anchor" href="#buildtwinbrief-fixes-out---nonesimulationcubeonpadtwin.py92" aria-label="本节链接">#</a></h4>
+<p>三个物理后端共用的孪生构建。从后端默认场景出发，用 brief 的 <code>[twin]</code> 覆盖，再让修正里的方块尺寸、深度噪声、TCP 偏差依次覆盖。尺寸是测量值时覆盖半宽取 <span class="math-inline">\max(3 \times \text{不确定度},\ 1)</span> mm，是猜的就取估计值的 10%：测过的量范围窄，猜的量范围宽。然后在这些范围加上 TCP 在 x、y 各 ±1.5 mm 里抽 8 个变体（第 0 个是名义场景），写五个文件；默认扰动是一半探针实例在第 3 到第 5 次移动中途滑脱。</p>
+<h3 id="simulationcubeonpadcube.py"><code>simulation/cube_on_pad/cube.py</code><a class="anchor" href="#simulationcubeonpadcube.py" aria-label="本节链接">#</a></h3>
+<h4 id="measuredepth---dictstr-floatsimulationcubeonpadcube.py198"><code>measure(depth) -&gt; dict[str, float]</code>（<code>simulation/cube_on_pad/cube.py:198</code>）<a class="anchor" href="#measuredepth---dictstr-floatsimulationcubeonpadcube.py198" aria-label="本节链接">#</a></h4>
+<p>从一张俯视深度图读出 <code>depth_noise_mm</code> 和 <code>cube_size_mm</code>，正好是 <code>support.json</code> 的两个键。桌面取全图深度中位数；噪声用桌面点的中位数绝对偏差乘 1.4826 估计；方块顶面先在 1 mm 一格的高度直方图里找峰值，再取峰值附近的中位数。孪生 worker、真机替身和 RoboSimStudio 的 worker 都调这同一个函数，诊断比较的就是同一个估计器的输出。</p>
+<h3 id="simulationcubeonpadbench.py"><code>simulation/cube_on_pad/bench.py</code><a class="anchor" href="#simulationcubeonpadbench.py" aria-label="本节链接">#</a></h3>
+<h4 id="class-pandabenchcubebenchsimulationcubeonpadbench.py122"><code>class PandaBench(CubeBench)</code>（<code>simulation/cube_on_pad/bench.py:122</code>）<a class="anchor" href="#class-pandabenchcubebenchsimulationcubeonpadbench.py122" aria-label="本节链接">#</a></h4>
+<p>引擎无关的 Panda 工作台：10 个 <code>robot.*</code> 工具（没有任何 <code>sim.*</code> 真值工具）、关节空间插值运动、步数预算（默认 7200 步，240 Hz 下 30 秒）、快照与恢复、裁判、checkpoint、拍片和直播。13 个引擎钩子在基类里都直接抛 <code>NotImplementedError</code>。快照包含 7 个关节角、单指行程、夹爪目标和方块位姿，恢复时连夹爪目标也放回去，这样“夹着方块卡住”的局面不会一恢复就掉下来，recoveries 才能从卡住的地方搜恢复分支。</p>
+<h4 id="gotoposepose----dictsimulationcubeonpadbench.py493"><code>go_to_pose(pose, **_) -&gt; dict</code>（<code>simulation/cube_on_pad/bench.py:493</code>）<a class="anchor" href="#gotoposepose----dictsimulationcubeonpadbench.py493" aria-label="本节链接">#</a></h4>
+<p>把目标位置加上本变体的 TCP 偏差，再解逆运动学、沿关节空间开过去，走完离目标超过 2 cm 就抛错；如果这是预定滑脱的那一次移动，就在半路松开夹爪 0.2 秒再夹回。<code>get_ee_pose</code> 在读数里减去同一个偏差，于是机器人以为自己到了 <span class="math-inline">p</span>，实际在 <span class="math-inline">p + b</span>。这就是物理后端里“指哪不打哪”的实现，策略只能靠看到方块的位置去补偿。</p>
+<h4 id="judge---boolsimulationcubeonpadbench.py298"><code>judge() -&gt; bool</code>（<code>simulation/cube_on_pad/bench.py:298</code>）<a class="anchor" href="#judge---boolsimulationcubeonpadbench.py298" aria-label="本节链接">#</a></h4>
+<p>图跑完后观察 <span class="math-inline">0.5 \times 240 / 4 = 30</span> 拍，每拍都要 <code>goal_holds()</code> 成立：方块中心在垫子 ±5 cm 区域内且贴着垫子、速度不超过 0.02 m/s、TCP 离方块超过 8 cm。观察期不占策略的步数预算。注意 <code>PandaBench</code> 没有 <code>set_goal</code>，<code>job.json</code> 里的目标字符串根本不被读取，这段硬编码只是默认目标的手写近似。</p>
+<h4 id="checkpoint---dictsimulationcubeonpadbench.py437"><code>checkpoint() -&gt; dict</code>（<code>simulation/cube_on_pad/bench.py:437</code>）<a class="anchor" href="#checkpoint---dictsimulationcubeonpadbench.py437" aria-label="本节链接">#</a></h4>
+<p>每次工具调用后由作业循环调用，返回方块位置和事实列表：方块离地、夹爪没全开、TCP 离方块中心不到半边长加 3 cm 时是 <code>held(cube)</code>；静置时是 <code>on(cube, pad)</code> 或 <code>on(cube, bench)</code>；手离开 8 cm 以上再加 <code>clear(hand, cube)</code>。事实的写法要和任务阶段里的谓词一致，分阶段目标才判得出走到了哪一步。</p>
+<h3 id="simulationpybulletsim.py"><code>simulation/pybullet/sim.py</code><a class="anchor" href="#simulationpybulletsim.py" aria-label="本节链接">#</a></h3>
+<h4 id="class-bulletsimcubesimsimulationpybulletsim.py57"><code>class BulletSim(CubeSim)</code>（<code>simulation/pybullet/sim.py:57</code>）<a class="anchor" href="#class-bulletsimcubesimsimulationpybulletsim.py57" aria-label="本节链接">#</a></h4>
+<p>整个类只有三行声明：worker 路径、要复制进作业目录的辅助文件、默认场景；孪生来自 <code>CubeSim</code>，排练和目标自检来自 <code>JobSim</code>。它的 worker 只实现 13 个钩子：无窗口模式在 CPU 上跑，夹爪每指 40 N，忽略速度目标，逆运动学最多 8 轮“解一次、瞬移过去、再解”逐步细化，最后把世界恢复原样。它只要 CPU 和几个 Python 包，是最轻的真物理后端。</p>
+<h3 id="simulationsapiensim.py"><code>simulation/sapien/sim.py</code><a class="anchor" href="#simulationsapiensim.py" aria-label="本节链接">#</a></h3>
+<h4 id="class-sapiensimcubesimsimulationsapiensim.py34"><code>class SapienSim(CubeSim)</code>（<code>simulation/sapien/sim.py:34</code>）<a class="anchor" href="#class-sapiensimcubesimsimulationsapiensim.py34" aria-label="本节链接">#</a></h4>
+<p>同样三行声明，默认场景直接从 PyBullet 后端导入，所以起点和策略能在两者之间互相回放。它的 worker 和 PyBullet 的差异就是一份引擎差异清单：PhysX 接触更硬，40 N 夹持大约每百次松手会把轻方块弹飞一次，所以改成 20 N；关节驱动用上了插值给出的速度目标；逆运动学用 Pinocchio 从当前姿态和初始姿态各解一次取误差小的；相机渲染需要支持 Vulkan 的 GPU。已知缺陷是彩色相机只建一次，拍片和真机相机画面会锁定对方的分辨率和视场。</p>
+<h3 id="simulationrobosimstudiosim.py"><code>simulation/robosimstudio/sim.py</code><a class="anchor" href="#simulationrobosimstudiosim.py" aria-label="本节链接">#</a></h3>
+<h4 id="class-rsssimcubesimsimulationrobosimstudiosim.py69"><code>class RssSim(CubeSim)</code>（<code>simulation/robosimstudio/sim.py:69</code>）<a class="anchor" href="#class-rsssimcubesimsimulationrobosimstudiosim.py69" aria-label="本节链接">#</a></h4>
+<p>它的 worker 不用 <code>PandaBench</code>，而是自己读 <code>job.json</code>，交给 RoboSimStudio 的基准和策略执行器去跑，只按约定写结果行。好处是工具多（27 个运动和机器人工具，外加 16 个特权工具），裁判真正解析目标字符串，还能把多个世界放进一个批量模型同时步进。代价是 <code>serve</code> 免费提供的能力都要自己补，补不了的就在类上关掉：不能从状态起步、不随机化变体、不扰动、不画孪生；<code>check_twin</code> 还拒绝深度噪声非零的孪生，因为它的相机没有噪声模型。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p>仿真后端的契约很窄：四个必需方法加一串“问了再用”的可选能力，<code>viper/</code> 因此不依赖任何引擎。fake 用一个误差公式和按名播种的随机数实现了整份契约，让闭环在 CPU 上几秒跑通；三个物理后端共用 <code>CubeSim</code> 搭孪生、共用 <code>PandaBench</code> 写工具和裁判，引擎差异被压到 13 个钩子里。把这些连起来的是两条约定：观测和 <code>support.json</code> 同名，每个实例的随机性只由实例名决定。</p>
+<p>主要局限有三个。第一，PyBullet 和 SAPIEN 的裁判不读目标字符串，换一个目标，成功判定不会变，目标自检也照样通过。第二，诊断证据只有方块尺寸和深度噪声，摩擦、质量、控制延迟、相机外参错了都看不出来。第三，RoboSimStudio 的 worker 缺很多能力：没有 checkpoint 和失败状态，不读 TCP 偏差，批量模式下连观测都丢了；它和 fake 一样不能从失败状态起步，recoveries 目标在这两个后端上直接跳过。另外，fake 不执行脚本，只能验证闭环逻辑，验证不了策略本身。</p>
+<p>改进建议：在 <code>PandaBench</code> 里实现 <code>set_goal</code>，用一个只依赖标准库的小求值器解析目标字符串，让三个引擎的成功判定完全一致；再加一组系统辨识工具（比如推一下方块估摩擦），把物理参数纳入 <code>support.json</code> 和每回合的观测。还可以增设一个跨引擎一致性目标：同一张图、同一组实例在两个引擎上各跑一遍，成功率差距超过阈值就报警，并按 checkpoint 事实序列定位分歧发生在哪一步。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch09.html"><small>上一章</small><span>第 09 章 直播页、Vi 助手、技能库、打包</span></a><a class="next" href="ch11.html"><small>下一章</small><span>第 11 章 MuJoCo 与 LIBERO</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1simulator-协议" data-target="概念-1simulator-协议">概念 1：<code>Simulator</code> 协议</a></li><li class="l3"><a href="#概念-2孪生目录与-support.json" data-target="概念-2孪生目录与-support.json">概念 2：孪生目录与 <code>support.json</code></a></li><li class="l3"><a href="#概念-3进程内后端与作业后端" data-target="概念-3进程内后端与作业后端">概念 3：进程内后端与作业后端</a></li><li class="l3"><a href="#概念-4bench-与-13-个引擎钩子" data-target="概念-4bench-与-13-个引擎钩子">概念 4：bench 与 13 个引擎钩子</a></li><li class="l3"><a href="#概念-5裁判与-checkpoint-事实" data-target="概念-5裁判与-checkpoint-事实">概念 5：裁判与 checkpoint 事实</a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#simulationfakesim.py" data-target="simulationfakesim.py"><code>simulation/fake/sim.py</code></a></li><li class="l3"><a href="#simulationfakeworld.py" data-target="simulationfakeworld.py"><code>simulation/fake/world.py</code></a></li><li class="l3"><a href="#simulationcubeonpadtwin.py" data-target="simulationcubeonpadtwin.py"><code>simulation/cube_on_pad/twin.py</code></a></li><li class="l3"><a href="#simulationcubeonpadcube.py" data-target="simulationcubeonpadcube.py"><code>simulation/cube_on_pad/cube.py</code></a></li><li class="l3"><a href="#simulationcubeonpadbench.py" data-target="simulationcubeonpadbench.py"><code>simulation/cube_on_pad/bench.py</code></a></li><li class="l3"><a href="#simulationpybulletsim.py" data-target="simulationpybulletsim.py"><code>simulation/pybullet/sim.py</code></a></li><li class="l3"><a href="#simulationsapiensim.py" data-target="simulationsapiensim.py"><code>simulation/sapien/sim.py</code></a></li><li class="l3"><a href="#simulationrobosimstudiosim.py" data-target="simulationrobosimstudiosim.py"><code>simulation/robosimstudio/sim.py</code></a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

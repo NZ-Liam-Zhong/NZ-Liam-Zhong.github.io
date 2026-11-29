@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 13 章 YAM 真机驱动与 MuJoCo 孪生 · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="13" data-prev="ch12.html" data-next="ch14.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 13 章 · YAM 真机驱动与 MuJoCo 孪生</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li class="active"><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 13 章 · 约 25 分钟</div>
+<h1>13 · YAM 双臂真机驱动与 MuJoCo 孪生</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：一条 <code>robot.left.go_to_pose</code> 怎样穿过 SSH 隧道变成主机上手臂的一次直线运动；带电会话怎样把安全守在离电机最近的地方；孪生怎样用同名工具和“摆出来的真机现象”让搜出来的策略图能原样上真机。
+<strong>对应代码</strong>：<code>embodiments/yam_dual/</code>（规格、<code>__init__.py</code>、<code>real/link.py</code>、<code>real/worker.py</code>、<code>real/host/hold_session.py</code>）、<code>simulation/mujoco/yam/</code>、<code>benchmarks/yam_hanoi/</code>。</p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p>前面的 demo 里，“真机”只是同一个进程里的一段公式。Hanoi 真机上，它换成了真家伙：工作台旁一台叫 <code>Workbench2</code> 的主机挂着两只 i2rt YAM 机械臂、一台俯视的 Orbbec RGB-D 相机和两台装在手腕上的 RealSense D405。主机上每只手臂一个运动服务、每台相机一个相机服务，都只监听主机自己的 <code>127.0.0.1</code>。VIPER 跑在另一台电脑上。</p>
+<p>在 survey、twin、task、release、recoveries、real 这个闭环里，本章负责两头。<code>embodiments/yam_dual/</code> 是第 6 步 <code>real</code> 用的驱动：把策略图的工具调用变成主机服务收到的命令，再把电机走到哪、夹爪合了多少、相机拍到了什么带回来，整理成 <code>Rollout</code> 交给真机门槛。<code>simulation/mujoco/yam/</code> 是这台真机的 MuJoCo 孪生（twin，仿真里的副本）：第 2 步 <code>twin</code> 用它写出孪生文件，第 4、5 步 <code>release</code>、<code>recoveries</code> 用它一遍遍预演策略图。<code>benchmarks/yam_hanoi/</code> 是一个替身：勘测仍用真机（或它的录像回放），执行却交给一个按真值扰动过的 MuJoCo 台子，让整个闭环能在不通电时测试。</p>
+<p>驱动要解决三类难题：连线（命令经 SSH 隧道、按固定帧格式送到主机端口）、安全（带电要有时限、行程上限和最低高度，VIPER 崩溃时手臂要自己回家断电）、和孪生说同一种话（工具名、参数、返回值、坐标系必须两边一致）。没有这一层，孪生里搜出来的图就上不了真机；没有孪生里的“真机现象”，搜出来的图在真机上也会失败。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1主机端口和线协议">概念 1：主机、端口和线协议<a class="anchor" href="#概念-1主机端口和线协议" aria-label="本节链接">#</a></h3>
+<p>手臂和相机接在主机上（<code>embodiment.toml</code> 里 <code>host = &quot;Workbench2&quot;</code>）。左臂运动服务在主机端口 9101、右臂 9103，俯视相机 9102，左右腕相机 9104、9105。VIPER 用 <code>ssh -N -L 本地端口:127.0.0.1:主机端口</code> 开隧道，然后像连本机端口一样连上去。Hanoi 的 brief 把本地起始端口 <code>local_base</code> 设成 19500，五个服务按名字字母序依次拿到 19500 到 19504，所以左臂命令发到本机 19500，经隧道到主机 9101。每条消息是“4 字节大端长度 + 一段 JSON 头 + 头里 <code>arrays</code> 列出的若干段原始数组字节”。这样做是因为主机服务是工作站自带的、只认这种格式，而只开本机端口、走 SSH，可以不在网络上暴露手臂。</p>
+<h3 id="概念-2带电会话和干跑锁">概念 2：带电会话和干跑锁<a class="anchor" href="#概念-2带电会话和干跑锁" aria-label="本节链接">#</a></h3>
+<p>手臂真正通电、能动的那段时间叫一次带电会话（powered session）。它由主机 tmux 会话 <code>viper-hanoi-arm</code> 里的 <code>hold_session.py</code> 撑着，按 <code>[guard]</code> 的限制（速度 1.0、单步行程 20 cm、转角 90°、最低高度 −0.024 m、最长 25 分钟）启动双臂运动服务。双方靠主机上的旗标文件沟通：<code>run/arm.ready</code>、<code>.beat</code>、<code>.stop</code>、<code>.done</code>、<code>.failed</code>。VIPER 每 10 秒更新一次 <code>.beat</code>，主机 60 秒没看到更新就认定客户端死了，自己回家、断电。会话之外，另一个 tmux 会话 <code>viper-hanoi</code> 里跑着一个 <code>--mode dry</code> 的不通电服务，只占着 9101 端口，相当于一把“手臂锁”，防止别的程序在 VIPER 不知情时通电。</p>
+<h3 id="概念-3分段直线运动和到位补偿">概念 3：分段直线运动和到位补偿<a class="anchor" href="#概念-3分段直线运动和到位补偿" aria-label="本节链接">#</a></h3>
+<p>主机运动服务每条命令只接受行程不超过 <code>max_cm</code>、转角不超过 <code>max_turn</code> 的直线运动，超了整条拒绝。<code>hops</code> 把长运动切成若干段，每段不超过上限的 90%：</p>
+<div class="math-block">n = \max\left(1,\ \left\lceil \frac{100d}{0.9 \cdot \text{max\_cm}} \right\rceil,\ \left\lceil \frac{\theta}{0.9 \cdot \text{max\_turn}} \right\rceil \right)</div>
+<p>其中 <span class="math-inline">d</span> 是平移距离（米），<span class="math-inline">\theta</span> 是转角（度）。Hanoi 下就是每段不超过 18 cm、81°。另外，真机手臂在桌面附近会“差一点”，工具停在目标外 5–10 mm，足以让张开的爪子合在环顶而不是环壁外侧，所以走完后还要补发最多 2 次命令（settle，到位补偿）。</p>
+<h3 id="概念-4同名工具">概念 4：同名工具<a class="anchor" href="#概念-4同名工具" aria-label="本节链接">#</a></h3>
+<p>两只手臂各有一套 <code>robot.&lt;arm&gt;.&lt;tool&gt;</code> 工具（<code>go_home</code>、<code>go_to_pose</code>、<code>open_gripper</code>、<code>close_gripper</code>、<code>get_gripper</code>、<code>get_ee_pose</code>、<code>look</code>、<code>grasp_frame</code>、<code>wait_steps</code>），再加俯视相机的 <code>robot.get_observation</code>，共 19 个，写在 <code>embodiment.toml</code> 里。真机的 <code>RealBench</code> 和孪生的 <code>HanoiBench</code> 都按这些名字注册工具，位姿都在左臂基座坐标系（<code>+x</code> 沿桌子向右、<code>+y</code> 向前、<code>+z</code> 向上，单位米），旋转都写成 <code>{w, x, y, z}</code> 四元数，<code>get_gripper</code> 都是“1 表示全开”。策略图只能调两边都有的工具，名字相同之外，返回值含义也必须一样。孪生还多给 10 个技能库标准工具（如 <code>solve_ik</code>、<code>set_grip</code>），真机没有，图里调它们必须能接受失败。</p>
+<h3 id="概念-5孪生里的真机现象">概念 5：孪生里的“真机现象”<a class="anchor" href="#概念-5孪生里的真机现象" aria-label="本节链接">#</a></h3>
+<p>MuJoCo 里的指垫是硬的，夹住的环总是水平、居中；真机不是。Hanoi 分支把真机日志里反复看到的现象写成孪生场景参数，在 <code>HanoiBench</code> 里直接“摆”出来：<code>hold</code>/<code>hang_mm</code> 让抬起的环偏离指尖并因自重转一个角度；<code>level</code> 让柱顶把挂歪的环推正；<code>cock</code> 让孔偏出余量 1–5 mm 的环斜 20–35° 卡在柱顶；<code>pinch</code> 让指尖离下一个环顶 3–4 mm 内时把它一起带起；<code>sag_mm</code> 让合着爪往下的移动停在目标上方 3–9 mm；<code>night</code> 让一半回合的相机像夜里一样提高曝光、加噪声。同理，相机标定误差也被当成一等公民：画图用“真实安装位”，报给策略的却是“标定安装位”。孪生追求的不是“物理更真”，而是让策略在孪生里遇到真机上会遇到的那些失败。</p>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p>Hanoi 真机任务是把左柱最上面三个环移到中柱、不许大压小，跑 3 个回合。勘测出的场景里，三根柱半径 6.6 mm、顶高 0.1019 m；左柱从下到上六个环，最上面的蓝环孔半径 11.75 mm，比柱子宽出 5.15 mm 余量，顶面在 0.1031 m。下面跟着第一步“蓝环从左柱移到中柱”走，先真机、再孪生。</p>
+<ol>
+<li><strong>配方调驱动。</strong> <code>RealRecipe.make</code> 发现 <code>YamRobot.execute</code> 接受 <code>task</code> 参数，于是把发布目录里的 <code>goal.json</code> 传进去，调用 <code>execute(graph, episodes=3, out=..., task=...)</code>。<code>YamRobot</code> 构造时设了 <code>retries = 0</code>：真机作业出错不重跑。</li>
+<li><strong>等人摆环。</strong> brief 没给复位策略，<code>execute</code> 在直播页弹出一句话，列出每根柱从下到上该放哪些环，要求“手臂断电、急停在手边”，等人点 Done。</li>
+<li><strong>进入 <code>linked</code>。</strong> 它先在主机 tmux <code>viper-hanoi-film</code> 里开录像；再建 <code>Session</code>，本地检查速度在 1 到 6 之间，向干跑服务发 Ctrl-C 等 9101 空出，上传 <code>hold_session.py</code> 并在 <code>viper-hanoi-arm</code> 里启动；每 2 秒查一次旗标，看到 <code>.ready</code> 后起心跳线程；最后用一个 <code>ssh -N</code> 进程开 19500–19504 五条隧道，15 秒内全部能连上才算开好。</li>
+<li><strong>起 worker。</strong> <code>execute</code> 调 <code>_run</code> 写作业目录（图、<code>real/worker.py</code>、<code>link.py</code>、<code>common.py</code>、勘测器带来的感知文件、<code>job.json</code>），场景里加上 <code>ports</code>、<code>limits</code> 和 journal 路径，另起进程运行。worker 里 <code>RealBench</code> 按端口连两只手臂和三台相机，<code>start</code> 用俯视相机拍一张、读出排列作为起点，再把 19 个工具注册给 <code>gap.execute</code>（<a href="ch08.html" class="xref">第 08 章</a>）。</li>
+<li><strong>策略图选手。</strong> 图的 <code>look</code> 子图读出排列、求出第一步是蓝环左柱到中柱，并把它交给离这段路中点更近的左手（约 0.36 m，右手约 0.49 m），于是进入 <code>pick_left</code> 子图（图的细节在<a href="ch15.html" class="xref">第 15 章</a>）。</li>
+<li><strong>抓取姿态。</strong> <code>robot.left.grasp_frame(90, 30)</code> 调共享的 <code>grasp_rotation</code>，得到 <code>{w: 0.2588, x: 0, y: 0.9659, z: 0}</code>；指尖偏移按服务 <code>describe</code> 报的距离（缺省 0.0102 m）算，约 <code>(0.0051, 0, -0.0088)</code>。</li>
+<li><strong>走到环上方。</strong> 以“指尖到左柱正上方 0.17 m”估算，工具中心目标约 <code>(0.1662, 0.2899, 0.1788)</code>。<code>RealBench.go_to_pose</code> 读当前位姿，从工作位起算平移 16.3 cm、转角约 94°，<code>hops</code> 切成 2 段，标签 <code>policy left hop 1</code>、<code>hop 2</code>。每段经 <code>Arm.move</code> 和 <code>Wire.call</code> 编成一帧发到本机 19500，隧道送到主机 9101，带电会话检查行程和高度后执行；每次调用在 journal 里写一行起止时间。往上走时允许补偿，最后返回 <code>{&quot;reached&quot;: True}</code>，真机不报误差。</li>
+<li><strong>下降、合爪。</strong> 下降 7.5 cm 只切 1 段；张着爪往下时只往旁边和往下补，不往上补。<code>close_gripper</code> 最多发 4 次 <code>grip(1.0)</code>，直到相邻两次开度读数差小于 0.01，真机合在蓝环上读约 0.385。</li>
+<li><strong>收尾。</strong> 图跑完，<code>judge</code> 再拍一张俯视图、用感知读排列让裁判判定。离开 <code>linked</code> 时关隧道，<code>Session.stop</code> 写 <code>.stop</code> 等主机回家断电、写 <code>.done</code>，再把干跑服务重新起来占住 9101；<code>Film</code> 拉回录像，按 journal 在录像上标出每次手臂调用。<code>_stops</code> 决定要不要停掉后面的回合，<code>to_rollout</code> 把结果行变成 <code>Rollout</code>。</li>
+<li><strong>同一个动作在孪生里。</strong> <code>release</code> 预演时，worker 换成孪生的 <code>HanoiBench</code>。用存档孪生、种子 7 实测：到环上方误差 0.2 mm，降到抓取高度误差 0.4 mm；合爪读 0.4225；往上提时 <code>_hang</code> 让蓝环偏离指尖 9.6 mm、转 17°。不补偿直接放到中柱，<code>_level</code> 算出孔超出余量 3.6 mm，落在 1–5 mm 区间，<code>_cock</code> 让它斜 20° 卡住，环停在 z = 0.0922 m，没套上。按挂偏量反向补偿后再放，环被推正落到底，z = 0.0178 m、倾斜 0°，中柱排列变成 <code>[&quot;ring_blue&quot;]</code>。</li>
+</ol>
+<p>第 10 步正说明了为什么真机图在放环时要先用俯视相机看一眼环偏了多少、再对准、再带螺旋搜索地插入：孪生必须能复现“挂偏、斜卡”，图才可能在孪生里学会对付它。</p>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  rr[&quot;RealRecipe.make&quot;] --&gt; ex[&quot;YamRobot.execute 每回合一次会话&quot;]
+  ex --&gt; lk[&quot;YamRobot.linked 录像 通电 开隧道&quot;]
+  lk --&gt;|&quot;ssh 命令与旗标文件&quot;| hs[&quot;主机 hold_session.py 守护带电&quot;]
+  hs --&gt; srv[&quot;主机运动服务与相机服务&quot;]
+  ex --&gt;|&quot;写作业目录 起进程&quot;| wk[&quot;真机 worker 的 RealBench 工具&quot;]
+  wk --&gt; wi[&quot;Wire 长度前缀 JSON 帧&quot;]
+  wi --&gt;|&quot;SSH 隧道&quot;| srv
+  ex --&gt; ro[&quot;_stops 与 to_rollout 得到 Rollout&quot;]
+  bt[&quot;YamSim.build_twin 写孪生文件&quot;] --&gt;|&quot;scene.json 与 variants.json&quot;| hb[&quot;孪生 worker 的 HanoiBench 同名工具&quot;]
+  hb --&gt; ph[&quot;真机现象 _hang _level _cock _pinch _sag&quot;]
+  cm[&quot;common.py 坐标 抓取姿态 裁判&quot;] --&gt; wk
+  cm --&gt; hb
+</pre></figure>
+<p>数据走两条线。真机线上，<code>execute</code> 每个回合进一次 <code>linked</code>：主机开录像、开带电会话，本机开隧道；然后另起 worker 进程，<code>RealBench</code> 的每个工具调用变成一条或几条 <code>Wire</code> 消息，经隧道到达主机服务。整条线上，<code>Session</code> 和主机的 <code>hold_session.py</code> 通过旗标文件管住带电时间，journal 和录像把每一次手臂调用对齐。worker 写出结果行，<code>execute</code> 用 <code>_stops</code> 决定停不停、用 <code>to_rollout</code> 变成 <code>Rollout</code>。</p>
+<p>孪生线上，<code>build_twin</code> 把勘测场景、修正和真机现象常量写成 <code>scene.json</code>、<code>variants.json</code>、<code>support.json</code>、<code>facts.json</code>、<code>disturbances.json</code>；重建门槛用 <code>render.py</code> 按勘测视角画孪生（<a href="ch05.html" class="xref">第 05 章</a>）；预演时 worker 里的 <code>HanoiBench</code> 提供与 <code>RealBench</code> 同名的工具。两条线在 <code>common.py</code> 汇合：坐标约定、<code>grasp_rotation</code>、相机帧组装和裁判 <code>Referee</code> 是同一份代码，被拷进两边的作业目录。勘测和感知本身在<a href="ch14.html" class="xref">第 14 章</a>，作业执行器在<a href="ch08.html" class="xref">第 08 章</a>。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<h3 id="embodimentsyamdualinit.py"><code>embodiments/yam_dual/__init__.py</code><a class="anchor" href="#embodimentsyamdualinit.py" aria-label="本节链接">#</a></h3>
+<h4 id="yamrobot.executegraph--episodes-out-tasknoneinit.py268"><code>YamRobot.execute(graph, *, episodes, out, task=None)</code>（<code>__init__.py:268</code>）<a class="anchor" href="#yamrobot.executegraph--episodes-out-tasknoneinit.py268" aria-label="本节链接">#</a></h4>
+<p>在真机上一个回合一个回合地跑策略图，返回 <code>Rollout</code> 列表。每个回合先等人摆环（或用在孪生里预演通过的复位策略），再进入一次 <code>linked</code> 并调 <code>_run</code> 起 worker，场景里带上本地端口、守卫限制和 journal 路径。每回合单独一次带电会话，回合之间手臂断电，人可以安全地摆环；<code>_stops</code> 发现结果行有 <code>error</code>、<code>fault</code> 或终止原因里有 <code>broke</code>、<code>drop</code> 时停掉后面的回合，因为真机失败后手臂和环可能处在任何状态。</p>
+<h4 id="yamrobot.linked-powered-filmnone-stationfalseinit.py378"><code>YamRobot.linked(*, powered, film=None, station=False)</code>（<code>__init__.py:378</code>）<a class="anchor" href="#yamrobot.linked-powered-filmnone-stationfalseinit.py378" aria-label="本节链接">#</a></h4>
+<p>一个上下文管理器，块内交出 <code>(arms, cameras)</code>；通电时同时保持一次带电会话和一次主机录像。进入时依次建 <code>Film</code>、<code>Session</code>、隧道、<code>Arm</code> 和 <code>Camera</code> 客户端，并起线程把相机画面推到直播页。把“通电、录像、隧道”绑成一个 <code>with</code> 块，是为了无论块里出什么异常，<code>finally</code> 都会关隧道、断电、恢复干跑锁。交出的客户端主要给勘测器用，执行时真正动手臂的是 worker 进程自己连的那一套。</p>
+<h3 id="embodimentsyamdualreallink.py"><code>embodiments/yam_dual/real/link.py</code><a class="anchor" href="#embodimentsyamdualreallink.py" aria-label="本节链接">#</a></h3>
+<h4 id="wire.callop-fieldslink.py68"><code>Wire.call(op, **fields)</code>（<code>link.py:68</code>）<a class="anchor" href="#wire.callop-fieldslink.py68" aria-label="本节链接">#</a></h4>
+<p>一次请求、一次回答：没连接就先连，发出 <code>{&quot;op&quot;: op, ...}</code> 帧，读回头和数组，相机的压缩图在这里解成 RGB 和米制深度。回答头里有 <code>error</code> 就抛 <code>RuntimeError</code>。关键设计是断线重发规则：只有 <code>state</code>、<code>frame</code>、<code>describe</code>、<code>plan</code> 这些只读请求断线后会重发一次，<code>move</code> 这类会动的请求断线直接抛 <code>ConnectionError</code>，因为它可能已在主机上执行了一半，盲目重发会让手臂在未知状态下再动一次。上层 <code>Arm._done</code> 还会把服务报的 <code>did not reach its target</code> 改抛成 <code>Unreached</code>，表示手臂动了但停在半路。</p>
+<h4 id="session.starttimeouts300.0link.py407"><code>Session.start(timeout_s=300.0)</code>（<code>link.py:407</code>）<a class="anchor" href="#session.starttimeouts300.0link.py407" aria-label="本节链接">#</a></h4>
+<p>在主机上通电并等两只臂都到工作位。它建好目录、删掉旧旗标、上传 <code>hold_session.py</code>，停掉干跑服务并等 9101 空出；如果 9101 仍被别人占着，抛错拒绝通电。然后把守卫限制转成命令行参数，在 tmux 里启动会话，每 2 秒查一次 <code>.ready</code> 或 <code>.failed</code>，失败时从日志里找出第一条形如 <code>XxxError: ...</code> 的原因抛出，成功后起每 10 秒一次的心跳线程。它只检查左臂端口，因为主机的双臂服务一个进程占两只臂。</p>
+<h4 id="hopsp0-q0xyzw-p1-q1xyzw-limitslink.py664"><code>hops(p0, q0_xyzw, p1, q1_xyzw, limits)</code>（<code>link.py:664</code>）<a class="anchor" href="#hopsp0-q0xyzw-p1-q1xyzw-limitslink.py664" aria-label="本节链接">#</a></h4>
+<p>把一条直线运动切成若干段，返回每段的位置和四元数，最后一段就是终点。两个四元数点积为负时先把终点取反走短弧，转角取 <span class="math-inline">2\arccos|q_0\cdot q_1|</span>，段数按概念 3 的公式算；位置线性插值、姿态球面插值（slerp）。留 10% 余量，是怕浮点误差或实测位姿的小偏差让一段刚好压线的运动被主机整段拒掉。</p>
+<h3 id="embodimentsyamdualrealhostholdsession.py"><code>embodiments/yam_dual/real/host/hold_session.py</code><a class="anchor" href="#embodimentsyamdualrealhostholdsession.py" aria-label="本节链接">#</a></h3>
+<h4 id="mainholdsession.py42"><code>main()</code>（<code>hold_session.py:42</code>）<a class="anchor" href="#mainholdsession.py42" aria-label="本节链接">#</a></h4>
+<p>在主机上托管一次双臂带电会话。它导入工作站自己的 <code>ArmSession</code>，用守卫参数以确认模式启动双臂服务，两臂到工作位后写 <code>.ready</code>；之后每秒检查服务是否活着、是否超过时限、有没有 <code>.stop</code>、心跳是否超过 60 秒没更新，任一条件触发就退出，由 <code>ArmSession</code> 回家、断电。任何异常写进 <code>.failed</code>，最后总会写 <code>.done</code>。安全逻辑放在主机上，本地进程被杀、网络断开、笔记本合盖，手臂都会在 60 秒内自己停下来。</p>
+<h3 id="embodimentsyamdualrealworker.py"><code>embodiments/yam_dual/real/worker.py</code><a class="anchor" href="#embodimentsyamdualrealworker.py" aria-label="本节链接">#</a></h3>
+<h4 id="realbench.gotoposepose-sideleftworker.py255"><code>RealBench.go_to_pose(pose, side=&quot;left&quot;)</code>（<code>worker.py:255</code>）<a class="anchor" href="#realbench.gotoposepose-sideleftworker.py255" aria-label="本节链接">#</a></h4>
+<p>把工具中心沿直线移到左臂基座系里的目标，返回 <code>{&quot;reached&quot;: True}</code>，任何一段被拒或没到都直接抛错成为节点失败。它先把目标换到这只手自己的基座系，把低于 <code>min_z</code> 的目标抬到 <code>min_z</code>，读当前位姿后按 <code>hops</code> 逐段 <code>move</code>。走完后做到位补偿：差距在 2 mm 到 15 mm 之间时，把瞄准点推远这一截再发一次，最多 2 次；往下走时只补横向和向下，合着爪往下则不补。补偿是“瞄过头”而不是重发原目标，因为下垂是系统性的，重发还会停在同一处。</p>
+<h4 id="realbench.closegrippersideleftworker.py301"><code>RealBench.close_gripper(side=&quot;left&quot;)</code>（<code>worker.py:301</code>）<a class="anchor" href="#realbench.closegrippersideleftworker.py301" aria-label="本节链接">#</a></h4>
+<p>合爪：把这只手标成已合，最多 4 次发 <code>grip(1.0)</code> 再读开度，相邻两次差小于 0.01 就停，返回开度（1 为全开）。原因写在文档字符串里：工作站在一次 <code>grip</code> 后 2 秒才读爪子，之后每次移动都会把爪子保持在那时的位置，所以必须一直合到它不再变。对应的 <code>open_gripper</code> 张开后会拍一张俯视图交给裁判，检查“不许大压小”这类约束。</p>
+<h3 id="simulationmujocoyaminit.py"><code>simulation/mujoco/yam/__init__.py</code><a class="anchor" href="#simulationmujocoyaminit.py" aria-label="本节链接">#</a></h3>
+<h4 id="yamsim.buildtwinbrief-fixes-outinit.py256"><code>YamSim.build_twin(brief, fixes, out)</code>（<code>__init__.py:256</code>）<a class="anchor" href="#yamsim.buildtwinbrief-fixes-outinit.py256" aria-label="本节链接">#</a></h4>
+<p>用 brief 的估计打底、叠上每次勘测和重建门槛给的修正，写出孪生的五个 JSON。它为每只手臂算出工作位和带偏置的关节限位，给没量到孔径的环补上默认间隙，按 <span class="math-inline">20 \times 2^{\text{环数}} / 0.002</span> 定物理步预算（6 个环是 640000 步），并把 <code>hold</code>、<code>pinch</code>、<code>night</code>、<code>cock</code>、左手 <code>hang_mm</code> 这些真机现象常量写进场景。变体 0 是场景本身，其余 7 个由 <code>vary</code> 抽出，只记录与场景不同的部分；板子平移范围达到 60 mm，是因为真板子每天手放，曾经整体偏过 34 mm。</p>
+<h4 id="miscalibratedvariant-scene-spread-drawinit.py705"><code>miscalibrated(variant, scene, spread, draw)</code>（<code>__init__.py:705</code>）<a class="anchor" href="#miscalibratedvariant-scene-spread-drawinit.py705" aria-label="本节链接">#</a></h4>
+<p>给变体加上相机标定误差：每只腕部相机抽一个安装位偏差，左手腕还有一半概率再多转 5–6°（对应真机上左腕相机夜里在两个安装位之间挪过一次），俯视相机也抽一个偏差。worker 从相机真正所在的地方画图，却按标定所说的位置给图配位姿，于是策略拿到的位姿和图像之间就有真机那种手眼误差，必须对它稳健。它还会让相似颜色的环颜色更接近，考验感知。</p>
+<h3 id="simulationmujocoyamcommon.py"><code>simulation/mujoco/yam/common.py</code><a class="anchor" href="#simulationmujocoyamcommon.py" aria-label="本节链接">#</a></h3>
+<h4 id="refereegoal-sizescommon.py132"><code>Referee(goal, sizes)</code>（<code>common.py:132</code>）<a class="anchor" href="#refereegoal-sizescommon.py132" aria-label="本节链接">#</a></h4>
+<p>真机和孪生共用的裁判。它解析目标表达式，分出要达成的项和 <code>always</code> 约束，读出观察时长 <code>hold_s</code>（默认 0.5 秒）。<code>released</code> 在每次松爪后检查约束，第一次违反时记下 <code>breach</code>；<code>holds</code> 要求没违反过、环都静止、手离环足够远、目标项在当前排列上成立。真机读不到“手离多远”和“环是否静止”，调用时传无穷远和真，所以两边的成功判定并不完全是同一把尺子。</p>
+<h3 id="simulationmujocoyamworker.py"><code>simulation/mujoco/yam/worker.py</code><a class="anchor" href="#simulationmujocoyamworker.py" aria-label="本节链接">#</a></h3>
+<h4 id="hanoibench.gotoposepose-handnone-speedscale1.0-zapproach0.0w"><code>HanoiBench.go_to_pose(pose, hand=None, speed_scale=1.0, z_approach=0.0)</code>（<code>worker.py:613</code>）<a class="anchor" href="#hanoibench.gotoposepose-handnone-speedscale1.0-zapproach0.0w" aria-label="本节链接">#</a></h4>
+<p>孪生里的同名工具：检查目标在手臂工作盒里，按需注入探测扰动和真机现象（<code>_level</code>、斜卡后的最低高度、<code>_sag</code>），用 <code>_line</code> 把直线按 1 cm 或 0.08 rad 切步、每步做阻尼最小二乘逆运动学，<code>_drive</code> 按梯形速度曲线推伺服，<code>_arrive</code> 在 12 mm 内算到，最后 <code>_hang</code> 让刚提起的环挂偏。返回 <code>{&quot;reached&quot;: True, &quot;error_m&quot;: ...}</code>，超差抛错。它和真机对调用者的约定相同（到了返回、没到抛错），但多接受省略旋转、<code>z_approach</code>、<code>speed_scale</code>，这是两边契约不对称的地方。</p>
+<h4 id="hanoibench.hanghandworker.py1522"><code>HanoiBench._hang(hand)</code>（<code>worker.py:1522</code>）<a class="anchor" href="#hanoibench.hanghandworker.py1522" aria-label="本节链接">#</a></h4>
+<p>刚抓起的环一离开所有柱顶，就让它像真机那样在爪里挂偏：把环心沿工具 x 轴挪到离指尖若干毫米处（左手用 <code>hang_mm</code> 固定偏 3–10 mm），再按自重转一个角度，重设爪宽后跑 0.3 秒；如果这种挂法会让平指垫丢环，就恢复原状不画。出处写在文档字符串里：真机爪子合在蓝环上读 0.385、孪生读 0.408，说明真机指垫会顺着环壁变形，环偏着也夹得住，孪生的硬指垫做不到，只能直接把环摆成挂偏的样子。</p>
+<h4 id="hanoibench.levelhand-targetworker.py1598"><code>HanoiBench._level(hand, target)</code>（<code>worker.py:1598</code>）<a class="anchor" href="#hanoibench.levelhand-targetworker.py1598" aria-label="本节链接">#</a></h4>
+<p>手里有挂歪的环、并且往下走时，判断它落到柱子上会怎样：对每根柱算出“环心离柱轴的距离减去孔与柱的半径差”，即超出余量多少。超出不到 1 mm（<code>cock.from_mm</code>）就把环绕指尖摆平，模拟柱顶把它推正；超出 1–5 mm 就转去 <code>_cock</code>，让环斜 20–35° 卡在柱顶、记下工具不能再低于的高度，松手后环被钉在原处。这对应真机上一次插入手偏 5–10 mm、四次都斜着下沉、第五次才套进去的记录。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p>这一章的核心是三件事：真机驱动把工具调用经 SSH 隧道和长度前缀帧送到主机服务；带电会话把守卫、心跳和回家断电放在主机上，本地只做“让请求不被拒”的工作；孪生用同名工具和 <code>common.py</code> 共享契约，再把真机上测到的挂偏、斜卡、带起、下垂、夜间曝光和标定误差写成参数摆出来，让孪生里搜出的图能原样上真机。</p>
+<p>主要局限有四点。其一，两边契约并不完全对称：孪生允许省略旋转、接受 <code>z_approach</code>，真机省略旋转会报错、多余参数被悄悄吞掉；孪生的 <code>go_home</code> 不先抬高，<code>wait_steps</code> 计入步数而真机只睡眠。其二，真机裁判只能靠俯视感知“看”，感知读错就会误判。其三，裁判记下的违规只让判定为假，不进入终止原因，所以 <code>_stops</code> 看不到，违规后真机回合不会停，与文档字符串说的不一致。其四，主机的 Python 路径、服务脚本名、端口写死在 <code>link.py</code> 里，替身基准还漏带了 <code>disturb.py</code>，worker 一启动就会导入失败。</p>
+<p>改进建议：为每个工具写一份机器可检查的契约（参数、返回字段、单位、坐标系），两边 worker 启动时自检，部署前再对图静态检查，让不对称在搜索阶段就暴露；把裁判违规和链路故障变成结构化终止原因而不靠字符串匹配；在 journal 里同时记下请求目标和实测到达位置，自动拟合 <code>sag_mm</code>、<code>hang_mm</code> 等区间并作为孪生修正回写，取代手工维护的常量。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch12.html"><small>上一章</small><span>第 12 章 Isaac Sim 后端</span></a><a class="next" href="ch14.html"><small>下一章</small><span>第 14 章 Hanoi 勘测、视觉与作者</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1主机端口和线协议" data-target="概念-1主机端口和线协议">概念 1：主机、端口和线协议</a></li><li class="l3"><a href="#概念-2带电会话和干跑锁" data-target="概念-2带电会话和干跑锁">概念 2：带电会话和干跑锁</a></li><li class="l3"><a href="#概念-3分段直线运动和到位补偿" data-target="概念-3分段直线运动和到位补偿">概念 3：分段直线运动和到位补偿</a></li><li class="l3"><a href="#概念-4同名工具" data-target="概念-4同名工具">概念 4：同名工具</a></li><li class="l3"><a href="#概念-5孪生里的真机现象" data-target="概念-5孪生里的真机现象">概念 5：孪生里的“真机现象”</a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#embodimentsyamdualinit.py" data-target="embodimentsyamdualinit.py"><code>embodiments/yam_dual/__init__.py</code></a></li><li class="l3"><a href="#embodimentsyamdualreallink.py" data-target="embodimentsyamdualreallink.py"><code>embodiments/yam_dual/real/link.py</code></a></li><li class="l3"><a href="#embodimentsyamdualrealhostholdsession.py" data-target="embodimentsyamdualrealhostholdsession.py"><code>embodiments/yam_dual/real/host/hold_session.py</code></a></li><li class="l3"><a href="#embodimentsyamdualrealworker.py" data-target="embodimentsyamdualrealworker.py"><code>embodiments/yam_dual/real/worker.py</code></a></li><li class="l3"><a href="#simulationmujocoyaminit.py" data-target="simulationmujocoyaminit.py"><code>simulation/mujoco/yam/__init__.py</code></a></li><li class="l3"><a href="#simulationmujocoyamcommon.py" data-target="simulationmujocoyamcommon.py"><code>simulation/mujoco/yam/common.py</code></a></li><li class="l3"><a href="#simulationmujocoyamworker.py" data-target="simulationmujocoyamworker.py"><code>simulation/mujoco/yam/worker.py</code></a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 09 章 直播页、Vi 助手、技能库、打包 · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="09" data-prev="ch08.html" data-next="ch10.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 09 章 · 直播页、Vi 助手、技能库、打包</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li class="active"><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 09 章 · 约 14 分钟</div>
+<h1>09 · 直播页、Vi 助手、技能库、打包与报告</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：直播页和运行是两个进程，只靠 <code>live/</code> 下的文件通信，暂停在下一个检查点生效；Vi 把一句话变成五种动作之一，大模型越不过这个白名单；每轮结局存成一个策略包，能被 <code>viper import</code> 喂回闭环。
+<strong>对应代码</strong>：<code>viper/watch/</code>、<code>viper/hub.py</code>、<code>viper/package.py</code>、<code>viper/report.py</code>、<code>viper/films.py</code></p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p>前面几章讲闭环本身，它跑起来只有日志。这一章讲闭环外面的两层。</p>
+<p>第一层让人看得见、插得上手：直播页和页面里的助手 Vi。一次运行可能跑几小时，人想随时知道它在哪一步，还想随时说“先停一下”“只跑到 release”。Hanoi 真机回合之间要有人把环摆回去，运行也要能请人动手、等人说“好了”。</p>
+<p>第二层让结果拿得走：<code>package.py</code> 把部署的策略图、孪生、学到的修正和历史打成策略包，每轮存一份；<code>report.py</code> 把历史画成网页；<code>films.py</code> 把影片收到一个文件夹；<code>hub.py</code> 和外部技能库 RoboSkillHub 交换技能，并给策略图写 <code>skills.lock</code>。</p>
+<p>没有这两层，闭环照样能跑，但只能靠 Ctrl-C 打断（可能留下半个构建），策略也没有能喂回下一次运行的标准形状。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1直播通道live-目录">概念 1：直播通道（<code>live/</code> 目录）<a class="anchor" href="#概念-1直播通道live-目录" aria-label="本节链接">#</a></h3>
+<p>运行目录下的 <code>live/</code> 是运行进程和页面之间唯一的通信线。运行进程写 <code>log.jsonl</code>（每条日志一行 JSON，带结构化事件的多一个字段固定的 <code>event</code>）和 <code>now.json</code>（此刻的快照）；页面只写 <code>control.json</code>，里面一个字段 <code>want</code>，取值 <code>run</code>、<code>pause</code>、<code>stop</code>。两边谁崩了都不影响另一边：页面关掉运行照跑，页面重开时从文件就能恢复全部状态。运行进程被强杀、没写结局时，页面从“<code>now.json</code> 没有 <code>ended</code> 而 pid 已不在”推断它中断了。</p>
+<h3 id="概念-2检查点checkpoint">概念 2：检查点（checkpoint）<a class="anchor" href="#概念-2检查点checkpoint" aria-label="本节链接">#</a></h3>
+<p>运行进程在三处调用 <code>live.checkpoint(...)</code>：闭环每轮前、每个目标前、搜索每轮前。它更新 <code>now.json</code> 的 <code>where</code>，读一次 <code>control.json</code>：是 <code>pause</code> 就每 0.5 秒重读、一直等；是 <code>stop</code> 就抛 <code>live.Halted</code>，以退出码 3 结束。所以暂停不是信号而是请求，运行总停在“上一件做完、下一件没开始”的位置，之后 <code>viper resume</code> 什么都不丢。代价是不能立刻生效。</p>
+<h3 id="概念-3vi-的动作action">概念 3：Vi 的动作（action）<a class="anchor" href="#概念-3vi-的动作action" aria-label="本节链接">#</a></h3>
+<p>Vi 是页面进程里的助手：把运行事件翻译成一句话播报，也听人说话。它理解一句话的结果只能是五种动作（最后一行是“真机跑十个回合，搜索 8 轮”的结果）：</p>
+<div class="code"><div class="code-bar"><span>json</span><button class="copy" type="button">复制</button></div><pre class="hl"><code><span class="p">{</span><span class="nt">"do"</span><span class="p">:</span><span class="w"> </span><span class="s2">"start"</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"do"</span><span class="p">:</span><span class="w"> </span><span class="s2">"pause"</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"do"</span><span class="p">:</span><span class="w"> </span><span class="s2">"go"</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"do"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stop"</span><span class="p">,</span><span class="w"> </span><span class="nt">"force"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"do"</span><span class="p">:</span><span class="w"> </span><span class="s2">"restart"</span><span class="p">,</span><span class="w"> </span><span class="nt">"settings"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"real_episodes"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="nt">"search_rounds"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">},</span><span class="w"> </span><span class="nt">"rounds"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"until"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">}</span>
+</code></pre></div>
+<p>无论正则规则还是大模型理解，都交给同一个 <code>Vi._act</code> 执行。页面的“暂停”按钮也只是替你说一句“暂停”。</p>
+<h3 id="概念-4策略包package和版本version">概念 4：策略包（package）和版本（version）<a class="anchor" href="#概念-4策略包package和版本version" aria-label="本节链接">#</a></h3>
+<p>策略包是一个格式为 <code>viper.package/1</code> 的目录。版本就是存在运行目录 <code>versions/vNNNN/</code> 下的策略包，每轮结束和运行结束时各试存一次，没有新东西就不存。demo 的 <code>v0001</code> 里有：</p>
+<div class="code"><div class="code-bar"><span>text</span><button class="copy" type="button">复制</button></div><pre class="hl"><code>graph/        部署的策略图
+skills.lock   用到的技能库包和工具
+task.json     任务目标
+twin/         孪生
+inputs/       学到的输入，这里是 twin_fixes/0000.json
+lineage.json  全部历史
+manifest.json 最后写，是提交点
+</code></pre></div>
+<h3 id="概念-5技能库与-skills.lock">概念 5：技能库与 <code>skills.lock</code><a class="anchor" href="#概念-5技能库与-skills.lock" aria-label="本节链接">#</a></h3>
+<p>RoboSkillHub 是另一个仓库，每个可复用的东西叫 bundle：<code>skill</code>（可借用的子图）、<code>tool</code>（要单独起服务的工具，如分割模型 <code>sam3</code>）、<code>policy</code>（学习型策略检查点，如 <code>pi05</code>）。VIPER 只读它的 <code>index.json</code>、调它的命令行，不 import 它。<code>skills.lock</code> 记录一张图用了哪些 bundle（按内容摘要锁定）、要机器人提供哪些工具、能否离开仿真（<code>deployable</code>）。</p>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p>命令 <code>viper demo --watch --lang zh --no-browser --port 8799 --out /tmp/vwatch2</code>。闭环和<a href="ch00.html" class="xref">第 00 章</a>一样：孪生偏差 0，toy 替身真机偏 7 mm。这次有人在搜索中说了“暂停”，10 秒后说“继续”。全程约 72 秒。</p>
+<ol>
+<li><strong>起两个进程。</strong> <code>_demo</code> 看到 <code>--watch</code> 不自己跑闭环，而把子命令 <code>demo --out /tmp/vwatch2 --rounds 3 --pace 0.03</code> 交给 <code>serve</code>。<code>serve</code> 建 <code>Watcher</code>（内含 <code>Runner</code>、<code>RunView</code>、<code>Vi</code>），在 <code>127.0.0.1:8799</code> 开 HTTP 服务，起一个每 0.4 秒调 <code>Watcher.tick</code> 的线程，再由 <code>Runner.start</code> 在新会话里启动 <code>python -m viper demo ...</code>（pid 29482）。</li>
+<li><strong>运行往 <code>live/</code> 写。</strong> <code>live.attach</code> 把日志处理器挂到 <code>viper</code> logger 上。每过一个检查点改写 <code>where</code>，每开始一个目标打 <code>building</code> 事件；搜索进度写在隐藏目录 <code>targets/release/.c9401aa217ebdf15.partial/search/</code> 里。</li>
+<li><strong>页面读。</strong> 浏览器每秒请求 <code>/api/state</code>，<code>RunView.snapshot</code> 重读文件拼出 JSON。第 5 秒时位置是第 1 轮 release 的搜索第 1 轮，已跑 196 个仿真回合、成功 123 个，种子 <code>n0000</code> 在门槛实例上 68/100。同时 <code>tick</code> 读 <code>log.jsonl</code> 新增的事件交给 Vi，Vi 说“开始在仿真里搜索策略图”。</li>
+<li><strong>说“暂停”。</strong> 约第 10 秒，页面 <code>POST /api/say</code>，带请求头 <code>X-Viper: 1</code>。<code>_rules</code> 命中 <code>pause</code> 意图，<code>_act</code> 把 <code>control.json</code> 改成 <code>pause</code>，回答“我会在下一个检查点停住”。</li>
+<li><strong>运行自己停下。</strong> 搜索第 1 轮已找到 94/100 的候选，release 提前结束；进入 recoveries 前的检查点读到 <code>pause</code>，<code>now.json</code> 加上 <code>&quot;paused&quot;: true</code>。从写入到停住只隔 25 毫秒，因为正好碰上检查点。Vi 说“停在 第 1 轮 · recoveries”。</li>
+<li><strong>说“继续”。</strong> <code>_act</code> 把 <code>want</code> 写回 <code>run</code>，运行接着构建。</li>
+<li><strong>存 v0001。</strong> 约第 33 秒，真机 13/20 没过，诊断写 <code>inputs/twin_fixes/0000.json</code>（偏差实测 6.509，<a href="ch07.html" class="xref">第 07 章</a>）。随后 <code>after_round</code> 调 <code>save_version</code>，<code>export</code> 出 <code>versions/v0001</code>，账本追加 <code>version</code> 事件。它排在诊断之后，所以包里带着这轮学到的修正。</li>
+<li><strong>存 v0002。</strong> 第 2 轮真机 20/20 通过。结束时再调 <code>save_version</code>：两版 <code>inputs_digest</code> 相同，但四个目标的构建键变了，于是存 <code>v0002</code>。<code>now.json</code> 写上 <code>ended</code>，Vi 说“替身 toy（不是实体机器人）上 20/20，通过了！”</li>
+<li><strong>装回别处。</strong> <code>viper import .../versions/v0001 --out /tmp/vagain</code> 把策略图放进 <code>seeds</code> 输入、<code>twin_fixes</code> 原样放回。<code>viper resume /tmp/vagain</code> 第 1 轮就 20/20 通过。包内策略作为种子成功率 0.58，低于作者种子的 0.67，没被选中：起作用的是带回来的 <code>twin_fixes</code>。</li>
+</ol>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  browser[&quot;浏览器 page.html&quot;]
+  server[&quot;serve 与 _Handler 本机 HTTP 服务&quot;]
+  watcher[&quot;Watcher.tick 后台线程&quot;]
+  vi[&quot;Vi 助手&quot;]
+  runner[&quot;Runner 管运行子进程&quot;]
+  view[&quot;RunView 拼页面数据&quot;]
+  livedir[&quot;live 目录：log.jsonl、now.json、control.json&quot;]
+  runproc[&quot;运行进程：build.run 与 live.checkpoint&quot;]
+  rundir[&quot;state.json、ledger.jsonl、targets、inputs&quot;]
+  pkg[&quot;package.py：save_version 与 export&quot;]
+  versions[&quot;versions 下的 vNNNN 策略包&quot;]
+  hub[&quot;hub.py：skills.lock 与技能检索&quot;]
+  browser --&gt;|&quot;GET /api/state、POST /api/say&quot;| server
+  server --&gt; view
+  server --&gt; vi
+  livedir --&gt;|&quot;新增事件&quot;| watcher
+  watcher --&gt; vi
+  vi --&gt; runner
+  runner --&gt;|&quot;Popen 启动&quot;| runproc
+  runner --&gt;|&quot;写 control.json&quot;| livedir
+  runproc --&gt;|&quot;日志、心跳&quot;| livedir
+  livedir --&gt;|&quot;检查点读 control.json&quot;| runproc
+  runproc --&gt;|&quot;构建结果&quot;| rundir
+  view --&gt;|&quot;每次请求重读&quot;| livedir
+  view --&gt;|&quot;读&quot;| rundir
+  runproc --&gt;|&quot;每轮结束&quot;| pkg
+  pkg --&gt; versions
+  runproc --&gt;|&quot;release 与 recoveries 调用&quot;| hub
+</pre></figure>
+<p>数据有三条流向。运行进程往外写：日志、心跳经 <code>viper/core/live.py</code>（<a href="ch01.html" class="xref">第 01 章</a>）落到 <code>live/</code>。页面进程往里读：<code>RunView</code> 每次请求重读文件，<code>Watcher</code> 增量读日志交给 Vi。页面往回写只有两条路：改写 <code>control.json</code>，或启动一个新的子进程；连“改设置重跑”也是写新 brief、用 <code>resume --brief</code> 重起。页面从不碰构建输出。交换这一侧挂在运行进程上：每轮结束存版本，release 和 recoveries 构建时调 <code>hub.py</code> 写 <code>skills.lock</code>。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<h3 id="viperwatchrunner.py"><code>viper/watch/runner.py</code><a class="anchor" href="#viperwatchrunner.py" aria-label="本节链接">#</a></h3>
+<h4 id="runner.startargvrunner.py83"><code>Runner.start(argv)</code>（<code>runner.py:83</code>）<a class="anchor" href="#runner.startargvrunner.py83" aria-label="本节链接">#</a></h4>
+<p>为运行目录启动 <code>python -m viper &lt;argv&gt;</code>。在锁里先查目录是否已有进程在跑（自己启动的子进程，或 <code>now.json</code> 里还活着的 pid），有就抛错；再把 <code>control.json</code> 写成 <code>run</code>，免得上次的 <code>stop</code> 让新进程立刻停下。<code>start_new_session=True</code> 让页面退出不连带运行，强杀时也能对整个进程组先发 SIGTERM、5 秒后再发 SIGKILL。</p>
+<h3 id="viperwatchserver.py"><code>viper/watch/server.py</code><a class="anchor" href="#viperwatchserver.py" aria-label="本节链接">#</a></h3>
+<h4 id="watcher.tickserver.py104"><code>Watcher.tick()</code>（<code>server.py:104</code>）<a class="anchor" href="#watcher.tickserver.py104" aria-label="本节链接">#</a></h4>
+<p>后台线程每 0.4 秒调一次。它从上次的字节位置读 <code>log.jsonl</code>，只处理到最后一个换行符（运行可能正写到半行），把事件交给 <code>Vi.observe</code>；再调 <code>Runner.poll</code> 启动排队的命令；<code>now.json</code> 出现新的 <code>ended</code> 就让 Vi 播报结局，子进程非 0 退出却没写结局就念出日志最后 3 行。</p>
+<h3 id="viperwatchstate.py"><code>viper/watch/state.py</code><a class="anchor" href="#viperwatchstate.py" aria-label="本节链接">#</a></h3>
+<h4 id="runview.snapshotstate.py106"><code>RunView.snapshot()</code>（<code>state.py:106</code>）<a class="anchor" href="#runview.snapshotstate.py106" aria-label="本节链接">#</a></h4>
+<p>返回页面此刻要画的一切，17 个键，包括进程状态、六个目标、搜索、回合、策略图、画面、路由、版本。每次都重读文件。Vi 回答“现在怎么样”“为什么失败”也调它，所以说的和画的是同一份数据。</p>
+<h3 id="viperwatchassistant.py"><code>viper/watch/assistant.py</code><a class="anchor" href="#viperwatchassistant.py" aria-label="本节链接">#</a></h3>
+<h4 id="vi.heartextassistant.py628"><code>Vi.hear(text)</code>（<code>assistant.py:628</code>）<a class="anchor" href="#vi.heartextassistant.py628" aria-label="本节链接">#</a></h4>
+<p>回应一句话。运行正在等现场的人、而这句话像“好了”时，直接写 <code>answer.json</code> 放行，不经过大模型，因为要快而且确定。否则有大模型先问模型，出错就退回 <code>_rules</code>，再把动作逐个交给 <code>_act</code>。</p>
+<h4 id="vi.rulestextassistant.py750"><code>Vi._rules(text)</code>（<code>assistant.py:750</code>）<a class="anchor" href="#vi.rulestextassistant.py750" aria-label="本节链接">#</a></h4>
+<p>按固定顺序用正则理解：问术语、换任务、改设置、只跑到某目标，最后查 13 种意图。改条件排在意图前，因为“真机跑 10 个回合”里有“跑”，先查意图会误当成开始。拼错的设置名会被拒绝并列出合法设置。</p>
+<h4 id="vi.actactionassistant.py834"><code>Vi._act(action)</code>（<code>assistant.py:834</code>）<a class="anchor" href="#vi.actactionassistant.py834" aria-label="本节链接">#</a></h4>
+<p>执行动作。暂停、继续、停止都只改写 <code>control.json</code>；当前目标是 survey 或 real 时，提醒“要紧急停下请按急停”，软件暂停不当急停用。强制停止只能杀本页面启动的进程。重跑把新设置写到 <code>live/brief.json</code>，用 <code>resume --brief</code> 启动；运行还在跑就先排队、再请它停。</p>
+<h3 id="viperhub.py"><code>viper/hub.py</code><a class="anchor" href="#viperhub.py" aria-label="本节链接">#</a></h3>
+<h4 id="lockgraph-hubnonehub.py582"><code>lock(graph, hub=None)</code>（<code>hub.py:582</code>）<a class="anchor" href="#lockgraph-hubnonehub.py582" aria-label="本节链接">#</a></h4>
+<p>算一张图的 <code>skills.lock</code>：技能库认识的技能记为借用，不认识的记为图自己生成；以 <code>sim.</code> 开头的连接器工具是仿真特权工具。<code>deployable</code> 当且仅当没有特权工具、且用到的包都是 <code>camera_only</code>。图摘要算法与技能库自己的一致，两边可直接比对。</p>
+<h3 id="viperpackage.py"><code>viper/package.py</code><a class="anchor" href="#viperpackage.py" aria-label="本节链接">#</a></h3>
+<h4 id="exportws-dest--outcomenonepackage.py92"><code>export(ws, dest, *, outcome=None)</code>（<code>package.py:92</code>）<a class="anchor" href="#exportws-dest--outcomenonepackage.py92" aria-label="本节链接">#</a></h4>
+<p>把运行写成策略包：复制部署的图（优先 recoveries，其次 release）、任务、孪生、六种学到的输入、历史和影片，最后写 <code>manifest.json</code>。只有带 manifest 的目录才算版本，中途崩溃的半个包不会被误认。</p>
+<h4 id="saveversionws-outcomepackage.py170"><code>save_version(ws, outcome)</code>（<code>package.py:170</code>）<a class="anchor" href="#saveversionws-outcomepackage.py170" aria-label="本节链接">#</a></h4>
+<p>有策略且有新东西时存下一版。“新东西”指构建键或输入摘要 <code>inputs_digest</code> 变了，所以反复 <code>resume</code> 已完成的运行不会堆出相同版本。每轮诊断之后和运行结束时各调一次。</p>
+<h4 id="loadpackage-ws--briefnonepackage.py205"><code>load(package, ws, *, brief=None)</code>（<code>package.py:205</code>）<a class="anchor" href="#loadpackage-ws--briefnonepackage.py205" aria-label="本节链接">#</a></h4>
+<p>把包装进运行目录：策略图放进 <code>seeds</code> 输入。同一场景时把学到的输入照原名放回；给了新 brief（换场景）就只带策略，因为旧场景的测量对新场景没意义。新运行仍要自己搜索、过自己的门槛。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p>直播页和 Vi 让人看得见、插得上手，策略包和技能库让结果拿得走、喂得回。核心设计是运行和观看分成两个进程、只靠文件说话，请求只在检查点生效。Vi 的动作封闭在五种之内，每轮结局存成可以喂回闭环的包。</p>
+<p>局限：一切靠轮询，延迟有下限；页面没有身份认证；<code>why()</code> 在第 2 轮搜索时把仿真回合算进真机失败（报出 ×55，真机只败 7 次）；<code>load</code> 不校验包内容和摘要；<code>deployable</code> 写了却没人在上真机前读。</p>
+<p>改进：保留文件作唯一事实来源，页面用文件通知加服务器推送替代轮询，把延迟降到几十毫秒；把 <code>deployable</code> 变成真机阶段的硬门槛，<code>load</code> 时校验摘要，并提供 <code>viper diff v0001 v0002</code> 比较版本。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch08.html"><small>上一章</small><span>第 08 章 任务执行层与在线监控</span></a><a class="next" href="ch10.html"><small>下一章</small><span>第 10 章 小型仿真后端</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1直播通道live-目录" data-target="概念-1直播通道live-目录">概念 1：直播通道（<code>live/</code> 目录）</a></li><li class="l3"><a href="#概念-2检查点checkpoint" data-target="概念-2检查点checkpoint">概念 2：检查点（checkpoint）</a></li><li class="l3"><a href="#概念-3vi-的动作action" data-target="概念-3vi-的动作action">概念 3：Vi 的动作（action）</a></li><li class="l3"><a href="#概念-4策略包package和版本version" data-target="概念-4策略包package和版本version">概念 4：策略包（package）和版本（version）</a></li><li class="l3"><a href="#概念-5技能库与-skills.lock" data-target="概念-5技能库与-skills.lock">概念 5：技能库与 <code>skills.lock</code></a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#viperwatchrunner.py" data-target="viperwatchrunner.py"><code>viper/watch/runner.py</code></a></li><li class="l3"><a href="#viperwatchserver.py" data-target="viperwatchserver.py"><code>viper/watch/server.py</code></a></li><li class="l3"><a href="#viperwatchstate.py" data-target="viperwatchstate.py"><code>viper/watch/state.py</code></a></li><li class="l3"><a href="#viperwatchassistant.py" data-target="viperwatchassistant.py"><code>viper/watch/assistant.py</code></a></li><li class="l3"><a href="#viperhub.py" data-target="viperhub.py"><code>viper/hub.py</code></a></li><li class="l3"><a href="#viperpackage.py" data-target="viperpackage.py"><code>viper/package.py</code></a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 17 章 拾放任务与基准 · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="17" data-prev="ch16.html" data-next="appendix-functions.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 17 章 · 拾放任务与基准</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li class="active"><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 17 章 · 约 12 分钟</div>
+<h1>17 · 拾放任务与基准</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：三个拾放图库怎样靠规则写目标、复制现成的图当种子；基准怎样假装成真机，用已知差距检验闭环；<code>run.py</code> 怎样跑完一组场景并在留出集上复测。
+<strong>对应代码</strong>：<code>tasks/pick_place/</code>、<code>benchmarks/</code>。</p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p>VIPER 核心只规定接口：作者要会写目标（<code>write_task</code>）、写种子（<code>seed</code>）、改图（<code>edit</code>），机器人要会执行（<code>execute</code>），最好还会勘测（<code>survey</code>）。核心不知道“方块”“篮子”是什么，也不知道真机长什么样，这一章讲的就是这些接口的具体实现。</p>
+<p>在闭环里，作者在 task 目标写目标，在 release 目标开头写种子；基准在 survey 目标勘测，在 real 目标执行策略。拾放任务有三个图库：<code>toy</code> 服务纯 Python 玩具世界（<code>viper demo</code> 用它），<code>cube</code> 服务三个引擎共用的“Panda 把方块放到垫子上”，<code>libero</code> 服务 MuJoCo 里的 LIBERO-Object。三个作者都不调大模型，所以没有 API 密钥也能跑、结果可复现。</p>
+<p>没有作者，搜索没有起点；没有基准，没有真机时就无法验证诊断有没有把失败送对地方。基准注入的差距答案已知，所以它也是整条闭环的回归测试。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1图库和作者">概念 1：图库和作者<a class="anchor" href="#概念-1图库和作者" aria-label="本节链接">#</a></h3>
+<p>图库是“任务在某个仿真世界里的样子”：一个作者类加若干策略图。<code>task.toml</code> 写明每个图库服务哪些仿真；brief 写 <code>task = &quot;pick_place&quot;</code>、<code>sim = &quot;pybullet&quot;</code>，就选中 <code>cube</code> 图库的 <code>LibraryAuthor</code>。按仿真分库，是因为玩具世界只有两个可调数字，方块台要用深度相机找方块，LIBERO 要用检测器认罐头，种子图不可能通用。</p>
+<h3 id="概念-2种子">概念 2：种子<a class="anchor" href="#概念-2种子" aria-label="本节链接">#</a></h3>
+<p>种子是搜索开始前作者写出的几张初始策略图，数量由 <code>[settings] seeds</code> 决定（默认 3）。作者按序号轮换出不同起点，比如原图和“加一次抓取重试”交替；还会把孪生测到的方块尺寸、末端偏差直接换算成图里的数值。搜索在种子上做局部改动（<a href="ch03.html" class="xref">第 03 章</a>），种子决定起点。</p>
+<h3 id="概念-3真机替身和真值">概念 3：真机替身和真值<a class="anchor" href="#概念-3真机替身和真值" aria-label="本节链接">#</a></h3>
+<p>基准是“假装是真机”的仿真世界，自带起始状态和成功判定。brief 写 <code>real = &quot;cube_suite:pybullet&quot;</code>，冒号后是扮演它的仿真。替身的真值是“真实工作台和默认场景不同的地方”，例如 <code>{&quot;cube&quot;: {&quot;size_mm&quot;: 26}, &quot;arm&quot;: {&quot;tcp_bias_mm&quot;: [0, 35, 0]}}</code>：方块其实 26 mm，手总偏 y 方向 35 mm。孪生从 brief 的估计出发，替身从真值出发，两者之差就是闭环要找的差距，而真值只有替身知道。</p>
+<h3 id="概念-4勘测和每回合观测">概念 4：勘测和每回合观测<a class="anchor" href="#概念-4勘测和每回合观测" aria-label="本节链接">#</a></h3>
+<p>勘测是 survey 目标专门做的测量，可以挪相机、伸手，结果成为孪生的第一条修正。每回合观测是真机回合开头顺带读的几个数，不动手，诊断拿它们的中位数和孪生的随机化范围比较。方块尺寸一张深度图就能读到；末端偏差只有伸手才测得出，有代价，所以只在诊断要求时才测。</p>
+<h3 id="概念-5套件和留出集">概念 5：套件和留出集<a class="anchor" href="#概念-5套件和留出集" aria-label="本节链接">#</a></h3>
+<p>套件是一组 brief：<code>[base]</code> 是公共部分，每个场景只写差异。<code>cube_suite</code> 有 9 个场景，每个注入一种差距，并配一个关掉某项能力的对照，比如 <code>bias</code> 对 <code>bias_blind</code>（不许伸手测偏差）。留出集是闭环结束后，在没有任何构建见过的起始状态上再跑一次，这个数才可以对外报告。</p>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p>例子是 <code>cube_suite</code> 的 <code>bias</code> 场景：brief 估计方块 50 mm，没提偏差；真值是方块 26 mm、手偏 35 mm。结果是两轮真机 0/20、20/20，用时 5.7 分钟，通过。</p>
+<ol>
+<li><strong>展开场景。</strong> <code>run.py</code> 的 <code>main</code> 调 <code>scenarios</code>，把场景合并到 base 上，加上主机配置，写成 <code>brief.json</code>，在本进程里调 <code>viper run</code>。</li>
+<li><strong>找零件。</strong> 作者选中 <code>LibraryAuthor</code>，图库里只有一张图 <code>pick_place_camera</code>；替身是 PyBullet 扮演的 <code>BulletRobot</code>，场景是默认场景盖上真值。</li>
+<li><strong>第 1 轮勘测。</strong> 诊断还没提要求，<code>CubeRobot.survey</code> 从两个高度、三个方块位置往下看，测得方块 26.0 mm，不伸手。</li>
+<li><strong>第 1 轮孪生和任务。</strong> 孪生改成 26.0 mm，随机化范围 [25.0, 27.0]；没有偏差，孪生的手不偏。<code>write_task</code> 在指令里认出 cube 和 pad，套上模板目标。</li>
+<li><strong>第 1 轮发布。</strong> <code>seed</code> 取尺寸中点 26 mm，把找方块的高度带改成桌面以上 15.6 到 31.2 mm。若仍按 50 mm 找，26 mm 的方块根本不在带里。孪生里手不偏，搜索过关。</li>
+<li><strong>第 1 轮真机。</strong> 手落在方块中心 35 mm 外，而方块半宽只有 13 mm，夹爪合空，0/20。</li>
+<li><strong>第 1 轮诊断</strong>（<a href="ch07.html" class="xref">第 07 章</a>）。抓取阶段判为 S。尺寸观测在随机化范围内，范围里也根本没有偏差这个量，所以不写孪生修正。把 8 个失败放回孪生重放，一个都复现不了；“能测还没测”的量只剩 <code>tcp_bias_mm</code>，于是写 1 条再测请求，另把卡住的状态写成 7 条恢复起点。</li>
+<li><strong>第 2 轮勘测。</strong> 这次被要求测偏差，<code>_bias</code> 让手去三个已知点，看相机里手落在哪，逐轮修正，测得 33.2 mm。</li>
+<li><strong>第 2 轮重建。</strong> 孪生的手也偏 33.2 mm，事实文件多出偏差；任务重建但目标不变；<code>seed</code> 把规划节点的 <code>aim_y</code> 写成 <span class="math-inline">-0.0332</span>。真机再偏 35 mm，实际只差 1.8 mm。</li>
+<li><strong>第 2 轮真机。</strong> 20/20。<code>summary</code> 从账本整理出两轮计数、2 次发布，写进结果表。</li>
+</ol>
+<p>对照 <code>viper demo</code>：那里偏差在每回合观测里自带，中位数 6.509 mm 落在 [−2.5, 2.5] 外，诊断直接写孪生修正，再由搜索去调偏移参数。共同原则是：<strong>看得到的量走观测和孪生修正，必须动手才测得到的量走再测请求</strong>。</p>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  suite[&quot;suites 套件与 run.py&quot;]
+  parts[&quot;parts.py 选作者和替身&quot;]
+  stages[&quot;六个目标 survey 到 real&quot;]
+  twin[&quot;孪生 facts 与 support&quot;]
+  author[&quot;作者 write_task 与 seed&quot;]
+  lib[&quot;图库里的种子图&quot;]
+  robot[&quot;基准替身 survey 与 execute&quot;]
+  worker[&quot;仿真 worker 跑图里的脚本&quot;]
+  diag[&quot;诊断追加输入&quot;]
+  report[&quot;summary 与 table 出表&quot;]
+  holdout[&quot;held_out 留出集复测&quot;]
+  suite --&gt;|&quot;每个场景一份 brief&quot;| stages
+  parts --&gt;|&quot;按 task 和 sim&quot;| author
+  parts --&gt;|&quot;按 real 调 make_real&quot;| robot
+  stages --&gt;|&quot;twin 目标写出&quot;| twin
+  twin --&gt;|&quot;尺寸 偏差 物体&quot;| author
+  author --&gt;|&quot;复制并改数值&quot;| lib
+  stages --&gt;|&quot;勘测与执行&quot;| robot
+  robot --&gt;|&quot;作业目录&quot;| worker
+  lib --&gt;|&quot;随图拷进作业&quot;| worker
+  stages --&gt;|&quot;real 不过&quot;| diag
+  diag --&gt;|&quot;下一轮重建&quot;| stages
+  stages --&gt;|&quot;账本&quot;| report
+  stages --&gt;|&quot;部署的版本&quot;| holdout
+</pre></figure>
+<p><code>parts.py</code> 只按 brief 选出作者类和替身类，真正调用它们的是各个目标。作者从孪生读物体、偏差和随机化范围，写出任务和种子图。图里的脚本随图拷进作业目录，在 worker 进程里运行，只能通过机器人工具做事。</p>
+<p>替身和孪生常常是同一个仿真的同一个 worker，差别只在场景：孪生是“估计加修正”，替身是“默认加真值”。所以失败只能来自场景差距或策略本身，“孪生能不能复现”的判断才有意义。<code>run.py</code> 站在最外层，跑完只读账本汇总，不参与闭环内部。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<h3 id="taskspickplace">tasks/pick_place/<a class="anchor" href="#taskspickplace" aria-label="本节链接">#</a></h3>
+<h4 id="fakeauthor.editgraph--kind-failures---booltoyauthor.py133"><code>FakeAuthor.edit(graph, *, kind, failures) -&gt; bool</code>（<code>toy/author.py:133</code>）<a class="anchor" href="#fakeauthor.editgraph--kind-failures---booltoyauthor.py133" aria-label="本节链接">#</a></h4>
+<p>玩具作者按 <code>kind</code> 做一次结构改动：改成 3 个视角取平均、抓空后重试，或把感知换成读仿真真值。最后一种是故意“作弊”：读真值的工具真机没有，会被工具检查（<a href="ch04.html" class="xref">第 04 章</a>）拒掉，demo 用它演示这道检查。三种改动都是改过就返回假，所以每种最多一次。</p>
+<h4 id="libraryauthor.writetaskbrief-facts---dictcubeauthor.py96"><code>LibraryAuthor.write_task(brief, facts) -&gt; dict</code>（<code>cube/author.py:96</code>）<a class="anchor" href="#libraryauthor.writetaskbrief-facts---dictcubeauthor.py96" aria-label="本节链接">#</a></h4>
+<p>brief 写了目标就原样用；否则在模板里找“每个词都在指令里出现”的键，唯一的键是 cube 加 pad，返回默认目标、抓和放两个阶段、以及物体角色。匹配不看语序，“put the pad on the cube”也会得到同一个目标，这是模板法的局限。</p>
+<h4 id="libraryauthor.seedtask-facts-out-index---nonecubeauthor.py12"><code>LibraryAuthor.seed(task, facts, out, index) -&gt; None</code>（<code>cube/author.py:123</code>）<a class="anchor" href="#libraryauthor.seedtask-facts-out-index---nonecubeauthor.py12" aria-label="本节链接">#</a></h4>
+<p>复制图库里的图，按孪生事实改数值，再按序号轮换。找方块节点的高度带按 0.6、1.2 倍方块边长重写；有末端偏差时，规划节点的 <code>aim_x</code>、<code>aim_y</code> 写成偏差的相反数。这两个瞄准量不在可搜索参数里，因为它们是测出来的确定值，不该被搜索调走。技能库提供抓取验证器时，种子轮流借用它，好让打滑报成“没抓住”而不是放置失败。</p>
+<h4 id="liberoauthor.seedtask-facts-out-index---noneliberoauthor.py1"><code>LiberoAuthor.seed(task, facts, out, index) -&gt; None</code>（<code>libero/author.py:105</code>）<a class="anchor" href="#liberoauthor.seedtask-facts-out-index---noneliberoauthor.py1" aria-label="本节链接">#</a></h4>
+<p>复制 LIBERO 的“看、抓、放”三段图，把每个找东西的节点对准任务的物体和容器，并填入勘测看到的外观（示例向量、颜色、高度）和其他物体，用来区分长得像的东西。目标是“放到上面”时，把恢复用的前后条件从 <code>in</code> 改成 <code>on</code>。单数轮加一次抓取重试。</p>
+<h3 id="benchmarks">benchmarks/<a class="anchor" href="#benchmarks" aria-label="本节链接">#</a></h3>
+<h4 id="fakerobot.executegraph--episodes-out---listrollouttoyrobot.p"><code>FakeRobot.execute(graph, *, episodes, out) -&gt; list[Rollout]</code>（<code>toy/robot.py:161</code>）<a class="anchor" href="#fakerobot.executegraph--episodes-out---listrollouttoyrobot.p" aria-label="本节链接">#</a></h4>
+<p>用和孪生同一个回合函数跑策略，只把偏差换成真值 7 mm。每回合的随机数由图摘要和序号决定，换一版策略就换一批回合，新策略没法“背答案”。demo 第一轮 13/20，观测里的偏差中位数是 6.509 mm。</p>
+<h4 id="cuberobot.surveyasked-out---dictcubesuiterobot.py79"><code>CubeRobot.survey(asked, out) -&gt; dict</code>（<code>cube_suite/robot.py:79</code>）<a class="anchor" href="#cuberobot.surveyasked-out---dictcubesuiterobot.py79" aria-label="本节链接">#</a></h4>
+<p>先从 0.8 m、0.6 m 往下看三个方块位置，读数离散度够小就停，否则降低高度再看。结果取中位数，离散度记为不确定度。只有被要求测偏差时才调 <code>_bias</code> 伸手，因为真机上动手有代价。</p>
+<h4 id="cuberobot.biasout---listlistfloatcubesuiterobot.py147"><code>CubeRobot._bias(out) -&gt; list[list[float]]</code>（<code>cube_suite/robot.py:147</code>）<a class="anchor" href="#cuberobot.biasout---listlistfloatcubesuiterobot.py147" aria-label="本节链接">#</a></h4>
+<p>先让“偏差为零的自我模型”去三个已知点，得到相机里手应在的位置；再从零估计出发，最多 4 轮：反向挪目标点、在真实场景伸手、每轴取三点偏差中位数累加，修正小于 1 mm 就停。和模型比而不是和指令点比，相机的系统误差两边抵消；要迭代，是因为相机看到的是手的中部，移动得比工具点少。</p>
+<h4 id="liberorobot.executegraph--episodes-out-onlinenone---listroll"><code>LiberoRobot.execute(graph, *, episodes, out, online=None) -&gt; list[Rollout]</code>（<code>libero/robot.py:389</code>）<a class="anchor" href="#liberorobot.executegraph--episodes-out-onlinenone---listroll" aria-label="本节链接">#</a></h4>
+<p>第 i 个回合用基准规定的起始状态，用 LIBERO 自己的判定打分，并记下用的是哪个起始状态。所以真机成功率就是基准成功率。示例 brief 只让闭环用 0–24 号，25–49 号留给最终计数。</p>
+<h4 id="heldoutrun-brief-holdout---dictrun.py108"><code>held_out(run, brief, holdout) -&gt; dict</code>（<code>run.py:108</code>）<a class="anchor" href="#heldoutrun-brief-holdout---dictrun.py108" aria-label="本节链接">#</a></h4>
+<p>取门槛通过的部署版本，用留出的起始状态打开一个新替身再跑一遍，返回成功计数和失败归因。闭环在 0–24 上迭代可能过拟合，25–49 没被任何构建见过，它的数才可报告。</p>
+<h4 id="mainargvnone---intrun.py186"><code>main(argv=None) -&gt; int</code>（<code>run.py:186</code>）<a class="anchor" href="#mainargvnone---intrun.py186" aria-label="本节链接">#</a></h4>
+<p>命令行入口：展开场景，逐个写 brief 并调 <code>viper run</code>，出错的记为停下、套件继续；<code>summary</code> 只读账本整理真机计数、路由次数和发布次数，有留出集就复测。每跑完一个场景就重写结果表，中途断掉也不丢，再跑只重建变了的部分。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p>作者只用规则，把孪生事实换成图里的数值，33.2 mm 原样变成 <span class="math-inline">-0.0332</span>；替身和孪生共用一套仿真、只差场景，所以基准能当回归测试；每种能力配一个对照场景，留出集把迭代用的回合和报告用的回合分开。</p>
+<p>局限：每个场景只注入一项差距，现实误差往往多处并发；偏差只测水平两维、当成常数，也不再被搜索；RoboSimStudio 替身不能勘测，只能先失败 20 次再靠观测修尺寸；四个基准都是仿真扮演真机，没有真实硬件数字；结果表只有计数，场景串行。</p>
+<p>要做行业最好的 infra，可以：加随机抽取多项差距、且不告诉诊断的复合场景，用“是否通过、耗费几次真机回合、走错几次路由”打分；把偏差测成位置的函数 <span class="math-inline">b(p) = a + Bp</span>；结果表加 Wilson 下界和真机回合总数，场景按 GPU 并行。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch16.html"><small>上一章</small><span>第 16 章 Hanoi 真机工具、孪生数据与测试</span></a><a class="next" href="appendix-functions.html"><small>下一章</small><span>附录 A 函数索引</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1图库和作者" data-target="概念-1图库和作者">概念 1：图库和作者</a></li><li class="l3"><a href="#概念-2种子" data-target="概念-2种子">概念 2：种子</a></li><li class="l3"><a href="#概念-3真机替身和真值" data-target="概念-3真机替身和真值">概念 3：真机替身和真值</a></li><li class="l3"><a href="#概念-4勘测和每回合观测" data-target="概念-4勘测和每回合观测">概念 4：勘测和每回合观测</a></li><li class="l3"><a href="#概念-5套件和留出集" data-target="概念-5套件和留出集">概念 5：套件和留出集</a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#taskspickplace" data-target="taskspickplace">tasks/pick_place/</a></li><li class="l3"><a href="#benchmarks" data-target="benchmarks">benchmarks/</a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

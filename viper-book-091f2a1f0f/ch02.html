@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 02 章 构建器、流水线、零件、命令行 · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="02" data-prev="ch01.html" data-next="ch03.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 02 章 · 构建器、流水线、零件、命令行</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li class="active"><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 02 章 · 约 13 分钟</div>
+<h1>02 · 构建器、流水线、零件与命令行</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：VIPER 怎样像 <code>make</code> 一样用内容哈希决定哪个目标该重做；真机失败和孪生不像这两种失败，怎样都靠“往输入里追加一条记录”自动回头修；一条 <code>viper demo</code> 从读 brief 到打印摘要经过了哪些函数。
+<strong>对应代码</strong>：<code>viper/build.py</code>、<code>viper/pipeline.py</code>、<code>viper/parts.py</code>、<code>viper/cli/main.py</code></p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p>VIPER 的其他模块（勘测、孪生、搜索、诊断）都是干活的零件，但总得有人决定：先干哪个、哪些干过不必再干、干完怎么判、判不过怎么办、真机失败后怎么回头。这一章讲的就是这层调度骨架：六个目标依次构建，真机失败后诊断把修正写回输入，再来一轮。</p>
+<p>骨架有四块。<code>build.py</code> 是通用的增量构建器，不到 450 行，不知道孪生、诊断是什么；<code>pipeline.py</code> 是构建脚本，写死 6 个目标各自的依赖、版本号和配方；<code>parts.py</code> 按名字找到并打开仿真、真机、任务这些插件；<code>cli/main.py</code> 是 <code>viper</code> 命令，读入 brief，把前三块装起来跑。</p>
+<p>骨架里有两层回路。外层是“真机不过，诊断后整条链再来一轮”；内层是孪生的小回路：孪生和照片对不上，就让机器人再看一眼或换方法重测，只重建孪生和它之前的目标。没有这层骨架，每改一处都得整条链重跑，而一次发布搜索要上千次仿真、一次真机要 20 个回合。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1构建键">概念 1：构建键<a class="anchor" href="#概念-1构建键" aria-label="本节链接">#</a></h3>
+<p>每个目标的构建键（build key）是一个哈希：</p>
+<div class="math-block">\text{key} = \mathrm{SHA256}(\text{名字},\ \text{版本},\ \{\text{依赖}: \text{依赖内容摘要}\})</div>
+<p>依赖（<code>needs</code>）可以是输入名（<code>twin_fixes</code>，整个目录）、目标名（<code>twin</code>，整个输出）或“目标/文件”（<code>twin/facts.json</code>）。版本（<code>version</code>）写“谁做的”：仿真、真机、作者、设置的身份；依赖写“用什么做的”。<code>unread</code> 列出不读的键，比如孪生和任务不读 brief 里的 <code>settings</code>。键没变且上次通过，就跳过。</p>
+<h3 id="概念-2配方和门槛结论">概念 2：配方和门槛结论<a class="anchor" href="#概念-2配方和门槛结论" aria-label="本节链接">#</a></h3>
+<p>配方（Recipe）只有两个方法：<code>make</code> 把产物写进空目录，<code>accept</code> 读产物返回门槛结论 <code>Verdict(ok, reason, metrics)</code>。构建器只认这两个方法。每次构建都是：建临时目录，<code>make</code>，<code>accept</code>，改名提交到 <code>targets/&lt;名&gt;/&lt;键前16位&gt;/</code>。<strong>不过关的构建也提交</strong>，好让诊断读到失败现场；但“新鲜”只认通过的记录，下次一定重建。</p>
+<h3 id="概念-3路由和只追加的输入">概念 3：路由和只追加的输入<a class="anchor" href="#概念-3路由和只追加的输入" aria-label="本节链接">#</a></h3>
+<p>一次运行有 7 个输入（<code>brief</code>、<code>survey_requests</code>、<code>twin_fixes</code>、<code>perception_fixes</code>、<code>regressions</code>、<code>recovery_seeds</code>、<code>seeds</code>），只追加不修改。路由（Route）是一条诊断结论：往哪个输入追加什么、为什么。诊断只返回路由，不决定重建谁；它往 <code>twin_fixes</code> 加一个文件，依赖它的目标键就变了，影响范围由构建键自动推出。</p>
+<h3 id="概念-4小回路和配额">概念 4：小回路和配额<a class="anchor" href="#概念-4小回路和配额" aria-label="本节链接">#</a></h3>
+<p>小回路（Loop）挂在一个目标上：它门槛不过时，构建器调它的诊断函数拿路由、追加到输入，再从第一个过期目标重建，直到通过或轮数用完。配额（limits）规定每个输入最多收几轮路由。目前只有孪生有小回路，最多 5 轮（初建 1 次，重看 2 次，换方法 2 次），配额是重看 2、换方法 2。例子：机器人远看把 40 mm 方块读成 52 mm，孪生对不上，路由到 <code>survey_requests</code> 让它凑近，第二眼读成 39.87 mm，孪生通过。勘测在孪生之前，所以小回路只能放在构建器里。</p>
+<h3 id="概念-5零件规格和工具交集">概念 5：零件规格和工具交集<a class="anchor" href="#概念-5零件规格和工具交集" aria-label="本节链接">#</a></h3>
+<p>每个零件文件夹有一个 TOML 规格文件，读进来叫 <code>Spec</code>：类型、名字、工具集、仿真特有工具等。核心从不直接 import 零件包，列出零件只读 TOML，用到时才按名字加载，所以没装 Isaac Sim 也能列出它。工具交集是孪生和真机<strong>都</strong>有的工具，策略只许调用它们：demo 里仿真多一个读真值位姿的 <code>sim.get_object_pose</code>，交集里没有它，用它的候选会被拒掉（<a href="ch04.html" class="xref">第 04 章</a>）。</p>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p><code>viper demo</code> 是个玩具世界：把红方块放到盘子上。brief 估计末端偏差 0 mm，替身真机实际偏 7 mm。</p>
+<ol>
+<li>
+<p><strong>入口。</strong> <code>main</code> 解析出 <code>demo</code> 子命令，<code>_demo</code> 取出内置 brief（仿真 <code>fake</code>、真机 <code>toy</code>、任务 <code>pick_place</code>），调 <code>_execute</code>，最多 3 轮。</p>
+</li>
+<li>
+<p><strong>查零件。</strong> <code>resolve</code> 只读 TOML，查出仿真 <code>fake</code>、真机 <code>toy</code>、机器人 <code>toy_arm</code>、作者 <code>FakeAuthor</code>。名字写错在这里就报错，不留空目录。</p>
+</li>
+<li>
+<p><strong>开零件。</strong> 建运行目录，把 brief 存成输入；同一个作者实例既写任务又写策略；<code>open_sim</code> 得到 <code>FakeSim</code>，<code>open_real</code> 得到偏差 7 mm、没有工作台相机的 <code>FakeRobot</code>；设置全取默认，发布门槛 0.8，真机 20 回合、门槛 0.8。</p>
+</li>
+<li>
+<p><strong>组装目标。</strong> <code>targets</code> 算出 5 个搜索算子、5 个工具的交集和各目标版本号，返回 6 个目标。<code>_execute</code> 调 <code>run</code>，传入诊断函数。</p>
+</li>
+<li>
+<p><strong>第 1 轮。</strong> <code>run</code> 调 <code>build</code>，<code>build</code> 调 <code>_build</code> 逐个算键。勘测（键 <code>7b00c875…</code>）因为机器人没相机，什么都没测就通过；孪生按偏差 0 搭好，覆盖 [−2.5, 2.5] mm；任务通过；发布在孪生里 94/100，Wilson 下界 0.8752，过门槛；恢复通过；真机只成功 13/20 = 0.65 &lt; 0.8。<code>_build</code> 先提交失败的构建，再抛 <code>Stopped</code>。</p>
+</li>
+<li>
+<p><strong>诊断与路由。</strong> 异常到 <code>build</code>：真机没有小回路，原样再抛。到 <code>run</code>：失败的是最后一个目标，调诊断（<a href="ch07.html" class="xref">第 07 章</a>）。抓取阶段真机 13/20、孪生 95/100，判为 S（孪生没模拟出真机的情况）；20 回合测得偏差中位数 6.509 mm，不在 [−2.5, 2.5] 内。<code>_route</code> 写出 <code>inputs/twin_fixes/0000.json</code>：</p>
+<div class="code"><div class="code-bar"><span>json</span><button class="copy" type="button">复制</button></div><pre class="hl"><code><span class="p">{</span><span class="nt">"doubt"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"tcp_bias_mm"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.1456</span><span class="p">},</span>
+<span class="w"> </span><span class="nt">"measured"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"tcp_bias_mm"</span><span class="p">:</span><span class="w"> </span><span class="mf">6.509</span><span class="p">},</span>
+<span class="w"> </span><span class="nt">"real"</span><span class="p">:</span><span class="w"> </span><span class="s2">"f5557a9bd968ba72"</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"stages"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"S"</span><span class="p">,</span><span class="w"> </span><span class="nt">"p"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"robot"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">13</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">],</span><span class="w"> </span><span class="nt">"stage"</span><span class="p">:</span><span class="w"> </span><span class="s2">"grasp"</span><span class="p">,</span>
+<span class="w">             </span><span class="nt">"subgraphs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"grasp_sg"</span><span class="p">],</span><span class="w"> </span><span class="nt">"twin"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">95</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">]}]}</span>
+</code></pre></div>
+<p>然后把当前状态存成版本 <code>v0001</code>。</p>
+</li>
+<li>
+<p><strong>第 2 轮。</strong> 勘测的依赖没变，键还是 <code>7b00c875…</code>，打印“up to date”。孪生依赖的 <code>twin_fixes</code> 摘要从 <code>e3b0c442…</code> 变成 <code>7a132d51…</code>，重建，偏差改为 6.509，覆盖 [4.009, 9.009]。任务只依赖 <code>twin/facts.json</code>，里面只有物体清单，逐字节没变，跳过。发布依赖整个孪生，重建；其间有 4 个调用 <code>sim.get_object_pose</code> 的候选被拒，最终 89/100，下界 0.8137。恢复和真机跟着重建，真机 20/20 通过。</p>
+</li>
+<li>
+<p><strong>收尾。</strong> 存版本 <code>v0002</code>，打印每个目标的门槛、键和结果，退出码 0。再跑一次，6 个目标全部跳过。</p>
+</li>
+</ol>
+<p>关键在第 7 步：诊断只加了一个文件，“勘测、任务跳过，其余重建”全是构建键自己推出来的。</p>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  cli[&quot;cli/main.py: main 与 _execute&quot;]
+  res[&quot;parts.resolve 按角色查零件&quot;]
+  opn[&quot;open_sim 与 open_real 按名字加载&quot;]
+  tg[&quot;pipeline.targets 组装 6 个目标&quot;]
+  outer[&quot;build.run 外层闭环&quot;]
+  inner[&quot;build.build 小回路&quot;]
+  ub[&quot;build._build 逐目标算键&quot;]
+  ws[&quot;Workspace 运行目录&quot;]
+  rec[&quot;stages 里的 6 个配方&quot;]
+  diag[&quot;diagnosis 诊断真机失败&quot;]
+  look[&quot;look.routes 孪生重建门槛&quot;]
+  rt[&quot;_route 追加到输入&quot;]
+  cli --&gt; res
+  cli --&gt; opn
+  cli --&gt; tg
+  cli --&gt; outer
+  outer --&gt; inner
+  inner --&gt; ub
+  ub --&gt;|&quot;算键 判新鲜 提交&quot;| ws
+  ub --&gt;|&quot;make 与 accept&quot;| rec
+  outer -.-&gt;|&quot;real 不过&quot;| diag
+  inner -.-&gt;|&quot;twin 不过&quot;| look
+  diag --&gt; rt
+  look --&gt; rt
+  rt --&gt;|&quot;写入 inputs&quot;| ws
+</pre></figure>
+<p>四个文件分三层。命令行层只做读入和组装：把名字变成仿真器和机器人对象，再变成 6 个目标，交给 <code>run</code>。流水线层不执行任何东西，只输出带依赖、版本、配方的目标描述。构建层只认目标、配方、路由和运行目录：算键、判新鲜、调配方、提交，失败时调传进来的诊断函数，把路由写成输入。</p>
+<p>图里两条虚线是两种失败：真机失败走外层诊断，孪生失败走自己的重建门槛。两条路最后都汇到同一个 <code>_route</code>，所以账本里所有路由格式一致。运行目录的读写见<a href="ch01.html" class="xref">第 01 章</a>。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<h3 id="viperbuild.py">viper/build.py<a class="anchor" href="#viperbuild.py" aria-label="本节链接">#</a></h3>
+<h4 id="buildws-targets-untilnone-redobuild.py190"><code>build(ws, targets, until=None, redo=())</code>（<code>build.py:190</code>）<a class="anchor" href="#buildws-targets-untilnone-redobuild.py190" aria-label="本节链接">#</a></h4>
+<p>把 <code>until</code> 之前的目标都变成最新。它反复调 <code>_build</code>；接到 <code>Stopped</code> 时，目标没有小回路就再抛，有就调它的诊断拿路由，丢掉指向配额已满的输入的路由，其余交给 <code>_route</code>，然后从头再建；同一轮里一个输入收到多条路由只算一轮配额。路由全被丢掉或轮数用完就停下；孪生在等机器人去看时直接停，不耗轮数。轮数每次调用重新计，所以 <code>viper resume</code> 时小回路又有满额。</p>
+<h4 id="buildws-order-builds-stalebuild.py293"><code>_build(ws, order, builds, stale)</code>（<code>build.py:293</code>）<a class="anchor" href="#buildws-order-builds-stalebuild.py293" aria-label="本节链接">#</a></h4>
+<p>把每个过期目标各建一次。对每个目标先过直播检查点，算键；新鲜就跳过，否则依次建临时目录、<code>make</code>、<code>accept</code>、提交，门槛不过再抛 <code>Stopped</code>。先提交后抛异常，真机第 1 轮的 20 个回合才能留给诊断读。</p>
+<h4 id="runws-targets--diagnose-rounds3-afterroundbuild.py349"><code>run(ws, targets, *, diagnose, rounds=3, after_round)</code>（<code>build.py:349</code>）<a class="anchor" href="#runws-targets--diagnose-rounds3-afterroundbuild.py349" aria-label="本节链接">#</a></h4>
+<p>外层闭环：每轮调一次 <code>build</code>，成功就返回。只有失败的是<strong>最后一个</strong>目标才诊断；中间目标不过说明在孪生里都没做成，诊断真机差异没意义。诊断没有新路由就停；有就逐条写入，调 <code>after_round</code> 存版本，进下一轮。诊断函数作为参数传入，构建器因此不依赖任何阶段代码。</p>
+<h4 id="routews-route-loopbuild.py424"><code>_route(ws, route, loop=&quot;&quot;)</code>（<code>build.py:424</code>）<a class="anchor" href="#routews-route-loopbuild.py424" aria-label="本节链接">#</a></h4>
+<p>两层回路唯一的写入点：按下一个四位编号把条目追加到输入，账本记一行路由，小回路发出的再标上目标名。</p>
+<h3 id="viperpipeline.py">viper/pipeline.py<a class="anchor" href="#viperpipeline.py" aria-label="本节链接">#</a></h3>
+<h4 id="targets-sim-real-taskauthor-graphauthor-settings-...pipeline"><code>targets(*, sim, real, task_author, graph_author, settings, ...)</code>（<code>pipeline.py:137</code>）<a class="anchor" href="#targets-sim-real-taskauthor-graphauthor-settings-...pipeline" aria-label="本节链接">#</a></h4>
+<p>把仿真、真机、作者和设置组装成 6 个目标，没有 I/O。勘测和真机的版本含真机身份，发布和恢复的版本含仿真、作者、工具集和搜索设置。勘测只依赖 <code>survey_requests</code>；孪生依赖 brief、勘测结果和 <code>twin_fixes</code>，并挂上小回路；任务只依赖 brief 和 <code>twin/facts.json</code>；发布、恢复依赖孪生和各自的修正输入；真机只依赖恢复。所以改真机回合数只重跑真机。</p>
+<h4 id="diagnosissimpipeline.py335"><code>diagnosis(sim)</code>（<code>pipeline.py:335</code>）<a class="anchor" href="#diagnosissimpipeline.py335" aria-label="本节链接">#</a></h4>
+<p>返回外层诊断函数，并绑上一个重放回调：把真机失败回合的起始状态交给 <code>sim.rehearse</code>，在孪生里看能否复现。诊断代码因此不知道仿真器是谁。</p>
+<h3 id="viperparts.py">viper/parts.py<a class="anchor" href="#viperparts.py" aria-label="本节链接">#</a></h3>
+<h4 id="opensimname-options--embodiment-camerasparts.py590"><code>open_sim(name, options, *, embodiment, cameras)</code>（<code>parts.py:590</code>）<a class="anchor" href="#opensimname-options--embodiment-camerasparts.py590" aria-label="本节链接">#</a></h4>
+<p>读规格，检查要装的机器人在仿真名单里，按名字 import 零件包，调它的 <code>make_sim</code>，再把真机的相机交给它。<code>open_real</code>（<code>:626</code>）同理，调 <code>make_real</code>。</p>
+<h4 id="resolvebriefparts.py761"><code>resolve(brief)</code>（<code>parts.py:761</code>）<a class="anchor" href="#resolvebriefparts.py761" aria-label="本节链接">#</a></h4>
+<p>把 brief 按角色命名的零件查实：翻译旧名，找真机规格，补默认机器人，按任务和仿真挑作者，校验仿真装得下机器人。它只读规格，所以放在最前面，建目录前就报出名字错误。</p>
+<h3 id="viperclimain.py">viper/cli/main.py<a class="anchor" href="#viperclimain.py" aria-label="本节链接">#</a></h3>
+<h4 id="mainargvnonemain.py81"><code>main(argv=None)</code>（<code>main.py:81</code>）<a class="anchor" href="#mainargvnonemain.py81" aria-label="本节链接">#</a></h4>
+<p>建 argparse 树，每个子命令绑一个处理函数，调用它。门槛不过是预期结局，所以变成一行 ERROR 和退出码 1，不打回溯；孪生在等机器人去看时是 4，被页面要求停止时是 3。</p>
+<h4 id="executebrief-out--until-rounds-redomain.py514"><code>_execute(brief, out, *, until, rounds, redo=())</code>（<code>main.py:514</code>）<a class="anchor" href="#executebrief-out--until-rounds-redomain.py514" aria-label="本节链接">#</a></h4>
+<p>把一次运行装起来：查零件、建目录、存 brief、开零件、读设置、组装目标。没给 <code>--until</code> 时走 <code>run</code> 闭环，否则只建到指定目标。<code>finally</code> 里无论成败都记结局、打印摘要；信号被转成 <code>BaseException</code> 子类，免得被 <code>except Exception</code> 吞掉。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p>构建器只认内容，要不要重建完全由名字、版本、依赖摘要的哈希决定。依赖写用什么做，版本写谁做的，两者分开带来精确的增量重建。外层闭环和孪生小回路共用一套机制：门槛不过，诊断出路由，追加到输入，从第一个过期目标重建。</p>
+<p>局限：孪生和任务依赖整个 brief，改无关的键也会重建；代码不进键，改了配方要手动 <code>--redo</code>；6 个目标写死成线性序列，不能并行；只有孪生有小回路，<code>resume</code> 能无限续命，没有总预算。</p>
+<p>改进：让依赖可以只指 brief 的某几个键，把配方源码的摘要并进版本；把目标列表改成带拓扑排序和并行的注册表，给发布和真机也配小回路和记在账本里的总预算；再加一个 <code>viper plan</code>，构建前列出会重建什么、为什么。真机很贵，按回车前就该知道会不会触发它。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch01.html"><small>上一章</small><span>第 01 章 core 基础层</span></a><a class="next" href="ch03.html"><small>下一章</small><span>第 03 章 搜索引擎与统计门槛</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1构建键" data-target="概念-1构建键">概念 1：构建键</a></li><li class="l3"><a href="#概念-2配方和门槛结论" data-target="概念-2配方和门槛结论">概念 2：配方和门槛结论</a></li><li class="l3"><a href="#概念-3路由和只追加的输入" data-target="概念-3路由和只追加的输入">概念 3：路由和只追加的输入</a></li><li class="l3"><a href="#概念-4小回路和配额" data-target="概念-4小回路和配额">概念 4：小回路和配额</a></li><li class="l3"><a href="#概念-5零件规格和工具交集" data-target="概念-5零件规格和工具交集">概念 5：零件规格和工具交集</a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#viperbuild.py" data-target="viperbuild.py">viper/build.py</a></li><li class="l3"><a href="#viperpipeline.py" data-target="viperpipeline.py">viper/pipeline.py</a></li><li class="l3"><a href="#viperparts.py" data-target="viperparts.py">viper/parts.py</a></li><li class="l3"><a href="#viperclimain.py" data-target="viperclimain.py">viper/cli/main.py</a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

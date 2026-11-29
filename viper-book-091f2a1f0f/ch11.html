@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 11 章 MuJoCo 与 LIBERO · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="11" data-prev="ch10.html" data-next="ch12.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 11 章 · MuJoCo 与 LIBERO</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li class="active"><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 11 章 · 约 13 分钟</div>
+<h1>11 · MuJoCo 与 LIBERO 后端</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：主进程和仿真进程只靠任务目录交流，孪生和“真机”共用一个 worker；勘测和修正怎样变成布局、BDDL 和 MuJoCo 场景；策略的一次移动怎样变成控制步，成功怎样判定。
+<strong>对应代码</strong>：<code>simulation/mujoco/</code> 下的 <code>libero.py</code>、<code>worker.py</code>、<code>layout.py</code>、<code>scan.py</code>、<code>sight.py</code>、<code>eyes.py</code>（<code>yam/</code> 见<a href="ch13.html" class="xref">第 13 章</a>）</p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p>VIPER 核心不认识任何仿真器，只调用 <code>Simulator</code> 协议的几个方法：<code>build_twin</code> 建孪生，<code>look_twin</code> 给重建门槛渲染孪生，<code>rehearse</code> 在孪生里试跑策略图。这个目录是协议在 MuJoCo 加 LIBERO 上的实现。LIBERO 是建在 robosuite（基于 MuJoCo 的机器人仿真框架）上的桌面基准：一台 Panda 机械臂、几样杂货和一个篮子，场景写在 BDDL 文件里（一种类似 PDDL 的场景描述语言）。</p>
+<p>在闭环里它覆盖了 survey（机器人只用相机看桌面）、twin（把看到的东西摆成场景）、release 和 recoveries 里每次“在孪生里跑一下”，以及 real：LIBERO 线的“真机”就是基准本身（<a href="ch17.html" class="xref">第 17 章</a>），它和孪生共用同一个 <code>worker.py</code>，两者的差距只剩“孪生建得像不像”。没有它，闭环只能停在 <code>viper demo</code> 的玩具公式上。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1任务目录和分片">概念 1：任务目录和分片<a class="anchor" href="#概念-1任务目录和分片" aria-label="本节链接">#</a></h3>
+<p>主进程从不 import MuJoCo。每次要仿真，它写一个<strong>任务目录</strong>：<code>job.json</code>（模式、场景、实例）、<code>worker.py</code> 和几个辅助文件、可选的策略图。执行器（<a href="ch08.html" class="xref">第 08 章</a>）在远端 GPU 机上运行 <code>python worker.py &lt;目录&gt; &lt;分片号&gt; &lt;分片数&gt;</code>，worker 每做完一个实例写一行 <code>results-&lt;分片号&gt;.jsonl</code>。<strong>分片</strong>是把实例按下标取模分给几个进程并行。两边只交换文件，LIBERO 的旧依赖就关在远端。</p>
+<h3 id="概念-2台架-bench">概念 2：台架 <code>Bench</code><a class="anchor" href="#概念-2台架-bench" aria-label="本节链接">#</a></h3>
+<p><code>Bench</code> 是 worker 里“一个 LIBERO 场景加上机器人工具加裁判”。它按 BDDL 建出环境，提供 <code>start</code>（摆起点）、10 个 <code>robot.*</code> 工具（如 <code>go_to_pose</code>、<code>close_gripper</code>）和 <code>judge</code>（判成功）。<code>gap</code> 引擎（<a href="ch04.html" class="xref">第 04 章</a>）按工具名回调它们。建环境很慢，一个分片只建一个 <code>Bench</code>。</p>
+<h3 id="概念-3任务孪生和勘测孪生">概念 3：任务孪生和勘测孪生<a class="anchor" href="#概念-3任务孪生和勘测孪生" aria-label="本节链接">#</a></h3>
+<p><code>twin = &quot;task&quot;</code> 直接打开基准自带的 BDDL，是完美孪生，作对照组。<code>twin = &quot;survey&quot;</code> 才是 real2sim：相机认出每样东西是目录 26 种资产中的哪种、测出位置，再重摆一个场景。另有 <code>perception</code>：<code>&quot;truth&quot;</code> 给分割真值，<code>&quot;rgb&quot;</code> 只给彩色和深度，策略要自己用 OWLv2（检测模型）和 SAM 2（分割模型）找东西。</p>
+<h3 id="概念-4布局和抽样范围">概念 4：布局和抽样范围<a class="anchor" href="#概念-4布局和抽样范围" aria-label="本节链接">#</a></h3>
+<p><strong>布局</strong>是一份物体清单：资产种类、位置 <code>x</code>、<code>y</code>、朝向 <code>yaw</code>、随机半宽 <code>spread</code>、是否容器。LIBERO 只会从 BDDL 建场景，所以先把布局写成 BDDL，加载后再把物体挪到精确位置。<code>spread</code> 也写进 <code>support.json</code>，比如 <code>&quot;basket_1_x_mm&quot;: [-120, -80]</code>：孪生是一个范围，策略要在整个范围里都成功。</p>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p>自带 brief 的指令是 “pick up the alphabet soup and place it in the basket”，<code>twin = &quot;survey&quot;</code>，<code>perception = &quot;rgb&quot;</code>，48 个训练实例，分 4 片。</p>
+<ol>
+<li>
+<p><strong>渲染资产目录。</strong> <code>LiberoRobot</code> 发 <code>catalogue</code> 任务。worker 为每种资产起一个子进程（MuJoCo 的 EGL 上下文不释放，一个进程建几十个环境会耗尽帧缓冲），从 4 个朝向渲染，用 OWLv2 算 exemplar 字符串，即“长相”的嵌入向量。结果缓存在远端。</p>
+</li>
+<li>
+<p><strong>勘测。</strong> worker 用场景相机拍一张，再把手移到 4 个点、高 0.45 m，用腕部相机各拍一张。<code>scan</code> 找出掩码、反投影成点云，丢掉太矮（低于 12 mm）、太高（超过 0.3 m）、太宽（超过 0.35 m）的，再用 VLM 认出汤罐和篮子：篮子在 <span class="math-inline">(-0.10, 0.20)</span> m，汤罐在 <span class="math-inline">(0.05, -0.10)</span> m，篮子 x 的视角分歧 20 mm。</p>
+</li>
+<li>
+<p><strong>生成布局。</strong> <code>build_twin</code> 把勘测交给 <code>_rebuilt</code>：汤罐排第一（BDDL 的 <code>obj_of_interest</code> 取第一个），篮子 <code>spread</code> 是 <code>[0.02, 0.01, 0.15]</code>，<code>support</code> 里篮子 x 是 <code>[-120, -80]</code>。</p>
+</li>
+<li>
+<p><strong>建模型。</strong> <code>describe</code> 任务让 worker 建 <code>Bench</code>：<code>layout.problem</code> 写出 <code>rebuilt.bddl</code>，LIBERO 解析它、拼出 MuJoCo 模型。物体和目标写进 <code>facts.json</code>，孪生目录共 5 个文件。</p>
+</li>
+<li>
+<p><strong>门槛与修正。</strong> <code>look_twin</code> 让 worker 把机械臂摆到每张照片拍摄时的关节角重拍孪生，交给<a href="ch05.html" class="xref">第 05 章</a>的门槛比较。假设篮子真实 x 被钉在 −200 mm、分歧 30 mm，就追加 <code>inputs/twin_fixes/0000.json</code>。下一轮篮子变成：</p>
+<div class="code"><div class="code-bar"><span>json</span><button class="copy" type="button">复制</button></div><pre class="hl"><code><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"basket_1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"x"</span><span class="p">:</span><span class="w"> </span><span class="mf">-0.2</span><span class="p">,</span><span class="w"> </span><span class="nt">"y"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.2</span><span class="p">,</span><span class="w"> </span><span class="nt">"spread"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">0.03</span><span class="p">,</span><span class="w"> </span><span class="mf">0.01</span><span class="p">,</span><span class="w"> </span><span class="mf">0.15</span><span class="p">]}</span>
+</code></pre></div>
+<p><code>support</code> 变成 <code>[-230, -170]</code>。修正只改 <code>x</code>、<code>y</code>、<code>spread</code>。</p>
+</li>
+<li>
+<p><strong>自检。</strong> <code>check_goal</code> 发 4 个 <code>selftest</code> 实例，摆好后只问目标是否已成立；4 个都否，才进入搜索。</p>
+</li>
+<li>
+<p><strong>跑训练实例。</strong> <code>rehearse</code> 写下 48 个实例，种子由实例名哈希得出（<code>train/0</code> 是 2731886508），所以同一实例永远摆得一样。分片 1 拿到 <code>train/1, 5, …, 45</code> 共 12 个，逐个 <code>start</code> 后跑 look、pick、place 三个子图。每次 <code>go_to_pose</code> 由 <code>Bench.move</code> 伺服，停下时离目标超过 3 cm 节点就失败；pick 里下降那一步容差收紧到 1.5 cm，抓完读夹爪开度小于 0.05 就判空手。预算 280 步，每步 1/20 秒，即 14 秒仿真时间。</p>
+</li>
+<li>
+<p><strong>判定。</strong> 图跑完，<code>judge</code> 让场景静置 10 步，用重写的 <code>In</code> 判汤罐是否在篮子里，写一行结果。执行器拉回 4 片结果，故障实例重跑一次。</p>
+</li>
+</ol>
+<p>当真机时只有四处不同：用基准固定起始状态；打开基准自带 BDDL；任何一步成功过就算成功；以感知状态报告终点。</p>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  fixes[&quot;勘测结果与 twin_fixes 修正&quot;] --&gt; bt[&quot;LiberoSim.build_twin 与 _rebuilt&quot;]
+  bt --&gt;|&quot;写孪生目录&quot;| jobs[&quot;JobSim 与 LiberoRobot 写任务目录&quot;]
+  jobs --&gt; ex[&quot;Executor 启动 N 个分片&quot;]
+  ex --&gt;|&quot;python worker.py&quot;| sv[&quot;worker.serve 按模式分派&quot;]
+  sv --&gt; bn[&quot;Bench 由 BDDL 建环境&quot;]
+  bn --&gt;|&quot;有布局&quot;| lay[&quot;layout.problem 与 layout.place&quot;]
+  sv --&gt;|&quot;survey&quot;| scn[&quot;scan 与 sight 只用相机认物体&quot;]
+  sv --&gt;|&quot;rollout&quot;| run[&quot;episode.run_policy 调 gap&quot;]
+  run --&gt;|&quot;robot 工具&quot;| mv[&quot;Bench.move 逐步伺服&quot;]
+  run --&gt; jg[&quot;Bench.judge 判成功&quot;]
+  jg --&gt; res[&quot;results-k.jsonl 回到主进程&quot;]
+</pre></figure>
+<p>数据以文件单向流动：主进程写 <code>job.json</code>，worker 写结果和媒体。主进程一侧的 <code>libero.py</code> 只把 brief 和修正翻译成 <code>scene.json</code>，再把孪生目录翻译成任务目录，从不碰 MuJoCo 状态；恢复搜索要的“失败状态附近的变体”也只是往状态里加一个 <code>jitter</code> 种子，真正的挪动在 worker 里按种子做。worker 一侧分三层：<code>serve</code> 调度，<code>Bench</code> 封装环境、工具和裁判，<code>layout</code>、<code>scan</code>、<code>sight</code>、<code>eyes</code> 分别负责布局与 BDDL、从图里找东西、像素与世界的几何、调用视觉模型。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<h3 id="simulationmujocolibero.py"><code>simulation/mujoco/libero.py</code><a class="anchor" href="#simulationmujocolibero.py" aria-label="本节链接">#</a></h3>
+<h4 id="liberosim.buildtwinself-brief-fixes-outlibero.py157"><code>LiberoSim.build_twin(self, brief, fixes, out)</code>（<code>libero.py:157</code>）<a class="anchor" href="#liberosim.buildtwinself-brief-fixes-outlibero.py157" aria-label="本节链接">#</a></h4>
+<p>把 brief 和修正翻译成孪生目录。它找最后一条带布局的修正，把它及之后所有修正的测量合并交给 <code>_rebuilt</code>；没有布局就打开基准任务。随后发一次 <code>describe</code> 验证 BDDL 能被 LIBERO 加载，并拿到规范化的物体名和目标，再写 5 个文件。只用最近一次勘测的布局、叠加之后的修正，所以门槛只改一个 x 时不必重新勘测整张桌子。</p>
+<h4 id="rebuiltsurveyed-instruction-measured-doubt-spanslibero.py308"><code>_rebuilt(surveyed, instruction, measured, doubt, spans)</code>（<code>libero.py:308</code>）<a class="anchor" href="#rebuiltsurveyed-instruction-measured-doubt-spanslibero.py308" aria-label="本节链接">#</a></h4>
+<p>把勘测和修正变成布局、物体样子和 <code>support</code>。没认出目标和容器就抛错。每个 x、y 有测量就用它，半宽取勘测分歧、测量不确定度、门槛范围三者最大值。</p>
+<h3 id="simulationmujocoworker.py"><code>simulation/mujoco/worker.py</code><a class="anchor" href="#simulationmujocoworker.py" aria-label="本节链接">#</a></h3>
+<h4 id="serveargvworker.py1028"><code>serve(argv)</code>（<code>worker.py:1028</code>）<a class="anchor" href="#serveargvworker.py1028" aria-label="本节链接">#</a></h4>
+<p>分片入口：取 <span class="math-inline">i \bmod \text{shards} = \text{shard}</span> 的实例，建一次 <code>Bench</code>，按模式逐个分派。单个实例的异常变成一行 <code>worker_error</code>，不影响其它实例。</p>
+<h4 id="bench.startself-instance-goalworker.py314"><code>Bench.start(self, instance, goal)</code>（<code>worker.py:314</code>）<a class="anchor" href="#bench.startself-instance-goalworker.py314" aria-label="本节链接">#</a></h4>
+<p>摆起点，优先级是失败终点、基准 <code>init</code>、按种子抽样再 <code>layout.place</code>。稳定步不计预算；从失败终点开始则继承已用步数。打滑用独立随机流 <code>slip-{seed}</code> 决定。</p>
+<h4 id="bench.moveself-position-rotation-steps-guardworker.py597"><code>Bench.move(self, position, rotation, steps, guard)</code>（<code>worker.py:597</code>）<a class="anchor" href="#bench.moveself-position-rotation-steps-guardworker.py597" aria-label="本节链接">#</a></h4>
+<p>比例伺服：每步算误差，截到 5 cm 和 0.5 rad，发出 <span class="math-inline">(e/0.05,\ \omega/0.5,\ \text{grip})</span>。误差小于 4 mm 算到达，连续 12 步没进展算卡住；<code>guard</code> 发现夹爪空了就报“东西掉了”。没有规划和避障。</p>
+<h4 id="bench.checkpointselfworker.py375"><code>Bench.checkpoint(self)</code>（<code>worker.py:375</code>）<a class="anchor" href="#bench.checkpointselfworker.py375" aria-label="本节链接">#</a></h4>
+<p>每次工具调用后报告与目标有关的事实：夹爪合着且物体离夹持点小于 8 cm 报 <code>held(...)</code>，超过 10 cm 报 <code>clear(hand, ...)</code>，目标成立报 <code>in(alphabet_soup_1, basket_1)</code>。任务的阶段（抓到、放好）靠这些事实判断走到了哪一步。</p>
+<h4 id="bench.holdsself-predicateworker.py526"><code>Bench._holds(self, predicate)</code>（<code>worker.py:526</code>）<a class="anchor" href="#bench.holdsself-predicateworker.py526" aria-label="本节链接">#</a></h4>
+<p>判 <code>In</code> 时先要求接触，再把物体位置变换到区域坐标系 <span class="math-inline">w = R^{\top}(p - p_{\text{region}})</span> 比较。LIBERO 沿世界轴比较，篮子转 45° 时几乎没有“里面”；勘测出的朝向可以是任意角度，所以重写。</p>
+<h4 id="episodebench-job-jobdir-instance-shardworker.py1566"><code>_episode(bench, job, job_dir, instance, shard)</code>（<code>worker.py:1566</code>）<a class="anchor" href="#episodebench-job-jobdir-instance-shardworker.py1566" aria-label="本节链接">#</a></h4>
+<p>跑图再 <code>judge</code>；<code>judge</code> 先静置 10 步抓住“放进去又滚出来”，孪生只看结束时目标，真机任何一步成功过就算。结局分为 <code>success</code>、<code>truncated</code>、<code>goal_unmet</code>（策略以为成功）、<code>graph_failure</code>（策略知道失败），失败行带 <code>blame</code>。超预算但目标成立也算成功。</p>
+<h3 id="simulationmujocolayout.py"><code>simulation/mujoco/layout.py</code><a class="anchor" href="#simulationmujocolayout.py" aria-label="本节链接">#</a></h3>
+<h4 id="problemlayout-goal-languagelayout.py60"><code>problem(layout, goal, language)</code>（<code>layout.py:60</code>）<a class="anchor" href="#problemlayout-goal-languagelayout.py60" aria-label="本节链接">#</a></h4>
+<p>把布局写成 BDDL：每个物体一个 ±0.01 m 的地面小区域，容器加 <code>contain_region</code>，第一个物体是 <code>obj_of_interest</code>。放大资产先注册进 LIBERO。</p>
+<h4 id="placeworld-layout-seed-spreadtruelayout.py208"><code>place(world, layout, seed, spread=True)</code>（<code>layout.py:208</code>）<a class="anchor" href="#placeworld-layout-seed-spreadtruelayout.py208" aria-label="本节链接">#</a></h4>
+<p>按种子在 <code>spread</code> 内抽 x、y、yaw，足迹重叠就重抽，最多 40 次后退回名义值；再转正、平移、清零速度。高度不抽样。</p>
+<h3 id="simulationmujocoscan.py"><code>simulation/mujoco/scan.py</code><a class="anchor" href="#simulationmujocoscan.py" aria-label="本节链接">#</a></h3>
+<h4 id="scaneyes-views-named-catalogue-vlmscan.py339"><code>scan(eyes, views, named, catalogue, vlm)</code>（<code>scan.py:339</code>）<a class="anchor" href="#scaneyes-views-named-catalogue-vlmscan.py339" aria-label="本节链接">#</a></h4>
+<p>勘测核心：出掩码、跨视角归组、拟合包围盒，丢掉桌外的、合并碎片。点名角色从最像目录资产的前 4 个候选里用 VLM 两两比较选出，没有 VLM 就选 exemplar 最像的。位置不确定度就是布局的 <code>spread</code>。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p>这一章把 <code>Simulator</code> 协议接到 MuJoCo 和 LIBERO 上：主进程和仿真进程只交换文件；孪生和真机共用一个 <code>Bench</code>，差距限定在孪生本身；孪生是按种子抽样的范围。</p>
+<p>局限：<code>Bench.move</code> 没有运动规划；勘测孪生只能建“放进容器”，可修正的只有 x、y，物理参数不在孪生里；真机观测键用米（<code>_x_m</code>）、孪生用毫米（<code>_x_mm</code>），诊断修不了孪生，修正只来自门槛；分片是静态取模。</p>
+<p>改进：把观测改成毫米并加测试，接通真机到孪生的修正；把质量、摩擦写进 <code>support.json</code>；给 <code>go_to_pose</code> 加逆运动学和碰撞检查；用 MJX 或 MuJoCo Warp 批量仿真，分片改成工作队列。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch10.html"><small>上一章</small><span>第 10 章 小型仿真后端</span></a><a class="next" href="ch12.html"><small>下一章</small><span>第 12 章 Isaac Sim 后端</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1任务目录和分片" data-target="概念-1任务目录和分片">概念 1：任务目录和分片</a></li><li class="l3"><a href="#概念-2台架-bench" data-target="概念-2台架-bench">概念 2：台架 <code>Bench</code></a></li><li class="l3"><a href="#概念-3任务孪生和勘测孪生" data-target="概念-3任务孪生和勘测孪生">概念 3：任务孪生和勘测孪生</a></li><li class="l3"><a href="#概念-4布局和抽样范围" data-target="概念-4布局和抽样范围">概念 4：布局和抽样范围</a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#simulationmujocolibero.py" data-target="simulationmujocolibero.py"><code>simulation/mujoco/libero.py</code></a></li><li class="l3"><a href="#simulationmujocoworker.py" data-target="simulationmujocoworker.py"><code>simulation/mujoco/worker.py</code></a></li><li class="l3"><a href="#simulationmujocolayout.py" data-target="simulationmujocolayout.py"><code>simulation/mujoco/layout.py</code></a></li><li class="l3"><a href="#simulationmujocoscan.py" data-target="simulationmujocoscan.py"><code>simulation/mujoco/scan.py</code></a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

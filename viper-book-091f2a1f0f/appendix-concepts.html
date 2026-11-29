@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>附录 B 概念索引 · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="concepts" data-prev="appendix-functions.html" data-next="">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">附录 B · 概念索引</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li class="active"><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+<ul class="side-sub">
+<li><a href="#c-00" data-target="c-00">第 00 章 总览：先读这一篇</a></li>
+<li><a href="#c-01" data-target="c-01">第 01 章 core 基础层</a></li>
+<li><a href="#c-02" data-target="c-02">第 02 章 构建器、流水线、零件、命令行</a></li>
+<li><a href="#c-03" data-target="c-03">第 03 章 搜索引擎与统计门槛</a></li>
+<li><a href="#c-04" data-target="c-04">第 04 章 策略图、编辑与恢复拼接</a></li>
+<li><a href="#c-05" data-target="c-05">第 05 章 孪生重建门槛 look</a></li>
+<li><a href="#c-06" data-target="c-06">第 06 章 评审、勘测、孪生、任务</a></li>
+<li><a href="#c-07" data-target="c-07">第 07 章 发布、恢复、真机、诊断</a></li>
+<li><a href="#c-08" data-target="c-08">第 08 章 任务执行层与在线监控</a></li>
+<li><a href="#c-09" data-target="c-09">第 09 章 直播页、Vi 助手、技能库、打包</a></li>
+<li><a href="#c-10" data-target="c-10">第 10 章 小型仿真后端</a></li>
+<li><a href="#c-11" data-target="c-11">第 11 章 MuJoCo 与 LIBERO</a></li>
+<li><a href="#c-12" data-target="c-12">第 12 章 Isaac Sim 后端</a></li>
+<li><a href="#c-13" data-target="c-13">第 13 章 YAM 真机驱动与 MuJoCo 孪生</a></li>
+<li><a href="#c-14" data-target="c-14">第 14 章 Hanoi 勘测、视觉与作者</a></li>
+<li><a href="#c-15" data-target="c-15">第 15 章 Hanoi 真机策略图（逐脚本）</a></li>
+<li><a href="#c-16" data-target="c-16">第 16 章 Hanoi 真机工具、孪生数据与测试</a></li>
+<li><a href="#c-17" data-target="c-17">第 17 章 拾放任务与基准</a></li>
+</ul>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">附录 B</div>
+<h1>附录 B · 概念索引</h1>
+<p class="lead">每章第二部分“先懂这几个概念”里讲过的概念，共 <b>89</b> 个，按章排列。读到不认识的词，先来这里找。</p>
+<h2 id="c-00">第 00 章 · 总览：先读这一篇<a class="anchor" href="#c-00">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch00.html#概念-1构建键">构建键</a></li>
+<li><a href="ch00.html#概念-2运行目录与提交">运行目录与提交</a></li>
+<li><a href="ch00.html#概念-3输入与追加">输入与追加</a></li>
+<li><a href="ch00.html#概念-4门槛">门槛</a></li>
+<li><a href="ch00.html#概念-5实例rollout-与阶段">实例、Rollout 与阶段</a></li>
+<li><a href="ch00.html#概念-6路由">路由</a></li>
+</ol>
+<h2 id="c-01">第 01 章 · core 基础层<a class="anchor" href="#c-01">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch01.html#概念-1运行目录">运行目录</a></li>
+<li><a href="ch01.html#概念-2内容摘要和构建键">内容摘要和构建键</a></li>
+<li><a href="ch01.html#概念-3构建记录和门槛结论">构建记录和门槛结论</a></li>
+<li><a href="ch01.html#概念-4直播通道和检查点">直播通道和检查点</a></li>
+<li><a href="ch01.html#概念-5范围">范围</a></li>
+</ol>
+<h2 id="c-02">第 02 章 · 构建器、流水线、零件、命令行<a class="anchor" href="#c-02">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch02.html#概念-1构建键">构建键</a></li>
+<li><a href="ch02.html#概念-2配方和门槛结论">配方和门槛结论</a></li>
+<li><a href="ch02.html#概念-3路由和只追加的输入">路由和只追加的输入</a></li>
+<li><a href="ch02.html#概念-4小回路和配额">小回路和配额</a></li>
+<li><a href="ch02.html#概念-5零件规格和工具交集">零件规格和工具交集</a></li>
+</ol>
+<h2 id="c-03">第 03 章 · 搜索引擎与统计门槛<a class="anchor" href="#c-03">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch03.html#概念-1候选和搜索树">候选和搜索树</a></li>
+<li><a href="ch03.html#概念-2实例和配对比较">实例和配对比较</a></li>
+<li><a href="ch03.html#概念-3三道统计关">三道统计关</a></li>
+<li><a href="ch03.html#概念-4ucb-选父节点">UCB 选父节点</a></li>
+<li><a href="ch03.html#概念-5算子和-thompson-采样">算子和 Thompson 采样</a></li>
+</ol>
+<h2 id="c-04">第 04 章 · 策略图、编辑与恢复拼接<a class="anchor" href="#c-04">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch04.html#概念-1策略目录与-gap-图">策略目录与 GaP 图</a></li>
+<li><a href="ch04.html#概念-2字面量与可调参数">字面量与可调参数</a></li>
+<li><a href="ch04.html#概念-3工具交集检查">工具交集检查</a></li>
+<li><a href="ch04.html#概念-4算子与编辑语言">算子与编辑语言</a></li>
+<li><a href="ch04.html#概念-5放弃点恢复链与拼接">放弃点、恢复链与拼接</a></li>
+</ol>
+<h2 id="c-05">第 05 章 · 孪生重建门槛 look<a class="anchor" href="#c-05">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch05.html#概念-1四个读数和门槛线">四个读数和门槛线</a></li>
+<li><a href="ch05.html#概念-2清晰视角和差视角">清晰视角和差视角</a></li>
+<li><a href="ch05.html#概念-3五类原因和去处">五类原因和去处</a></li>
+<li><a href="ch05.html#概念-4范围和小闭环配额">范围和小闭环配额</a></li>
+</ol>
+<h2 id="c-06">第 06 章 · 评审、勘测、孪生、任务<a class="anchor" href="#c-06">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch06.html#概念-1勘测结果-survey.json">勘测结果 survey.json</a></li>
+<li><a href="ch06.html#概念-2布景scenery">布景（scenery）</a></li>
+<li><a href="ch06.html#概念-3评审差异与对账">评审、差异与对账</a></li>
+<li><a href="ch06.html#概念-4评审路由">评审路由</a></li>
+<li><a href="ch06.html#概念-5相关卡门和轮数上限">相关、卡门和轮数上限</a></li>
+</ol>
+<h2 id="c-07">第 07 章 · 发布、恢复、真机、诊断<a class="anchor" href="#c-07">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch07.html#概念-1门槛运行gate-runs">门槛运行（gate runs）</a></li>
+<li><a href="ch07.html#概念-2回归实例与恢复种子">回归实例与恢复种子</a></li>
+<li><a href="ch07.html#概念-3缺口与恢复变体">缺口与恢复变体</a></li>
+<li><a href="ch07.html#概念-4阶段发现-s--g--k--execution">阶段发现 S / G / K / execution</a></li>
+<li><a href="ch07.html#概念-5模型作者modelauthor">模型作者（ModelAuthor）</a></li>
+</ol>
+<h2 id="c-08">第 08 章 · 任务执行层与在线监控<a class="anchor" href="#c-08">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch08.html#概念-1任务目录job">任务目录（job）</a></li>
+<li><a href="ch08.html#概念-2workerbench-和分片">worker、Bench 和分片</a></li>
+<li><a href="ch08.html#概念-3失败和故障fault">失败和故障（fault）</a></li>
+<li><a href="ch08.html#概念-4段segment和触发trigger">段（segment）和触发（trigger）</a></li>
+<li><a href="ch08.html#概念-5manifest-与四种选择">manifest 与四种选择</a></li>
+</ol>
+<h2 id="c-09">第 09 章 · 直播页、Vi 助手、技能库、打包<a class="anchor" href="#c-09">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch09.html#概念-1直播通道live-目录">直播通道（live/ 目录）</a></li>
+<li><a href="ch09.html#概念-2检查点checkpoint">检查点（checkpoint）</a></li>
+<li><a href="ch09.html#概念-3vi-的动作action">Vi 的动作（action）</a></li>
+<li><a href="ch09.html#概念-4策略包package和版本version">策略包（package）和版本（version）</a></li>
+<li><a href="ch09.html#概念-5技能库与-skills.lock">技能库与 skills.lock</a></li>
+</ol>
+<h2 id="c-10">第 10 章 · 小型仿真后端<a class="anchor" href="#c-10">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch10.html#概念-1simulator-协议">Simulator 协议</a></li>
+<li><a href="ch10.html#概念-2孪生目录与-support.json">孪生目录与 support.json</a></li>
+<li><a href="ch10.html#概念-3进程内后端与作业后端">进程内后端与作业后端</a></li>
+<li><a href="ch10.html#概念-4bench-与-13-个引擎钩子">bench 与 13 个引擎钩子</a></li>
+<li><a href="ch10.html#概念-5裁判与-checkpoint-事实">裁判与 checkpoint 事实</a></li>
+</ol>
+<h2 id="c-11">第 11 章 · MuJoCo 与 LIBERO<a class="anchor" href="#c-11">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch11.html#概念-1任务目录和分片">任务目录和分片</a></li>
+<li><a href="ch11.html#概念-2台架-bench">台架 Bench</a></li>
+<li><a href="ch11.html#概念-3任务孪生和勘测孪生">任务孪生和勘测孪生</a></li>
+<li><a href="ch11.html#概念-4布局和抽样范围">布局和抽样范围</a></li>
+</ol>
+<h2 id="c-12">第 12 章 · Isaac Sim 后端<a class="anchor" href="#c-12">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch12.html#概念-1作业目录和-worker">作业目录和 worker</a></li>
+<li><a href="ch12.html#概念-2带孔的环与碰撞组">带孔的环与碰撞组</a></li>
+<li><a href="ch12.html#概念-3变体和范围">变体和范围</a></li>
+<li><a href="ch12.html#概念-4末端偏差tcpbias">末端偏差（tcp_bias）</a></li>
+<li><a href="ch12.html#概念-5排列和裁判">排列和裁判</a></li>
+</ol>
+<h2 id="c-13">第 13 章 · YAM 真机驱动与 MuJoCo 孪生<a class="anchor" href="#c-13">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch13.html#概念-1主机端口和线协议">主机、端口和线协议</a></li>
+<li><a href="ch13.html#概念-2带电会话和干跑锁">带电会话和干跑锁</a></li>
+<li><a href="ch13.html#概念-3分段直线运动和到位补偿">分段直线运动和到位补偿</a></li>
+<li><a href="ch13.html#概念-4同名工具">同名工具</a></li>
+<li><a href="ch13.html#概念-5孪生里的真机现象">孪生里的“真机现象”</a></li>
+</ol>
+<h2 id="c-14">第 14 章 · Hanoi 勘测、视觉与作者<a class="anchor" href="#c-14">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch14.html#概念-1排列">排列</a></li>
+<li><a href="ch14.html#概念-2俯视与腕部的分工">俯视与腕部的分工</a></li>
+<li><a href="ch14.html#概念-3色带对齐与沿用上次勘测">色带、对齐与沿用上次勘测</a></li>
+<li><a href="ch14.html#概念-4读数场景和对照帧">读数、场景和对照帧</a></li>
+<li><a href="ch14.html#概念-5问题的-kind-与-route">问题的 kind 与 route</a></li>
+</ol>
+<h2 id="c-15">第 15 章 · Hanoi 真机策略图（逐脚本）<a class="anchor" href="#c-15">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch15.html#概念-1抛异常就是路由">抛异常就是路由</a></li>
+<li><a href="ch15.html#概念-2工作手和观察手">工作手和观察手</a></li>
+<li><a href="ch15.html#概念-3停短量">停短量</a></li>
+<li><a href="ch15.html#概念-4跟随门">跟随门</a></li>
+<li><a href="ch15.html#概念-5scene-和文件通道">scene 和文件通道</a></li>
+</ol>
+<h2 id="c-16">第 16 章 · Hanoi 真机工具、孪生数据与测试<a class="anchor" href="#c-16">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch16.html#概念-1工作手观察手和视角">工作手、观察手和“视角”</a></li>
+<li><a href="ch16.html#概念-2左臂基座坐标系相机外参和指尖">左臂基座坐标系、相机外参和指尖</a></li>
+<li><a href="ch16.html#概念-3孪生目录变体和支撑域">孪生目录、变体和支撑域</a></li>
+<li><a href="ch16.html#概念-4真机误差模型">真机误差模型</a></li>
+<li><a href="ch16.html#概念-5标定常数按环境替换以及-scratch-隔离">标定常数按环境替换，以及 scratch 隔离</a></li>
+</ol>
+<h2 id="c-17">第 17 章 · 拾放任务与基准<a class="anchor" href="#c-17">#</a></h2>
+<ol class="concept-list">
+<li><a href="ch17.html#概念-1图库和作者">图库和作者</a></li>
+<li><a href="ch17.html#概念-2种子">种子</a></li>
+<li><a href="ch17.html#概念-3真机替身和真值">真机替身和真值</a></li>
+<li><a href="ch17.html#概念-4勘测和每回合观测">勘测和每回合观测</a></li>
+<li><a href="ch17.html#概念-5套件和留出集">套件和留出集</a></li>
+</ol>
+</article>
+<nav class="pager"><a class="prev" href="appendix-functions.html"><small>上一章</small><span>附录 A 函数索引</span></a><span></span></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#c-00" data-target="c-00">第 00 章 总览：先读这一篇</a></li><li class="l2"><a href="#c-01" data-target="c-01">第 01 章 core 基础层</a></li><li class="l2"><a href="#c-02" data-target="c-02">第 02 章 构建器、流水线、零件、命令行</a></li><li class="l2"><a href="#c-03" data-target="c-03">第 03 章 搜索引擎与统计门槛</a></li><li class="l2"><a href="#c-04" data-target="c-04">第 04 章 策略图、编辑与恢复拼接</a></li><li class="l2"><a href="#c-05" data-target="c-05">第 05 章 孪生重建门槛 look</a></li><li class="l2"><a href="#c-06" data-target="c-06">第 06 章 评审、勘测、孪生、任务</a></li><li class="l2"><a href="#c-07" data-target="c-07">第 07 章 发布、恢复、真机、诊断</a></li><li class="l2"><a href="#c-08" data-target="c-08">第 08 章 任务执行层与在线监控</a></li><li class="l2"><a href="#c-09" data-target="c-09">第 09 章 直播页、Vi 助手、技能库、打包</a></li><li class="l2"><a href="#c-10" data-target="c-10">第 10 章 小型仿真后端</a></li><li class="l2"><a href="#c-11" data-target="c-11">第 11 章 MuJoCo 与 LIBERO</a></li><li class="l2"><a href="#c-12" data-target="c-12">第 12 章 Isaac Sim 后端</a></li><li class="l2"><a href="#c-13" data-target="c-13">第 13 章 YAM 真机驱动与 MuJoCo 孪生</a></li><li class="l2"><a href="#c-14" data-target="c-14">第 14 章 Hanoi 勘测、视觉与作者</a></li><li class="l2"><a href="#c-15" data-target="c-15">第 15 章 Hanoi 真机策略图（逐脚本）</a></li><li class="l2"><a href="#c-16" data-target="c-16">第 16 章 Hanoi 真机工具、孪生数据与测试</a></li><li class="l2"><a href="#c-17" data-target="c-17">第 17 章 拾放任务与基准</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

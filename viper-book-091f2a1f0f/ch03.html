@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 03 章 搜索引擎与统计门槛 · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="03" data-prev="ch02.html" data-next="ch04.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 03 章 · 搜索引擎与统计门槛</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li class="active"><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 03 章 · 约 13 分钟</div>
+<h1>03 · viper/engine/：策略搜索与统计门槛</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：搜索怎样用 UCB 选父节点、用 Thompson 采样选改法；每次“新策略更好”都要过配对符号检验的筛选和确认；发布要求 Wilson 95% 下界不低于 0.8。
+<strong>对应代码</strong>：<code>viper/engine/</code>（<code>search.py</code>、<code>gate.py</code>、<code>bandit.py</code>、<code>instances.py</code>、<code>staged.py</code>、<code>facts.py</code>）和 <code>viper/core/stats.py</code>。</p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p>闭环里依次是勘测、孪生、任务、发布、恢复、真机六个目标。本章是第四个目标 release（发布）背后的引擎：在孪生里找出一个有把握上真机的策略。</p>
+<p><code>viper/engine/</code> 是通用的策略搜索器。给它几个种子策略、一个“在孪生里跑一次”的函数、几种改策略的方法（算子）和一个检查函数，它就一轮轮地选节点、改出子节点、跑、比较，最后交出最好的策略和一张发布判决书。它不认识策略图，也不认识仿真器，候选只是一个目录，身份是目录内容的哈希。</p>
+<p>关键设计是：<strong>每一次“新的比旧的好”都是统计检验</strong>。不用它的话，常见做法是各跑几十次挑平均分最高的，噪声里挑出的往往只是运气好的候选，上真机就露馅。此外，engine 定义的运行报告、逐阶段判定和失败聚类也是全仓库的公共语言，诊断和恢复都靠它们比较孪生和真机。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1候选和搜索树">概念 1：候选和搜索树<a class="anchor" href="#概念-1候选和搜索树" aria-label="本节链接">#</a></h3>
+<p>候选是一个策略目录，demo 里是一张工作流图。搜索把它复制到 <code>search/nodes/n0000/</code> 这样的目录，包成节点，记下父节点、哪个算子写的、第几轮和状态（种子、通过筛选、没通过、被检查拒绝等）。节点按父子关系连成搜索树。用内容摘要做身份，重复的候选能直接丢掉，同一候选在同一实例上的结果能缓存、永不重跑。</p>
+<h3 id="概念-2实例和配对比较">概念 2：实例和配对比较<a class="anchor" href="#概念-2实例和配对比较" aria-label="本节链接">#</a></h3>
+<p>实例是一个起始状态的名字，比如 <code>train/31</code>。仿真按名字生成随机数，所以同一个名字对所有候选都是同一个世界。实例分三组：训练实例 96 个（算子和筛选可见），留出实例 100 个（只用于确认和发布），回归实例（真机失败后复现的状态，两边都加）。每轮的训练批是 24 个训练实例的窗口，轮流后移；门槛实例是回归实例加留出实例。比较两个策略时只看结果不一致的实例：挑战者成功、对手失败叫 win，反过来叫 loss。</p>
+<h3 id="概念-3三道统计关">概念 3：三道统计关<a class="anchor" href="#概念-3三道统计关" aria-label="本节链接">#</a></h3>
+<p>设 <span class="math-inline">w</span> 为 wins、<span class="math-inline">\ell</span> 为 losses，单侧精确符号检验的 p 值是“两者一样好时，挑战者至少赢这么多次的概率”：</p>
+<div class="math-block">p = \frac{1}{2^{\,w+\ell}} \sum_{k=w}^{w+\ell} \binom{w+\ell}{k}</div>
+<p>筛选：子节点对父节点、在训练批上，要求 <span class="math-inline">w&gt;\ell</span> 且 <span class="math-inline">p\le0.25</span>。确认：子节点对现任（当前最好的策略）、在 100 个门槛实例上，要求 <span class="math-inline">w&gt;\ell</span> 且 <span class="math-inline">p\le0.05</span>。发布：现任门槛成功率的 Wilson 95% 下界不低于 0.8，且至少 100 次。便宜的关挡掉大部分改动，贵的关才严格把关。</p>
+<h3 id="概念-4ucb-选父节点">概念 4：UCB 选父节点<a class="anchor" href="#概念-4ucb-选父节点" aria-label="本节链接">#</a></h3>
+<p>每轮只扩展一个节点，候选池是种子和通过筛选的节点。分数是 UCB（上置信界）：</p>
+<div class="math-block">\text{UCB}(v) = \bar r_v + c\sqrt{\frac{\ln T}{n_v + 1}}, \qquad T = 1 + \sum_u n_u</div>
+<p><span class="math-inline">\bar r_v</span> 是节点在训练实例上的平均奖励，<span class="math-inline">n_v</span> 是运行次数，<span class="math-inline">c</span> 默认 1.0。成功奖励 1；失败时若任务分阶段，奖励是走到的阶段数除以阶段总数。第一项偏向表现好的，第二项偏向试得少的。</p>
+<h3 id="概念-5算子和-thompson-采样">概念 5：算子和 Thompson 采样<a class="anchor" href="#概念-5算子和-thompson-采样" aria-label="本节链接">#</a></h3>
+<p>算子是改策略的方法，demo 有五个：<code>param</code>（挪参数）、<code>retry</code>（加重试）、<code>script</code>、<code>recovery</code>、<code>topology</code>。每个算子是 bandit（多臂老虎机）的一只臂，记下它写出的子节点通过筛选和没通过的次数。Thompson 采样对每只臂从 <span class="math-inline">\text{Beta}(1+\text{赢}, 1+\text{输})</span> 抽一个数，取最大的：总失败的算子越来越少被选，证据少时仍有机会。</p>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p><code>viper demo</code> 第 1 轮的 release 搜索。玩具世界里抓取误差超过 5 mm 就抓不住，孪生里末端偏差为 0。</p>
+<ol>
+<li><code>ReleaseRecipe.make</code> 写出三个种子：<code>s0</code>（offset 0，深度 20）、<code>s1</code>（−4，30）、<code>s2</code>（3，14），分出 96 个训练实例和 100 个留出实例，构造 <code>Search</code>，bandit 用 <code>Random(0)</code>。</li>
+<li><code>Search.run</code> 把种子复制成 <code>n0000</code> 到 <code>n0002</code>，检查都通过。</li>
+<li><code>_seed</code> 让三者在 <code>train/0..23</code> 上各跑 24 次：<code>n0000</code> 成功 21 次，<code>n0001</code> 太深 0 次，<code>n0002</code> 偏左 15 次。起点是 <code>n0000</code>。</li>
+<li><code>n0000</code> 在 100 个留出实例上 68/100，Wilson 下界 0.5834，不能发布。</li>
+<li>搜索第 1 轮，训练批是 <code>train/24..47</code>。<code>_select</code> 算 UCB：<span class="math-inline">T=73</span>，探索项都是 <span class="math-inline">\sqrt{\ln 73/25}=0.4143</span>，<code>n0000</code> 得 1.2893，<code>n0002</code> 得 1.0393，<code>n0001</code> 得 0.4143，父节点是 <code>n0000</code>。它在新批上成功 19 次。</li>
+<li>五只臂都是 Beta(1,1)，抽出 0.5674、0.6455、0.5797、0.8091、0.4251，<code>recovery</code> 最大。</li>
+<li><code>_propose</code> 写出 <code>n0003</code>：图里多了一个“没抓住就再抓一次”的节点。不重复，检查通过。</li>
+<li>筛选：<code>n0003</code> 在同一批上成功 22 次，配对 wins 3、losses 0。比如 <code>train/31</code> 第一次误差 5.49 mm，重试时 −0.75 mm，抓住了。<span class="math-inline">p=1/2^3=0.125\le0.25</span>，通过，<code>recovery</code> 记 1 胜。</li>
+<li>确认：<code>n0003</code> 门槛上 94/100，对现任 wins 26、losses 0，<span class="math-inline">p=2^{-26}\approx1.49\times10^{-8}</span>，通过，成为现任。</li>
+<li>发布：<span class="math-inline">n=100</span>，<span class="math-inline">\hat p=0.94</span>，<span class="math-inline">z=1.96</span>：</li>
+</ol>
+<div class="math-block">L = \frac{\hat p + \frac{z^2}{2n} - z\sqrt{\frac{\hat p(1-\hat p)}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}} = \frac{0.9592 - 0.0504}{1.0384} = 0.8752</div>
+<p>不低于 0.8，循环结束，写 <code>tree.json</code>，谱系是 <code>n0000</code> 到 <code>n0003</code>，共跑 320 次。</p>
+<p>demo 第 2 轮还走到别的分支：调用仿真真值的图被检查拒绝，一次没跑；1 胜 0 负（<span class="math-inline">p=0.5</span>）筛选失败；2 胜 0 负（<span class="math-inline">p=0.25</span>）压线通过，确认 11 胜 2 负（<span class="math-inline">p=0.0112</span>），89/100，下界 0.8137，发布。</p>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  caller[&quot;ReleaseRecipe.make 准备种子 实例 算子&quot;]
+  seed[&quot;Search._seed 挑起点&quot;]
+  sel[&quot;Search._select 用 UCB 选父节点&quot;]
+  pick[&quot;Bandit.pick 用 Thompson 采样选算子&quot;]
+  prop[&quot;Search._propose 写子节点 检查 去重&quot;]
+  evalx[&quot;Search._evaluate 查缓存 缺的才去跑&quot;]
+  ann[&quot;staged.annotate 补上走到的阶段&quot;]
+  scr[&quot;gate.screen 子对父&quot;]
+  con[&quot;gate.confirm 子对现任&quot;]
+  pst[&quot;stats.paired 与 sign_test&quot;]
+  rel[&quot;gate.release Wilson 下界&quot;]
+  out[&quot;tree.json 与 SearchResult&quot;]
+  caller --&gt; seed
+  seed --&gt; sel
+  sel --&gt; pick
+  pick --&gt; prop
+  prop --&gt; evalx
+  evalx --&gt; ann
+  evalx --&gt; scr
+  scr --&gt;|&quot;通过&quot;| con
+  scr --&gt; pst
+  con --&gt; pst
+  con --&gt;|&quot;成为现任&quot;| rel
+  rel --&gt;|&quot;不够则下一轮&quot;| sel
+  rel --&gt;|&quot;通过&quot;| out
+</pre></figure>
+<p><code>Search.run</code> 是唯一的主循环。所有“跑”都经过 <code>_evaluate</code>：按“候选摘要加实例名”查缓存，缺的才交给仿真；结果由 <code>staged</code> 判定走到了哪些阶段，再写进 <code>runs.jsonl</code>。所有“比较”都经过 <code>gate.py</code>，它只是 <code>stats</code> 里配对检验外面的一层规则，发布用 Wilson 下界。</p>
+<p>engine 对外只要三个回调：跑候选（仿真实现）、改候选和检查候选（<a href="ch04.html" class="xref">第 04 章</a>）。反过来，它的运行报告格式、逐阶段判定和 <code>facts.find_gaps</code> 失败聚类被诊断和恢复使用（<a href="ch07.html" class="xref">第 07 章</a>）。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<h3 id="vipercorestats.py">viper/core/stats.py<a class="anchor" href="#vipercorestats.py" aria-label="本节链接">#</a></h3>
+<h4 id="signtestwins-lossesstats.py48"><code>sign_test(wins, losses)</code>（<code>stats.py:48</code>）<a class="anchor" href="#signtestwins-lossesstats.py48" aria-label="本节链接">#</a></h4>
+<p>单侧精确符号检验：用 <code>math.comb</code> 求二项分布上尾再除以 <span class="math-inline">2^{w+\ell}</span>，两者都为 0 时返回 1。它的输入来自 <code>paired</code>，后者只在两边都跑过的实例上数 wins 和 losses。精确计算不依赖大样本近似，几个不一致实例就能下结论。</p>
+<h4 id="wilsonlowersuccesses-n-zz95stats.py72"><code>wilson_lower(successes, n, z=Z_95)</code>（<code>stats.py:72</code>）<a class="anchor" href="#wilsonlowersuccesses-n-zz95stats.py72" aria-label="本节链接">#</a></h4>
+<p>返回成功率 Wilson 区间的下端，<code>n=0</code> 时返回 0。94/100 得 0.8752，68/100 得 0.5834。成功率接近 1、样本只有 100 次时，普通正态区间会超过 1 且不准，Wilson 区间更可靠。</p>
+<h3 id="viperenginebandit.py">viper/engine/bandit.py<a class="anchor" href="#viperenginebandit.py" aria-label="本节链接">#</a></h3>
+<h4 id="bandit.pickk-amongnonebandit.py48"><code>Bandit.pick(k, among=None)</code>（<code>bandit.py:48</code>）<a class="anchor" href="#bandit.pickk-amongnonebandit.py48" aria-label="本节链接">#</a></h4>
+<p>对 <code>among</code> 里每只臂从 Beta 后验抽样，取最大的，抽 <code>k</code> 次；搜索传 <code>k=1</code>，<code>among</code> 是对当前父节点还没用尽的算子。按固定顺序消耗随机数，结果可复算。</p>
+<h3 id="viperenginegate.py">viper/engine/gate.py<a class="anchor" href="#viperenginegate.py" aria-label="本节链接">#</a></h3>
+<h4 id="screenparent-child-configgate.py51"><code>screen(parent, child, config)</code>（<code>gate.py:51</code>）<a class="anchor" href="#screenparent-child-configgate.py51" aria-label="本节链接">#</a></h4>
+<p>在共享训练批上配对比较，返回 wins 多于 losses 且 p 不超过 0.25。显式要求 wins 多于 losses，保证不管阈值怎么设，打平都不算赢。阈值宽松，因为它只花 24 次运行。</p>
+<h4 id="confirmincumbent-child-configgate.py59"><code>confirm(incumbent, child, config)</code>（<code>gate.py:59</code>）<a class="anchor" href="#confirmincumbent-child-configgate.py59" aria-label="本节链接">#</a></h4>
+<p>规则同 <code>screen</code>，对手换成现任，实例换成门槛实例，阈值 0.05。永远和现任比，所以现任只会越来越好。</p>
+<h4 id="furtherincumbent-challenger-pvaluegate.py69"><code>further(incumbent, challenger, p_value)</code>（<code>gate.py:69</code>）<a class="anchor" href="#furtherincumbent-challenger-pvaluegate.py69" aria-label="本节链接">#</a></h4>
+<p>第二种赢法：成功次数不少于对手，且“走到更多阶段”的实例显著多于“更少”的。长任务一次都没成功时，靠它留下“多做对一步”的改动；发布仍只数完整成功。</p>
+<h4 id="releaseoutcomes-configgate.py96"><code>release(outcomes, config)</code>（<code>gate.py:96</code>）<a class="anchor" href="#releaseoutcomes-configgate.py96" aria-label="本节链接">#</a></h4>
+<p>先查次数是否够 100，再查 Wilson 下界是否不低于 0.8，返回带成功数、次数、成功率和下界的判决。故障运行不计成败，只计数；先查次数，是为了故障太多时提示修基础设施而不是怪策略。</p>
+<h3 id="viperenginesearch.py">viper/engine/search.py<a class="anchor" href="#viperenginesearch.py" aria-label="本节链接">#</a></h3>
+<h4 id="search.runseedssearch.py244"><code>Search.run(seeds)</code>（<code>search.py:244</code>）<a class="anchor" href="#search.runseedssearch.py244" aria-label="本节链接">#</a></h4>
+<p>种子入树、选起点并上门槛后，每轮检查能否发布、取批、选父、选算子、写子节点、筛选、确认。筛选通过但确认失败的子节点仍留在候选池，后代还可能通过确认，这是“树”而不是“爬山”。</p>
+<h4 id="search.proposeparent-name-runssearch.py400"><code>Search._propose(parent, name, runs)</code>（<code>search.py:400</code>）<a class="anchor" href="#search.proposeparent-name-runssearch.py400" aria-label="本节链接">#</a></h4>
+<p>让算子写子节点，按摘要去重后交给检查，最多试 4 次。抛异常或写出被拒候选记 1 负；没得可改或一直重复只标记“用尽”，不算输。检查在预演之前，违规的候选一次都不跑。</p>
+<h4 id="search.selectsearch.py473"><code>Search._select()</code>（<code>search.py:473</code>）<a class="anchor" href="#search.selectsearch.py473" aria-label="本节链接">#</a></h4>
+<p>按 UCB 选父节点，只用训练实例上没有故障的运行求平均奖励；没跑过的节点平均奖励记 1，分母用 <span class="math-inline">n+1</span> 防止除零。候选池为空时返回空，搜索结束。</p>
+<h4 id="search.evaluatenode-instancessearch.py504"><code>Search._evaluate(node, instances)</code>（<code>search.py:504</code>）<a class="anchor" href="#search.evaluatenode-instancessearch.py504" aria-label="本节链接">#</a></h4>
+<p>只把缓存里缺的实例交给仿真，结果补上阶段信息后写入日志和跨构建缓存。同一候选在同一实例上永远只跑一次，所以 <code>n0000</code> 当父节点时只需跑 24 个新实例。</p>
+<h3 id="viperenginestaged.py">viper/engine/staged.py<a class="anchor" href="#viperenginestaged.py" aria-label="本节链接">#</a></h3>
+<h4 id="judgestages-rolloutstaged.py215"><code>judge(stages, rollout)</code>（<code>staged.py:215</code>）<a class="anchor" href="#judgestages-rolloutstaged.py215" aria-label="本节链接">#</a></h4>
+<p>按顺序走一次运行的 checkpoint（每个顶层节点结束时的事实），当前阶段的谓词成立就前进，不能跳着走；全部走到后，还要检查最后时刻那些要求保持的阶段，比如放上去后不能又掉下来。demo 里没抓住的运行判为“卡在 grasp”，抓住后掉了的判为“走到 grasp、卡在 place”。奖励和 <code>further</code> 都靠它的结果。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p>engine 是只认目录和内容哈希的通用树搜索：UCB 选父，Thompson 采样选算子，缓存保证不重跑。判断全靠统计：实例名决定随机数，配对符号检验只看不一致的实例，三道关越往后越贵、越严。阶段进度只帮搜索起步，发布只数完整成功。</p>
+<p>局限：100 个门槛实例被每次确认反复使用，最终下界又算在参与过挑选的运行上，95% 覆盖率并不严格；样本量固定，20 比 0 也要跑满 100 次；子节点逐个预演，用不满并行仿真；bandit 不看成本，调大模型和挪参数奖励一样。</p>
+<p>改进：加一组从不参与挑选的发布实例，只用它算最终下界；把确认和发布改成分块的序贯检验，提前接受或拒绝；给实例加“世界”维度（孪生参数的后验样本），要求最差几个世界也过线。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch02.html"><small>上一章</small><span>第 02 章 构建器、流水线、零件、命令行</span></a><a class="next" href="ch04.html"><small>下一章</small><span>第 04 章 策略图、编辑与恢复拼接</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1候选和搜索树" data-target="概念-1候选和搜索树">概念 1：候选和搜索树</a></li><li class="l3"><a href="#概念-2实例和配对比较" data-target="概念-2实例和配对比较">概念 2：实例和配对比较</a></li><li class="l3"><a href="#概念-3三道统计关" data-target="概念-3三道统计关">概念 3：三道统计关</a></li><li class="l3"><a href="#概念-4ucb-选父节点" data-target="概念-4ucb-选父节点">概念 4：UCB 选父节点</a></li><li class="l3"><a href="#概念-5算子和-thompson-采样" data-target="概念-5算子和-thompson-采样">概念 5：算子和 Thompson 采样</a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#vipercorestats.py" data-target="vipercorestats.py">viper/core/stats.py</a></li><li class="l3"><a href="#viperenginebandit.py" data-target="viperenginebandit.py">viper/engine/bandit.py</a></li><li class="l3"><a href="#viperenginegate.py" data-target="viperenginegate.py">viper/engine/gate.py</a></li><li class="l3"><a href="#viperenginesearch.py" data-target="viperenginesearch.py">viper/engine/search.py</a></li><li class="l3"><a href="#viperenginestaged.py" data-target="viperenginestaged.py">viper/engine/staged.py</a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

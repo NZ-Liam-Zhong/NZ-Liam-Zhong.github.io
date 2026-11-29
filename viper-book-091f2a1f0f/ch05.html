@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 05 章 孪生重建门槛 look · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="05" data-prev="ch04.html" data-next="ch06.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 05 章 · 孪生重建门槛 look</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li class="active"><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 05 章 · 约 13 分钟</div>
+<h1>05 · 孪生重建门槛：stages/look.py</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：孪生“对得上照片”指哪四个数、阈值多少；失败后凭什么判断该怪视角、怪测量方法还是直接改值；修理配额用完后何时带着范围通过、何时结构失败。
+<strong>对应代码</strong>：<code>viper/stages/look.py</code>（调用方 <code>viper/stages/twin.py</code>，小闭环在 <code>viper/build.py</code>）。</p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p>孪生是照着勘测读数搭的。勘测读错了，比如俯视相机太远，把 40 mm 的方块读成 52 mm，孪生里的方块就是 52 mm。之后的任务定义、策略搜索都只在孪生里跑，会一路通过，直到上真机才失败，白花一轮搜索和一次真机运行。</p>
+<p><code>look.py</code> 把这种错误提前到孪生刚建好时抓住：让仿真器用勘测那几台相机的位姿和内参把孪生“拍”一遍，和真实照片逐物体比。它是第 2 个目标 <code>twin</code> 的门槛的一半（另一半是仿真器自己的检查），并带一个<strong>小闭环</strong>：失败后在 <code>twin</code> 内部重来，通过前 <code>task</code> 不会开始。</p>
+<p>光说“对不上”不够，它还要回答该找谁修：视角不好就请机器人再看；方法有偏就用存下的画面换方法重测；能定出正确值就直接改孪生；修不好的变成范围带着走；孪生缺东西就失败停下。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1四个读数和门槛线">概念 1：四个读数和门槛线<a class="anchor" href="#概念-1四个读数和门槛线" aria-label="本节链接">#</a></h3>
+<p>勘测每张照片记一条<strong>视角</strong>（view）：相机内参和位姿、照片路径、每个物体的<strong>掩码</strong>（mask，物体占哪些像素）和中值深度。仿真器按同样的相机渲染孪生，同一物体同一视角就能比出四个数：<strong>IoU</strong>（交并比，交集除以并集）；<strong>中心偏差</strong>（两块掩码质心距离，有深度时换成毫米）；<strong>尺寸比</strong>（<span class="math-inline">\sqrt{\text{孪生面积}/\text{照片面积}}</span>）；<strong>深度差</strong>（孪生减照片，负数表示孪生更近）。</p>
+<p>默认门槛线：IoU ≥ 0.6，中心偏差 ≤ 10 mm（无深度时 ≤ 12 px），尺寸比在 <span class="math-inline">[1/1.15,\ 1.15]</span> 内，深度差绝对值 ≤ 10 mm。任一项不过，读数就失败。</p>
+<h3 id="概念-2清晰视角和差视角">概念 2：清晰视角和差视角<a class="anchor" href="#概念-2清晰视角和差视角" aria-label="本节链接">#</a></h3>
+<p>差视角有四种：掩码长边不到 64 像素（太远）、碰到画面边缘（被截断）、遮挡超过 30%、斜看超过 60°。其余是<strong>清晰视角</strong>。差视角里读错，换个角度可能就对了，怪视角；两个以上清晰视角朝同一方向错，才怪测量方法。</p>
+<h3 id="概念-3五类原因和去处">概念 3：五类原因和去处<a class="anchor" href="#概念-3五类原因和去处" aria-label="本节链接">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>原因</th>
+<th>判据</th>
+<th>去处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>固定值</td>
+<td>仿真器渲染时给出 <code>pins</code></td>
+<td><code>twin_fixes</code></td>
+</tr>
+<tr>
+<td>方法</td>
+<td>清晰视角同向偏或互相矛盾，或多看无效</td>
+<td><code>perception_fixes</code></td>
+</tr>
+<tr>
+<td>视角</td>
+<td>其余失败</td>
+<td><code>survey_requests</code></td>
+</tr>
+<tr>
+<td>不确定</td>
+<td>配额用完后剩下的偏差</td>
+<td>带范围通过</td>
+</tr>
+<tr>
+<td>结构</td>
+<td>孪生缺物体、量落不进任务边界</td>
+<td>失败停下</td>
+</tr>
+</tbody>
+</table></div>
+<p>前三类写进输入、触发重建；后两类只在无处可送时出现。</p>
+<h3 id="概念-4范围和小闭环配额">概念 4：范围和小闭环配额<a class="anchor" href="#概念-4范围和小闭环配额" aria-label="本节链接">#</a></h3>
+<p><strong>名义值</strong>是孪生建造时用的值；<strong>范围</strong>是 <code>[low, high]</code>，孪生变体在其中随机取值，策略要在整个范围上都成功。默认看两轮、换方法两轮、评审两轮，总轮数 <span class="math-inline">1 + 2 + 2 + \text{评审轮数}</span>，没评审时是 5，日志 <code>look 1/5</code> 就是它。配额都用完，剩下的偏差才变成范围。</p>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p>玩具机器人打开工作台相机，台上有 40 mm 红方块（中心 <span class="math-inline">(-80, 0)</span> mm）和 96 mm 盘子。故意加一个毛病：俯视相机读方块尺寸多读 12 mm，凑近读则准。</p>
+<ol>
+<li><strong>远看读出 52 mm。</strong> 俯视相机焦距 1200 px、高 1 m，方块掩码 50×50 px、深 960 mm，尺寸 <span class="math-inline">50 \times 960/1200 = 40</span> mm，加误读得 52.0 mm。勘测门槛只看该测的都测了，通过。</li>
+<li><strong>按 52 mm 建孪生，进门槛。</strong> <code>TwinRecipe.make</code> 调 <code>see</code>（第 1 轮，共 5 轮）。仿真器按俯视相机渲染：孪生方块更高，顶面深 948 mm，投影 66×66 = 4356 像素。</li>
+<li><strong>算四个数。</strong> IoU <span class="math-inline">= 2500/4356 = 0.574</span>；质心差 1 px，折合 0.8 mm；尺寸比 <span class="math-inline">\sqrt{4356/2500} = 1.32</span>；深度差 −12 mm。三项不过，miss（各项除以门槛线取最大）为 1.986。方块只有 50 px 宽，判差视角 <code>far</code>，没有清晰视角，找不到同向偏差。</li>
+<li><strong>定结果。</strong> 门槛还没写过任何条目。<code>classify</code> 判视角问题，第一次看，方式为 <code>closer</code>；<code>plan</code> 生成一条 <code>survey_requests</code>；<code>settle</code> 记 <code>outcome = &quot;route&quot;</code>，写出 <code>match.json</code> 和比对图 <code>look.svg</code>。</li>
+<li><strong>判定失败。</strong> <code>judge</code> 读回 <code>match.json</code>，指标记 <code>red_cube.iou = 0.574</code>、<code>red_cube.size = 1.32</code>，返回失败。</li>
+<li><strong>小闭环路由。</strong> 构建器捕获失败，调 <code>routes</code>，它用同一份 <code>match.json</code> 重算路由，写出 <code>inputs/survey_requests/0000.json</code>：</li>
+</ol>
+<div class="code"><div class="code-bar"><span>json</span><button class="copy" type="button">复制</button></div><pre class="hl"><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"quantities"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"red_cube_size_mm"</span><span class="p">,</span><span class="w"> </span><span class="s2">"red_cube_x_mm"</span><span class="p">,</span><span class="w"> </span><span class="s2">"red_cube_y_mm"</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"look"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"red_cube"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"how"</span><span class="p">:</span><span class="w"> </span><span class="s2">"closer"</span><span class="p">,</span><span class="w"> </span><span class="nt">"cameras"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"top"</span><span class="p">]}},</span>
+<span class="w">  </span><span class="nt">"misses"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"red_cube"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.986</span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"look"</span>
+<span class="p">}</span>
+</code></pre></div>
+<ol start="7">
+<li><strong>凑近看，通过。</strong> <code>survey</code> 的输入变了，重建：腕部相机到方块上方 0.3 m，方块约 184 px 宽，读出 39.87 mm。孪生重建后 IoU 1.0，日志 <code>look 2/5: the twin matches what the robot saw</code>，<code>task</code> 这才开始。</li>
+</ol>
+<p>代价只是多拍一张照片、多建一次孪生；归因靠照片质量，不靠猜；门槛不改输入，只交出路由，由构建器追加（<a href="ch02.html" class="xref">第 02 章</a>）。</p>
+<p>换两个毛病看另外两条路。若 <code>outline</code> 方法处处偏大 1.4 倍，盘子在三个清晰视角里都是 1.40 倍，判方法问题，换成 <code>chord</code> 从存下的画面重测，机器人不动就通过。若凑近也多读，门槛先凑近、再多角度看，miss 从 2.195 到 2.205，没降到 0.8 倍以下，转为方法问题；换方法仍读 51.87 mm，配额用尽，带着范围 <span class="math-inline">[38.1117,\ 52.37]</span> 通过，真值 40 mm 在其中。</p>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  sv[&quot;survey 目标 写 survey.json&quot;] --&gt; tw[&quot;TwinRecipe.make 建孪生&quot;]
+  tw --&gt; see[&quot;see 让仿真器按勘测相机渲染&quot;]
+  see --&gt; cmp[&quot;compare 四个读数 视角好坏 同向偏差&quot;]
+  cmp --&gt; stl[&quot;settle 调 plan 和 classify 定结果&quot;]
+  stl --&gt; mj[&quot;match.json 和 look.svg&quot;]
+  mj --&gt; jd[&quot;judge 给出判定&quot;]
+  jd --&gt;|&quot;通过&quot;| tk[&quot;task 目标&quot;]
+  jd --&gt;|&quot;失败&quot;| bl[&quot;build.py 的小闭环&quot;]
+  bl --&gt; rt[&quot;routes 重算路由&quot;]
+  rt --&gt;|&quot;survey_requests 再看&quot;| sv
+  rt --&gt;|&quot;perception_fixes 或 twin_fixes&quot;| tw
+</pre></figure>
+<p><code>look.py</code> 不渲染、不测量、不写输入：渲染交给仿真器，重测交给机器人，追加输入交给构建器。它只把孪生和照片比成数，据此给出“去哪修”，再交回构建系统。<code>compare</code>、<code>classify</code>、<code>plan</code>、<code>settle</code> 只吃字典吐字典，便于单元测试。结论集中在一个 <code>match.json</code>，<code>judge</code> 和 <code>routes</code> 都只读它。机器人配了视觉大模型评审时，<code>settle</code> 之后还会问评审，补上掩码看不到的差异，比如孪生漏画的墙。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<h3 id="viperstageslook.py">viper/stages/look.py<a class="anchor" href="#viperstageslook.py" aria-label="本节链接">#</a></h3>
+<h4 id="class-barslook.py179"><code>class Bars</code>（<code>look.py:179</code>）<a class="anchor" href="#class-barslook.py179" aria-label="本节链接">#</a></h4>
+<p>一条读数要过的门槛线：<code>iou = 0.6</code>、<code>offset_mm = 10</code>、<code>offset_px = 12</code>、<code>size = 1.15</code>、<code>depth_mm = 10</code>。可由机器人、仿真器、brief 的 <code>[look]</code> 表依次覆盖，也能按物体单设；拼错的键直接报错。配置进入 <code>twin</code> 的版本号，改阈值孪生就重建。</p>
+<h4 id="seesim-survey-surveydir-twindir-config--round-rounds-...look"><code>see(sim, survey, survey_dir, twin_dir, config, *, round, rounds, ...)</code>（<code>look.py:362</code>）<a class="anchor" href="#seesim-survey-surveydir-twindir-config--round-rounds-...look" aria-label="本节链接">#</a></h4>
+<p>门槛入口，只被 <code>TwinRecipe.make</code> 调用。它让仿真器按勘测每个视角渲染孪生，依次调 <code>compare</code>、<code>settle</code>、可选的评审，写出 <code>match.json</code> 和 <code>look.svg</code>。它只产生结论、不决定成败，所以能配成只报告不卡关。</p>
+<h4 id="compareseen-twin-survey-config--nominal-carriedlook.py489"><code>compare(seen, twin, survey, config, *, nominal, carried)</code>（<code>look.py:489</code>）<a class="anchor" href="#compareseen-twin-survey-config--nominal-carriedlook.py489" aria-label="本节链接">#</a></h4>
+<p>逐对比较勘测视角和孪生渲染，对每个物体记下最差读数、miss 和清晰视角，对失败物体找同向偏差，再自查勘测读数是否互相矛盾。孪生已带范围时，能被范围内某个值解释的失败改判通过，免得下一轮被同一误差卡住。它只比照片里有的物体。</p>
+<h4 id="readthing-camera-ours-theirs-view-barslook.py2060"><code>_read(thing, camera, ours, theirs, view, bars)</code>（<code>look.py:2060</code>）<a class="anchor" href="#readthing-camera-ours-theirs-view-barslook.py2060" aria-label="本节链接">#</a></h4>
+<p>算一个物体在一个视角的四个数并逐条对线，失败的拼成一行说明。孪生里缺这个物体就判失败、IoU 为 0。尺寸用面积比开根号，门槛线 1.15 可直接读成“大 15%”。</p>
+<h4 id="missreading-barslook.py2140"><code>_miss(reading, bars)</code>（<code>look.py:2140</code>）<a class="anchor" href="#missreading-barslook.py2140" aria-label="本节链接">#</a></h4>
+<p>把四项各自除以门槛线取最大：</p>
+<div class="math-block">\text{miss} = \max\left(\frac{1-\text{iou}}{0.4},\ \frac{|\ln \text{size}|}{\ln 1.15},\ \frac{\text{offset}}{10},\ \frac{|\text{depth}|}{10}\right)</div>
+<p>1 表示刚好压线。<code>classify</code> 用它判断多看之后有没有变好。</p>
+<h4 id="poorours-viewinglook.py2154"><code>_poor(ours, viewing)</code>（<code>look.py:2154</code>）<a class="anchor" href="#poorours-viewinglook.py2154" aria-label="本节链接">#</a></h4>
+<p>返回视角太差的原因，空表示清晰。只看照片掩码、不看孪生，所以同一视角每轮判断都一样。</p>
+<h4 id="biasthing-good-bars-config-turnslook.py2184"><code>_bias(thing, good, bars, config, turns)</code>（<code>look.py:2184</code>）<a class="anchor" href="#biasthing-good-bars-config-turnslook.py2184" aria-label="本节链接">#</a></h4>
+<p>找怪方法的主要证据：至少两个清晰视角里，尺寸全偏大或全偏小、深度全超同一侧、或位置偏移同向。位置要先用相机位姿把画面偏移转到世界坐标，两两夹角余弦不小于 0.7 才算同向。</p>
+<h4 id="classifymatch-lookednonelook.py823"><code>classify(match, looked=None)</code>（<code>look.py:823</code>）<a class="anchor" href="#classifymatch-lookednonelook.py823" aria-label="本节链接">#</a></h4>
+<p>给失败物体定类，先命中先算：有 <code>pins</code> 判固定值；有方法证据判方法，包括同向偏差、两个清晰视角读数矛盾、上次已多角度看而 miss 仍不低于上次 0.8 倍；其余判视角，没看过就凑近，看过就多角度。“多看无效”让视角问题最终能转成方法问题。</p>
+<h4 id="planmatch-survey-entries--lookslefttruelook.py1020"><code>plan(match, survey, entries, *, looks_left=True)</code>（<code>look.py:1020</code>）<a class="anchor" href="#planmatch-survey-entries--lookslefttruelook.py1020" aria-label="本节链接">#</a></h4>
+<p>把分类变成最多三条路由：<code>pins</code> 写 <code>twin_fixes</code>；被怪的量挑下一个没试过的方法写 <code>perception_fixes</code>；看的请求写 <code>survey_requests</code>，附上本次 miss。机器人没有第二种方法时，改为请它去看。</p>
+<h4 id="methodroutematch-survey-measures-fixed-blamedlook.py1783"><code>_method_route(match, survey, measures, fixed, blamed)</code>（<code>look.py:1783</code>）<a class="anchor" href="#methodroutematch-survey-measures-fixed-blamedlook.py1783" aria-label="本节链接">#</a></h4>
+<p>为每个被怪的量，在机器人声明的方法列表里挑第一个没试过的（当前方法和以前条目里的都算试过），写成 <code>methods</code> 和 <code>was</code>，并附上各视角读数作为依据。全试过就返回 <code>None</code>。换方法不用机器人动，比再看一次便宜。</p>
+<h4 id="settlematch-survey-config--entries-limitslook.py1144"><code>settle(match, survey, config, *, entries, limits)</code>（<code>look.py:1144</code>）<a class="anchor" href="#settlematch-survey-config--entries-limitslook.py1144" aria-label="本节链接">#</a></h4>
+<p>三级阶梯：还有配额的输入就路由；无处可送时，对失败物体由“名义值除以画面尺寸比”反推值，把读数、名义值、反推值包成范围并裁到任务边界，结果为 <code>ranges</code>、门槛通过；孪生缺物体或范围裁空，就是 <code>structure</code>。</p>
+<h4 id="routeswslook.py974"><code>routes(ws)</code>（<code>look.py:974</code>）<a class="anchor" href="#routeswslook.py974" aria-label="本节链接">#</a></h4>
+<p>挂在 <code>twin</code> 的小闭环上，构建失败后调用。读 <code>match.json</code>，非失败或结构失败就返回空，小闭环停下；否则重算 <code>plan</code>，只留开放的输入，再加评审要送的条目。所以 <code>match.json</code> 不必存条目。</p>
+<h4 id="judgeverdict-twindir-configlook.py907"><code>judge(verdict, twin_dir, config)</code>（<code>look.py:907</code>）<a class="anchor" href="#judgeverdict-twindir-configlook.py907" aria-label="本节链接">#</a></h4>
+<p>由 <code>TwinRecipe.accept</code> 调用。无 <code>match.json</code> 就沿用仿真器判定；否则并入每个物体最坏视角的四个数，依次判仿真器失败、等机器人去看、通过、结构失败、普通失败，三种失败原因文字不同。它不重新比对，三处读到同一份结论。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p><code>look.py</code> 把“像不像”变成 IoU、中心偏差、尺寸比、深度差四个数，按证据强度归因到五类，先修最便宜的；配额用完，偏差包成范围交给策略，只有结构矛盾才失败。</p>
+<p>局限：只比照片里有的物体，孪生多建的东西只能靠评审；只比 2D 掩码加中值深度，不比朝向和物理参数；门槛线不随距离和物体大小变化；反推假设误差全来自一个量，范围偏宽；<code>pins</code> 尚无生产实现；<code>plan</code> 的文档说看的配额用完后视角问题转成方法问题，代码只对勘测问题这样做。</p>
+<p>改进：用 RGB-D 点云和孪生网格配准，直接得到含朝向的位姿与尺度误差，并双向比较；门槛线按该视角能分辨的最小误差自适应，多视角联合反推收窄范围。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch04.html"><small>上一章</small><span>第 04 章 策略图、编辑与恢复拼接</span></a><a class="next" href="ch06.html"><small>下一章</small><span>第 06 章 评审、勘测、孪生、任务</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1四个读数和门槛线" data-target="概念-1四个读数和门槛线">概念 1：四个读数和门槛线</a></li><li class="l3"><a href="#概念-2清晰视角和差视角" data-target="概念-2清晰视角和差视角">概念 2：清晰视角和差视角</a></li><li class="l3"><a href="#概念-3五类原因和去处" data-target="概念-3五类原因和去处">概念 3：五类原因和去处</a></li><li class="l3"><a href="#概念-4范围和小闭环配额" data-target="概念-4范围和小闭环配额">概念 4：范围和小闭环配额</a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#viperstageslook.py" data-target="viperstageslook.py">viper/stages/look.py</a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>前言 一页纸看懂 VIPER · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="preface" data-prev="" data-next="ch00.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">前言 · 一页纸看懂 VIPER</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li class="active"><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+<ul class="side-sub">
+<li><a href="#一句话" data-target="一句话">一句话</a></li>
+<li><a href="#一它要解决什么问题" data-target="一它要解决什么问题">一、它要解决什么问题</a></li>
+<li><a href="#二骨架一个像-make-的构建系统" data-target="二骨架一个像-make-的构建系统">二、骨架：一个像 <code>make</code> 的构建系统</a></li>
+<li><a href="#三两个闭环" data-target="三两个闭环">三、两个闭环</a></li>
+<li><a href="#四策略长什么样怎么搜出来" data-target="四策略长什么样怎么搜出来">四、策略长什么样，怎么搜出来</a></li>
+<li><a href="#五用-viper-demo-走一遍" data-target="五用-viper-demo-走一遍">五、用 <code>viper demo</code> 走一遍</a></li>
+<li><a href="#六落到-hanoi-真机上" data-target="六落到-hanoi-真机上">六、落到 Hanoi 真机上</a></li>
+<li><a href="#七代码在哪里" data-target="七代码在哪里">七、代码在哪里</a></li>
+<li><a href="#八强在哪弱在哪" data-target="八强在哪弱在哪">八、强在哪、弱在哪</a></li>
+<li><a href="#怎么读这本书" data-target="怎么读这本书">怎么读这本书</a></li>
+</ul>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">前言 · 约 10 分钟</div>
+<h1>前言 · 一页纸看懂 VIPER</h1>
+<blockquote>
+<p>这一章用最短的篇幅把整个框架讲一遍。读完它，再读<a href="ch00.html" class="xref">第 00 章</a>（逐函数跟一遍 <code>viper demo</code>），然后按需读 01–17 章。</p>
+</blockquote>
+<h2 id="一句话">一句话<a class="anchor" href="#一句话" aria-label="本节链接">#</a></h2>
+<p><strong>VIPER 让机器人先在仿真里把任务练会，再上真机；真机失败了，自动判断是仿真哪里和现实不一样，修好仿真再练，直到真机通过。</strong> 整个过程像一个构建系统：哪部分输入变了，就只重做受影响的部分。</p>
+<h2 id="一它要解决什么问题">一、它要解决什么问题<a class="anchor" href="#一它要解决什么问题" aria-label="本节链接">#</a></h2>
+<p>在仿真里练出来的策略，上真机常常失败，因为仿真和现实有差距。比如仿真以为机械臂指哪打哪，实际末端偏了 7 mm；仿真以为方块 50 mm，实际 26 mm。传统做法是工程师看着真机失败去猜原因、手改仿真。VIPER 把“测量现场、搭仿真、搜策略、上真机、诊断失败、修正”这一整圈自动化了。</p>
+<h2 id="二骨架一个像-make-的构建系统">二、骨架：一个像 <code>make</code> 的构建系统<a class="anchor" href="#二骨架一个像-make-的构建系统" aria-label="本节链接">#</a></h2>
+<p>整个流程拆成 6 个<strong>目标</strong>（target），按顺序构建。每个目标写明自己依赖什么，做完要过一道<strong>门槛</strong>（gate）：过了才往下走，不过就停。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>目标</th>
+<th>做什么</th>
+<th>门槛</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>survey</code> 勘测</td>
+<td>机器人拍照测量工作台（物体位置、尺寸、颜色）</td>
+<td>要求测的量都测到了</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>twin</code> 孪生</td>
+<td>用测量值在仿真器里搭出现场的副本</td>
+<td>孪生渲染出来要和真实相机拍的对得上</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>task</code> 任务</td>
+<td>把自然语言指令变成可判定的目标，并拆成阶段</td>
+<td>目标只提到孪生里有的物体</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>release</code> 发布</td>
+<td>在孪生里搜索策略</td>
+<td>100 次成功率的 Wilson 95% 下界 ≥ 0.8</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>recoveries</code> 恢复</td>
+<td>给策略补上“失败后怎么救”的分支</td>
+<td>补完仍过发布门槛，且不比原来差</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>real</code> 真机</td>
+<td>在真机上跑 20 次</td>
+<td>成功率 ≥ 0.8</td>
+</tr>
+</tbody>
+</table></div>
+<p>骨架代码是 <code>viper/build.py</code>，不到 150 行，三个函数一层套一层：<code>run</code> 负责最外层的闭环（最多几轮），<code>build</code> 负责把所有目标更新到最新，<code>_build</code> 逐个检查目标：没过期就跳过，过期了就调用 <code>make</code> 去做、用 <code>accept</code> 判门槛、原子地提交到运行目录。</p>
+<p><strong>怎么判断要不要重做？</strong> 每个目标有一个<strong>构建键</strong>：把目标的版本号和它依赖的每样东西的内容一起算哈希。依赖内容变了，键就变，目标就要重做；没变就直接复用上次的结果。这就是“只重做受影响部分”的来源（第 01、02 章）。</p>
+<h2 id="三两个闭环">三、两个闭环<a class="anchor" href="#三两个闭环" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  BRIEF[&quot;brief 任务说明书&quot;] --&gt; TWIN
+  BRIEF --&gt; TASK
+  SR[&quot;survey_requests 再测请求&quot;] --&gt; SURVEY[&quot;survey 勘测&quot;]
+  SURVEY --&gt; TWIN[&quot;twin 孪生&quot;]
+  TF[&quot;twin_fixes 孪生修正&quot;] --&gt; TWIN
+  PF[&quot;perception_fixes 换方法重测&quot;] --&gt; TWIN
+  TWIN --&gt; TASK[&quot;task 任务&quot;]
+  TASK --&gt; RELEASE[&quot;release 搜索策略&quot;]
+  TWIN --&gt; RELEASE
+  REG[&quot;regressions 回归实例&quot;] --&gt; RELEASE
+  RELEASE --&gt; REC[&quot;recoveries 恢复分支&quot;]
+  RS[&quot;recovery_seeds 卡住的状态&quot;] --&gt; REC
+  REC --&gt; REAL[&quot;real 真机&quot;]
+  TWIN -.-&gt;|&quot;重建门槛不过&quot;| SR
+  TWIN -.-&gt;|&quot;重建门槛不过&quot;| PF
+  REAL -.-&gt;|&quot;诊断&quot;| TF
+  REAL -.-&gt;|&quot;诊断&quot;| SR
+  REAL -.-&gt;|&quot;诊断&quot;| REG
+  REAL -.-&gt;|&quot;诊断&quot;| RS
+</pre></figure>
+<p>实线是构建顺序，虚线是失败后写回的修正。关键设计是：<strong>诊断从不直接决定“重建谁”，它只往某个输入里追加一条记录</strong>（7 个输入都只追加不修改）。依赖这个输入的目标，构建键自然就变了，构建器自己算出影响范围。</p>
+<p><strong>内环：孪生重建门槛</strong>（第 05、06 章，<code>viper/stages/look.py</code>）。孪生搭好后，用真实相机的位姿把孪生渲染出来，逐个物体和照片比：掩码 IoU ≥ 0.6、中心偏差 ≤ 10 mm、尺寸比在 1/1.15 到 1.15 之间、深度差 ≤ 10 mm。没对上时，它分析原因：</p>
+<ul>
+<li>视角不好看不清，就让机器人凑近再拍（写入 <code>survey_requests</code>）；</li>
+<li>测量方法本身偏了，就换一种方法重算已经拍好的照片（<code>perception_fixes</code>）；</li>
+<li>某个参数错了，直接写入正确值（<code>twin_fixes</code>）；</li>
+<li>确实测不准，就变成一个取值范围，孪生在范围内随机取值，策略必须在整个范围内都能成功；</li>
+<li>结构性问题（比如孪生里根本缺一个物体），停下来交给人。</li>
+</ul>
+<p><strong>外环：真机失败诊断</strong>（<a href="ch07.html" class="xref">第 07 章</a>，<code>viper/stages/diagnose.py</code>、<code>findings.py</code>）。真机没过门槛时，先<strong>逐阶段</strong>比较真机和孪生的成功率（单侧两比例检验），给每个阶段一个结论：</p>
+<ul>
+<li><strong>S</strong>：真机显著比孪生差，孪生没模拟出真机遇到的情况；</li>
+<li><strong>G</strong>：两边差不多，且这个阶段有可调参数，搜索能学会；</li>
+<li><strong>K</strong>：两边差不多，但没有可调参数作用在这里，是技能缺口；</li>
+<li><strong>execution</strong>：机器人自己没跑完（拒绝命令、相机没出帧），和策略无关。</li>
+</ul>
+<p>然后按顺序决定写回什么：</p>
+<ol>
+<li>真机测到的某个量落在孪生覆盖的范围之外，写入 <code>twin_fixes</code>（参数错了最根本，先修参数）；</li>
+<li>把失败的 episode 拿到孪生里重放，能复现的写入 <code>regressions</code>，以后每次发布都必须通过它；</li>
+<li>复现不了但知道停在哪个状态的，写入 <code>recovery_seeds</code>，从那里搜补救办法；</li>
+<li>还有能测没测的量，写入 <code>survey_requests</code>；</li>
+<li>全是 execution 故障时直接停下：“该修的是机器人，不是策略”。</li>
+</ol>
+<h2 id="四策略长什么样怎么搜出来">四、策略长什么样，怎么搜出来<a class="anchor" href="#四策略长什么样怎么搜出来" aria-label="本节链接">#</a></h2>
+<p><strong>策略是一张工作流图（GaP，Graph-as-Policy），不是神经网络。</strong> 一个策略就是一个目录：<code>workflow.json</code>（节点和边，比如“感知、抓取、放置”，任一步失败转到“放弃”）、<code>scripts/</code>（每个节点的 Python 脚本）、可调参数及其范围（比如抓取偏移 −20 到 20 mm）。图的好处是可读、可编辑、可检查。有一条硬规则：节点只能调用<strong>真机和孪生都有的工具</strong>，所以“直接读仿真里物体真值位姿”这种作弊在运行前就被 <code>ToolCheck</code> 拒掉（<a href="ch04.html" class="xref">第 04 章</a>）。</p>
+<p><strong>搜索</strong>（<a href="ch03.html" class="xref">第 03 章</a>，<code>viper/engine/search.py</code>）：</p>
+<ol>
+<li>作者先写 3 个种子策略；</li>
+<li>每一轮用 UCB（上置信界）挑一个父节点；</li>
+<li>用 Thompson 采样挑一种改法：挪一个参数、加一次重试、多视角取平均、加恢复分支、换结构；</li>
+<li>子节点要过三道统计关：
+<ul>
+<li><strong>筛选</strong>：和父节点在同一批实例上配对比较，符号检验 p &lt; 0.25；</li>
+<li><strong>确认</strong>：在门槛实例上和当前最好的比，p &lt; 0.05；</li>
+<li><strong>发布</strong>：Wilson 下界 ≥ 0.8，至少 100 次。</li>
+</ul>
+</li>
+</ol>
+<p>配对比较之所以有效，是因为每个实例的随机数只由实例名决定，两个策略面对完全一样的世界，只需看结果不同的那些实例。</p>
+<h2 id="五用-viper-demo-走一遍">五、用 <code>viper demo</code> 走一遍<a class="anchor" href="#五用-viper-demo-走一遍" aria-label="本节链接">#</a></h2>
+<p>仓库自带一个玩具世界：抓一个 40 mm 方块放到盘子上。brief 估计机械臂末端偏差 0 mm，“真机”实际偏了 7 mm。</p>
+<p><strong>第 1 轮。</strong> 孪生按 0 mm 搭，覆盖范围 [−2.5, 2.5] mm。在孪生里搜出的策略 94/100 成功，Wilson 下界 0.8752，过了发布门槛。上真机，策略没有补偿那 7 mm，只成功 13/20（0.65 &lt; 0.8），失败。诊断发现抓取阶段真机 13/20、孪生 95/100，判为 S；真机 20 次测到的偏差中位数是 6.509 mm，不在 [−2.5, 2.5] 里，于是写入 <code>inputs/twin_fixes/0000.json</code>。</p>
+<p><strong>第 2 轮。</strong> 勘测的依赖没变，跳过；孪生读到修正，偏差改成 6.509，重建；任务定义只依赖物体列表，没变，也跳过；发布、恢复、真机依次重建。新策略学会了补偿偏差，发布门槛 89/100，真机 20/20 通过。再运行一次 <code>viper demo</code>，什么都不会重建。</p>
+<h2 id="六落到-hanoi-真机上">六、落到 Hanoi 真机上<a class="anchor" href="#六落到-hanoi-真机上" aria-label="本节链接">#</a></h2>
+<p>流程完全一样，只是零件换成真家伙：</p>
+<ul>
+<li><strong>勘测</strong>：俯视 RGB-D 相机加腕部相机，测每个环和柱子的位置、尺寸、颜色（<a href="ch14.html" class="xref">第 14 章</a>）；</li>
+<li><strong>孪生</strong>：MuJoCo 里的 YAM 双臂场景（<a href="ch13.html" class="xref">第 13 章</a>）；</li>
+<li><strong>策略</strong>：<code>tasks/hanoi/real/graph/</code> 那张图，一只手臂抓放，另一只手臂在抓取和插入这两个关键阶段凑近观察，由 Gemini 判断并指导微调（第 15、16 章）；</li>
+<li><strong>真机执行</strong>：命令经 SSH 隧道发给主机上的运动服务（<a href="ch13.html" class="xref">第 13 章</a>）。</li>
+</ul>
+<h2 id="七代码在哪里">七、代码在哪里<a class="anchor" href="#七代码在哪里" aria-label="本节链接">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件夹</th>
+<th>职责</th>
+<th>章</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>viper/core/</code></td>
+<td>地基：运行目录、账本、哈希、统计公式、直播通道、大模型客户端</td>
+<td>01</td>
+</tr>
+<tr>
+<td><code>viper/build.py</code>、<code>pipeline.py</code>、<code>parts.py</code>、<code>cli/</code></td>
+<td>构建器、6 个目标的定义、零件发现、命令行</td>
+<td>02</td>
+</tr>
+<tr>
+<td><code>viper/engine/</code></td>
+<td>搜索与统计门槛</td>
+<td>03</td>
+</tr>
+<tr>
+<td><code>viper/policy/</code></td>
+<td>策略图读写、检查、改法、恢复拼接</td>
+<td>04</td>
+</tr>
+<tr>
+<td><code>viper/stages/</code></td>
+<td>6 个目标各自的实现，以及诊断</td>
+<td>05–07</td>
+</tr>
+<tr>
+<td><code>viper/jobs/</code></td>
+<td>把仿真、真机放到独立进程或远端 GPU 机上跑；在线监控</td>
+<td>08</td>
+</tr>
+<tr>
+<td><code>viper/watch/</code> 等</td>
+<td>直播页、Vi 助手、技能库、打包、报告</td>
+<td>09</td>
+</tr>
+<tr>
+<td><code>simulation/</code></td>
+<td>仿真后端</td>
+<td>10–12</td>
+</tr>
+<tr>
+<td><code>embodiments/</code>、<code>tasks/hanoi/</code></td>
+<td>YAM 真机与 Hanoi 任务</td>
+<td>13–16</td>
+</tr>
+<tr>
+<td><code>tasks/pick_place/</code>、<code>benchmarks/</code></td>
+<td>拾放任务与基准</td>
+<td>17</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>viper/</code> 本身只用 Python 标准库；仿真器、机器人驱动、大模型这些依赖全部隔离在四类零件文件夹里。</p>
+<h2 id="八强在哪弱在哪">八、强在哪、弱在哪<a class="anchor" href="#八强在哪弱在哪" aria-label="本节链接">#</a></h2>
+<p><strong>强项</strong>是工程闭环：主动测量、严格的统计门槛、失败自动分流修正、增量重建、可复现、可断点续跑。</p>
+<p><strong>弱项</strong>是“世界”和“学习”：孪生资产基本是参数化几何体，没有从图像重建网格；摩擦、质量等物理参数没有从交互中辨识，只靠范围随机化；没有训练学习型策略的流水线，学习型模型只能作为图里的一个节点被调用。</p>
+<p>要超过 Real2Worlds2Real，思路是保留 VIPER 的骨架，把网格重建、物理参数辨识、数字表亲做成骨架上的新目标和新路由。每章结尾的“小结”都有针对该模块的具体改进建议。</p>
+<h2 id="怎么读这本书">怎么读这本书<a class="anchor" href="#怎么读这本书" aria-label="本节链接">#</a></h2>
+<ul>
+<li>想快速建立全局：读完本章，再读<a href="ch00.html" class="xref">第 00 章</a>。</li>
+<li>想吃透闭环骨架：<a href="ch02.html" class="xref">第 02 章</a>（构建器）、<a href="ch07.html" class="xref">第 07 章</a>（诊断）。</li>
+<li>想懂策略怎么来：<a href="ch03.html" class="xref">第 03 章</a>（搜索）、<a href="ch04.html" class="xref">第 04 章</a>（策略图）。</li>
+<li>想看真机：第 13、15、16 章。</li>
+<li>想查某个函数：用左上角的搜索框，或附录 A 函数索引。</li>
+</ul>
+<p>第 01–17 章每章 4000–5500 字、十几分钟读完，结构相同：先讲这一章解决什么问题，再讲三到五个必须懂的概念，然后跟着一个具体例子走一遍，接着用一张图把各部分连起来，再挑八到十五个关键函数逐个说明，最后是小结和改进建议。全书约 10 万字，一个晚上（三到四小时）可以读完。</p>
+<p>代码版本：<code>runtime-si/VIPER_Temp</code> 的 main 分支（commit <code>809c78d</code>）；Hanoi 真机相关的第 13–16 章对应 <code>yam/look-tool</code> 分支（commit <code>30d47ff</code>）。</p>
+
+</article>
+<nav class="pager"><span></span><a class="next" href="ch00.html"><small>下一章</small><span>第 00 章 总览：先读这一篇</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一句话" data-target="一句话">一句话</a></li><li class="l2"><a href="#一它要解决什么问题" data-target="一它要解决什么问题">一、它要解决什么问题</a></li><li class="l2"><a href="#二骨架一个像-make-的构建系统" data-target="二骨架一个像-make-的构建系统">二、骨架：一个像 <code>make</code> 的构建系统</a></li><li class="l2"><a href="#三两个闭环" data-target="三两个闭环">三、两个闭环</a></li><li class="l2"><a href="#四策略长什么样怎么搜出来" data-target="四策略长什么样怎么搜出来">四、策略长什么样，怎么搜出来</a></li><li class="l2"><a href="#五用-viper-demo-走一遍" data-target="五用-viper-demo-走一遍">五、用 <code>viper demo</code> 走一遍</a></li><li class="l2"><a href="#六落到-hanoi-真机上" data-target="六落到-hanoi-真机上">六、落到 Hanoi 真机上</a></li><li class="l2"><a href="#七代码在哪里" data-target="七代码在哪里">七、代码在哪里</a></li><li class="l2"><a href="#八强在哪弱在哪" data-target="八强在哪弱在哪">八、强在哪、弱在哪</a></li><li class="l2"><a href="#怎么读这本书" data-target="怎么读这本书">怎么读这本书</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>

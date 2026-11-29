@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>第 15 章 Hanoi 真机策略图（逐脚本） · VIPER 源码详解</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/book.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('vb-theme')||'light';document.documentElement.style.setProperty('--fs',(localStorage.getItem('vb-fs')||'17')+'px');</script>
+</head>
+<body data-chapter="15" data-prev="ch14.html" data-next="ch16.html">
+<div id="progress"></div>
+<header class="topbar">
+  <button id="menu" class="icon" type="button" aria-label="打开目录">☰</button>
+  <a class="brand" href="index.html">VIPER 源码详解</a>
+  <span class="crumb">第 15 章 · Hanoi 真机策略图（逐脚本）</span>
+  <div class="search"><input id="q" type="search" placeholder="全书搜索（按 / 聚焦）" aria-label="全书搜索" autocomplete="off"></div>
+  <button id="fs-down" class="icon" type="button" aria-label="缩小字号">A−</button>
+  <button id="fs-up" class="icon" type="button" aria-label="放大字号">A+</button>
+  <button id="theme" class="icon" type="button" aria-label="切换深色模式">◐</button>
+</header>
+<div id="results" hidden></div>
+<nav id="sidebar" aria-label="全书目录"><div class="side-inner">
+<a class="side-title" href="index.html">VIPER 源码详解</a>
+<div class="side-part">入门</div><ul class="side-list">
+<li><a href="preface.html"><span class="side-num">前言</span>一页纸看懂 VIPER</a>
+</li>
+<li><a href="ch00.html"><span class="side-num">00</span>总览：先读这一篇</a>
+</li>
+</ul>
+<div class="side-part">第一部分 · 框架核心 viper/</div><ul class="side-list">
+<li><a href="ch01.html"><span class="side-num">01</span>core 基础层</a>
+</li>
+<li><a href="ch02.html"><span class="side-num">02</span>构建器、流水线、零件、命令行</a>
+</li>
+<li><a href="ch03.html"><span class="side-num">03</span>搜索引擎与统计门槛</a>
+</li>
+<li><a href="ch04.html"><span class="side-num">04</span>策略图、编辑与恢复拼接</a>
+</li>
+</ul>
+<div class="side-part">第二部分 · 六个目标</div><ul class="side-list">
+<li><a href="ch05.html"><span class="side-num">05</span>孪生重建门槛 look</a>
+</li>
+<li><a href="ch06.html"><span class="side-num">06</span>评审、勘测、孪生、任务</a>
+</li>
+<li><a href="ch07.html"><span class="side-num">07</span>发布、恢复、真机、诊断</a>
+</li>
+</ul>
+<div class="side-part">第三部分 · 执行与界面</div><ul class="side-list">
+<li><a href="ch08.html"><span class="side-num">08</span>任务执行层与在线监控</a>
+</li>
+<li><a href="ch09.html"><span class="side-num">09</span>直播页、Vi 助手、技能库、打包</a>
+</li>
+</ul>
+<div class="side-part">第四部分 · 仿真后端</div><ul class="side-list">
+<li><a href="ch10.html"><span class="side-num">10</span>小型仿真后端</a>
+</li>
+<li><a href="ch11.html"><span class="side-num">11</span>MuJoCo 与 LIBERO</a>
+</li>
+<li><a href="ch12.html"><span class="side-num">12</span>Isaac Sim 后端</a>
+</li>
+</ul>
+<div class="side-part">第五部分 · 真机与 Hanoi</div><ul class="side-list">
+<li><a href="ch13.html"><span class="side-num">13</span>YAM 真机驱动与 MuJoCo 孪生</a>
+</li>
+<li><a href="ch14.html"><span class="side-num">14</span>Hanoi 勘测、视觉与作者</a>
+</li>
+<li class="active"><a href="ch15.html"><span class="side-num">15</span>Hanoi 真机策略图（逐脚本）</a>
+<ul class="side-sub">
+<li><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li>
+<li><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li>
+<li><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li>
+<li><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li>
+<li><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li>
+<li><a href="#六小结" data-target="六小结">六、小结</a></li>
+</ul>
+</li>
+<li><a href="ch16.html"><span class="side-num">16</span>Hanoi 真机工具、孪生数据与测试</a>
+</li>
+</ul>
+<div class="side-part">第六部分 · 任务与基准</div><ul class="side-list">
+<li><a href="ch17.html"><span class="side-num">17</span>拾放任务与基准</a>
+</li>
+</ul>
+<div class="side-part">附录</div><ul class="side-list">
+<li><a href="appendix-functions.html"><span class="side-num">A</span>函数索引</a>
+</li>
+<li><a href="appendix-concepts.html"><span class="side-num">B</span>概念索引</a>
+</li>
+</ul>
+</div></nav>
+<main id="main">
+<article class="doc">
+<div class="chapter-label">第 15 章 · 约 13 分钟</div>
+<h1>15 · Hanoi 真机策略图</h1>
+<blockquote>
+<p><strong>读完这一章你会知道</strong>：真机图怎样靠“看、抓、放、再看”一个循环和“出错就回去重看”跑完整局；左手抓放、右手在抓取和插入两个阶段凑近观察，各量什么、怎样指导微调；Gemini 在哪四处介入、什么时候算数。
+<strong>对应代码</strong>：<code>tasks/hanoi/real/graph/</code>（<code>workflow.json</code> 和 <code>scripts/</code> 下的脚本）</p>
+</blockquote>
+<h2 id="一这一章讲什么">一、这一章讲什么<a class="anchor" href="#一这一章讲什么" aria-label="本节链接">#</a></h2>
+<p>闭环的最后一步是 <code>real</code>：把策略交给真机跑。Hanoi 的 <code>real</code> 目标经<a href="ch13.html" class="xref">第 13 章</a>的驱动在 YAM 双臂上执行的，就是本章这张 GaP 策略图（格式见<a href="ch04.html" class="xref">第 04 章</a>）。它最早由 release 目标搜出来，之后在真机上一次次手工调过，所以顶层形状很简单，复杂度都沉在脚本里；每个脚本的文档字符串都记着真机失败编号（比如 <code>real-1122-08</code>）和为此加的阈值。</p>
+<p>它要解决的是误差叠加：俯视相机位姿、手臂运动学、腕部相机安装位置都只准到厘米级，叠起来爪子会偏 2–4 cm，而环孔和柱子之间只有约 6 mm 余量，盲抓盲放几乎步步失败。答案是：一只手（工作手）抓放，另一只手（观察手）在抓取和插入两个关键阶段凑过去看；每次微调都在同一张图里同时量“手”和“目标”，让标定误差抵消。提交版本只用几何视觉；这周真机上跑通的 5 环版本（未提交的工作副本）又加了 Gemini，第三节末尾讲。</p>
+<h2 id="二先懂这几个概念">二、先懂这几个概念<a class="anchor" href="#二先懂这几个概念" aria-label="本节链接">#</a></h2>
+<h3 id="概念-1抛异常就是路由">概念 1：抛异常就是路由<a class="anchor" href="#概念-1抛异常就是路由" aria-label="本节链接">#</a></h3>
+<p>顶层有 <code>look</code>、<code>pick_left</code>、<code>pick_right</code>、<code>place_left</code>、<code>place_right</code> 五个子图和 <code>done</code>、<code>abort</code> 两个结束节点。子图内部全是直线；任何脚本抛异常，子图立刻以出错出口结束：看是 <code>lost</code>，抓是 <code>missed</code>，放是 <code>failed</code>。顶层把 <code>missed</code>、<code>failed</code> 接回 <code>look</code> 重看，只有 <code>lost</code> 去 <code>abort</code>。所以脚本里每个 <code>raise</code> 都是有意的“回去重看”信号。</p>
+<h3 id="概念-2工作手和观察手">概念 2：工作手和观察手<a class="anchor" href="#概念-2工作手和观察手" aria-label="本节链接">#</a></h3>
+<p>工作手抓放，观察手只用腕部相机看。动作脚本各有 <code>_left</code>、<code>_right</code> 两份，文件名指工作手，多数只差开头 <code>ARM = &quot;left&quot;</code> 一行。当前参数只许右手放右柱，规划又偏向左手，所以整局都是左手抓放、右手观察。观察手出场三次：抓前看目标柱顶，插入前侧看环和柱轴，放手前原地再看一次。</p>
+<h3 id="概念-3停短量">概念 3：停短量<a class="anchor" href="#概念-3停短量" aria-label="本节链接">#</a></h3>
+<p>手臂合爪下送时常停在离目标几毫米处并报错。脚本吞掉这个错，读实际高度，算“比目标高了多少”，叫 <code>short</code>，这是没有力传感器时的廉价触觉。真机统计：空手停短 1–9 mm，环被柱顶托住时 10–21 mm。所以 <code>short</code> 小于 12 mm 才算“可能套上”。</p>
+<h3 id="概念-4跟随门">概念 4：跟随门<a class="anchor" href="#概念-4跟随门" aria-label="本节链接">#</a></h3>
+<p>按读数挪了手，下一次读数必须按手实际挪动的量变化，否则看到的不是目标（可能是手指边缘或另一摞）。<code>aim</code> 门限 8 mm，<code>dock</code> 4 mm，<code>watch_place</code> 要求读数至少缩小这一步的一半。不跟随就放弃微调、退回规划位置：宁可损失精度，也不把环挪到柱外。</p>
+<h3 id="概念-5scene-和文件通道">概念 5：<code>scene</code> 和文件通道<a class="anchor" href="#概念-5scene-和文件通道" aria-label="本节链接">#</a></h3>
+<p>节点间显式传的“世界”是 <code>scene</code> 字典：每根柱上从下到上的环、散落的环、各物体的位置和顶高、全场最高处。子图输入没有字典类型，所以它以 JSON 字符串传递。跨步保留的信息写固定文件：</p>
+<div class="code"><div class="code-bar"><span>text</span><button class="copy" type="button">复制</button></div><pre class="hl"><code>/tmp/hanoi-diag/touch-real.json   每只手在每根柱上抓起、放下时指尖的位置，以及要抓高多少
+/tmp/hanoi-diag/belief-real.json  上一步之后预期的摆放、这一步、已试次数
+/tmp/hanoi-diag/seat-&lt;相机&gt;.json  腕部相机卡位转角
+</code></pre></div>
+<h2 id="三跟着一个例子走一遍">三、跟着一个例子走一遍<a class="anchor" href="#三跟着一个例子走一遍" aria-label="本节链接">#</a></h2>
+<p>开局 6 只环都在左柱，目标是把上面 3 只移到中柱，最短 7 步，第一步“蓝环从左柱到中柱”。</p>
+<ol>
+<li><strong>看全局。</strong> 两手张爪回家。俯视相机逆光时颜色不可信，只用深度定板子和三根柱；再让左手凑到板子上方倾 30° 俯拍，用腕部相机认环，顺便量出相机卡位转角。蓝环在第 6 层，顶高按层数算：<span class="math-inline">0.0179 + 6 \times 0.0142 = 0.1031</span> m。</li>
+<li><strong>规划。</strong> <code>arrange.plan</code> 搜出 7 步；右手不能放中柱，路由 <code>move_left</code>；<code>belief</code> 记 <code>tried=1</code>。</li>
+<li><strong>观察手看柱顶。</strong> 左手让开，右手到中柱的固定视角拍一张，读数减去该视角事先量好的偏差，得到柱顶真实位置，一直传到放置阶段。</li>
+<li><strong>视觉伺服。</strong> 规划的抓取点是环顶下 8 mm（0.0951 m）。左手在其上方 30 mm 拍腕部图，拟合环外缘圆，把手挪到环心在指尖正下方：最多 3 轮，偏差小于 2 mm 停，累计不超过 12 mm。</li>
+<li><strong>抓、试提、查夹持。</strong> 合爪后抬 2 cm 再拍：蓝环底面和下面浅绿环的间隙小于 15 mm，说明两只一起上来了，放回、记“这根柱抓高 3 mm”，回 <code>look</code>。再读开度：小于 0.05 是夹空，小于环宽一半多半夹在柱上，下移 5 mm 重抓。</li>
+<li><strong>规划放置。</strong> 目标点补上抓取时手多走的位移，再按观察手读到的柱位平移。四个指尖高度：越过全场 0.1443 m、入口 0.1281 m、穿过柱顶 0.0881 m、放手参考 0.0281 m。</li>
+<li><strong>透过环孔对准。</strong> 在柱顶上方 20 mm 悬停，左腕相机竖直透过环孔看柱顶，量偏差反向挪手（每次不超过 10 mm、累计不超过 25 mm），小于 1.5 mm 后降到 14 mm 再对一次。完全看不到时原样输出，放置照规划继续。</li>
+<li><strong>侧面观察。</strong> 右手第二次出场，在 3 个候选侧面视角里取第一个可达的，量环心偏离柱轴的横向距离。对准已成功就只看不挪，然后留在原地。</li>
+<li><strong>插入。</strong> 在 21 个、间距 3 mm 的螺旋点上逐点下送到穿过高度，算 <code>short</code>。<code>short</code> 小于 12 mm 时右手再拍一张，横向偏差不超过 5 mm，就把环带到放手参考高度上方 8 mm（0.0361 m）再张爪，竖直抬起，把指尖位置记进 <code>touch-real.json</code>。右手不在时改为再推 12 mm、看是否下沉 5 mm。21 个点都不行就抛错，放置以 <code>failed</code> 回到看。</li>
+<li><strong>回到看。</strong> 蓝环已在中柱，规划第二步。同一步在同一摆放下第 4 次被规划时，整局终止。</li>
+</ol>
+<p><strong>5 环版本里的 Gemini。</strong> 顶层不变，失败时一律退回几何逻辑。四处介入：抓前给它侧面和腕部两张图，问指尖高低、该挪几毫米，置信度至少 0.6 才微调；试提后问带起了几只，判两只就放回重抓；下送前两个模型并行在腕部图上指出环孔和柱顶，投影相减得偏差后挪手；放手前问环是否已套上，判压在柱顶等状态就否决放手、重对，否决满 6 次把环送回原柱。判断用 <code>gemini-4-argon</code>，指点时它和 <code>gemini-robotics-er-2-preview</code> 并行，两者读数相差不超过 4 mm 才取平均。停短、对准、侧看这些几何判据都还在，模型只在它们之上多拦或多放一次。</p>
+<h2 id="四各部分怎么连起来">四、各部分怎么连起来<a class="anchor" href="#四各部分怎么连起来" aria-label="本节链接">#</a></h2>
+<figure class="mermaid-wrap"><pre class="mermaid">flowchart TB
+  lk[&quot;look_closer 定柱认环&quot;] --&gt;|&quot;scene&quot;| pm[&quot;plan_move 选下一步和手&quot;]
+  pm --&gt;|&quot;solved&quot;| ok[&quot;done 双臂回家&quot;]
+  pm -.-&gt;|&quot;lost&quot;| ab[&quot;abort 张爪回家&quot;]
+  pm --&gt;|&quot;move_left&quot;| ob[&quot;observe 观察手看柱顶&quot;]
+  ob --&gt; am[&quot;plan_pick 与 aim 伺服对准&quot;]
+  am --&gt; lc[&quot;lift 与 check_grip 试提查夹持&quot;]
+  lc --&gt;|&quot;held 带位移和柱位&quot;| pl[&quot;plan_place 算四个高度&quot;]
+  pl --&gt; dk[&quot;dock 透过环孔对准&quot;]
+  dk --&gt; wt[&quot;watch_place 观察手侧看&quot;]
+  wt --&gt;|&quot;watcher 留在原地&quot;| ins[&quot;insert 螺旋下送后放手&quot;]
+  ins --&gt;|&quot;placed&quot;| lk
+  lc -.-&gt;|&quot;missed&quot;| lk
+</pre></figure>
+<p>实线是正常流程，虚线是出错出口（放置子图的失败同样回 <code>look</code>，图里省略）。数据走两条通道：一是图的显式输入输出，<code>scene</code> 和这一步的移动以 JSON 字符串进抓取子图，抓取子图输出的位移和柱顶读数由顶层转交放置子图，放置姿态再被 <code>dock</code>、<code>watch</code> 依次改写后交给 <code>insert</code>；二是 <code>/tmp/hanoi-diag/</code> 下的文件，记录跨步的指尖位置、抓高量和重试次数。动作和图像全部经 <code>ctx.tool(&quot;robot.…&quot;)</code> 交给真机驱动。</p>
+<h2 id="五关键函数">五、关键函数<a class="anchor" href="#五关键函数" aria-label="本节链接">#</a></h2>
+<p>文件都在 <code>tasks/hanoi/real/graph/scripts/</code> 下，镜像脚本只写 <code>_left</code> 版。</p>
+<h3 id="lookcloser.py"><code>look_closer.py</code><a class="anchor" href="#lookcloser.py" aria-label="本节链接">#</a></h3>
+<h4 id="runctx-cameras-layout-...lookcloser.py92"><code>run(ctx, cameras, layout, ...)</code>（<code>look_closer.py:92</code>）<a class="anchor" href="#runctx-cameras-layout-...lookcloser.py92" aria-label="本节链接">#</a></h4>
+<p><code>look</code> 的感知节点，产出 <code>scene</code>。俯视深度定柱，左手俯拍认环；腕部相机位姿有厘米级误差，所以在网格上试位移，取落柱环最多的那个。最后按层数重写高度，并把误读成散落的下层环放回原摞。</p>
+<h3 id="arrange.py"><code>arrange.py</code><a class="anchor" href="#arrange.py" aria-label="本节链接">#</a></h3>
+<h4 id="planstate-goal-sizesnone-limit200000arrange.py148"><code>plan(state, goal, sizes=None, limit=200_000)</code>（<code>arrange.py:148</code>）<a class="anchor" href="#planstate-goal-sizesnone-limit200000arrange.py148" aria-label="本节链接">#</a></h4>
+<p>广度优先搜索最短移动序列，违反“大环在下”的摆放直接丢掉。目标已成立返回空列表，探索 20 万个摆放仍无解返回 <code>None</code>。</p>
+<h3 id="planmove.py"><code>plan_move.py</code><a class="anchor" href="#planmove.py" aria-label="本节链接">#</a></h3>
+<h4 id="runctx-scene-goal-arms-lean-belief-places-tries3planmove.py6"><code>run(ctx, scene, goal, arms, lean, belief, places, tries=3)</code>（<code>plan_move.py:60</code>）<a class="anchor" href="#runctx-scene-goal-arms-lean-belief-places-tries3planmove.py6" aria-label="本节链接">#</a></h4>
+<p>取最短路径第一步，按离基座远近、可放柱限制和 <code>lean</code> 偏向选手。它维护 <code>belief</code> 文件：同一摆放规划出同一步就加一次计数，超过 3 次抛错终止，因为同一处总抓空的手下次多半还会抓空。</p>
+<h3 id="observeleft.py"><code>observe_left.py</code><a class="anchor" href="#observeleft.py" aria-label="本节链接">#</a></h3>
+<h4 id="runctx-move-scene-views-...observeleft.py78"><code>run(ctx, move, scene, views, ...)</code>（<code>observe_left.py:78</code>）<a class="anchor" href="#runctx-move-scene-views-...observeleft.py78" aria-label="本节链接">#</a></h4>
+<p>放在抓取前，因为两手不能同在一根柱上空，工作手持环后也几乎看不到柱顶。观察手的陡峭视角每次偏差相同，所以每个视角预先量好偏差，没量过的不用。看不到就原样输出，从不抛错。</p>
+<h3 id="aimleft.py"><code>aim_left.py</code><a class="anchor" href="#aimleft.py" aria-label="本节链接">#</a></h3>
+<h4 id="runctx-move-scene-grasp-lifted-...aimleft.py114"><code>run(ctx, move, scene, grasp, lifted, ...)</code>（<code>aim_left.py:114</code>）<a class="anchor" href="#runctx-move-scene-grasp-lifted-...aimleft.py114" aria-label="本节链接">#</a></h4>
+<p>抓取前的视觉伺服。腕部相机在同一张图里看到指尖和环，前面的厘米级误差全部抵消。环心用已知外半径拟合外缘圆得到，高度修正夹在 −15 到 +4 mm。跟随门不过时拍第三张裁决，三张互不一致就抛错。柱脚的环会被柱子挡住半边，拟合会偏 12 mm，所以直接按规划抓。</p>
+<h3 id="liftleft.py"><code>lift_left.py</code><a class="anchor" href="#liftleft.py" aria-label="本节链接">#</a></h3>
+<h4 id="runctx-move-scene-grasp-lifted-colours-memory-...liftleft.py"><code>run(ctx, move, scene, grasp, lifted, colours, memory, ...)</code>（<code>lift_left.py:68</code>）<a class="anchor" href="#runctx-move-scene-grasp-lifted-colours-memory-...liftleft.py" aria-label="本节链接">#</a></h4>
+<p>抬 2 cm 量手中环和下层环的间隙，正常约 20–25 mm，挂着时只有 5–9 mm。小于 15 mm 就放回、记抓高、抛错。爪子开度分不出这两种情况，所以要看。</p>
+<h3 id="dockleft.py"><code>dock_left.py</code><a class="anchor" href="#dockleft.py" aria-label="本节链接">#</a></h3>
+<h4 id="runctx-move-scene-entry-through-lowered-...dockleft.py84"><code>run(ctx, move, scene, entry, through, lowered, ...)</code>（<code>dock_left.py:84</code>）<a class="anchor" href="#runctx-move-scene-entry-through-lowered-...dockleft.py84" aria-label="本节链接">#</a></h4>
+<p>放置前第一道微调，最多 7 轮。环心用颜色边缘投票找，柱顶取深度连通块，两者各自投到自己高度再相减，深度误差不影响水平偏差。注意：轮数用完时只要读数可信，即使偏差仍大也返回 <code>docked=true</code>。</p>
+<h3 id="watchplaceleft.py"><code>watch_place_left.py</code><a class="anchor" href="#watchplaceleft.py" aria-label="本节链接">#</a></h3>
+<h4 id="runctx-move-scene-entry-...-steertrue-dockedfalsewatchplacel"><code>run(ctx, move, scene, entry, ..., steer=True, docked=False)</code>（<code>watch_place_left.py:114</code>）<a class="anchor" href="#runctx-move-scene-entry-...-steertrue-dockedfalsewatchplacel" aria-label="本节链接">#</a></h4>
+<p>工作手从环侧边看横向会偏 10–13 mm，所以交给观察手从侧面量，只用彩色图。dock 失败时按读数挪工作手，否则只看；看到了就留下，把参数交给 <code>insert</code>。</p>
+<h3 id="insertleft.py"><code>insert_left.py</code><a class="anchor" href="#insertleft.py" aria-label="本节链接">#</a></h3>
+<h4 id="insertctx-move-entry-through-lowered-memory-...insertleft.py"><code>_insert(ctx, move, entry, through, lowered, memory, ...)</code>（<code>insert_left.py:152</code>）<a class="anchor" href="#insertctx-move-entry-through-lowered-memory-...insertleft.py" aria-label="本节链接">#</a></h4>
+<p>三条规则：环沿柱下去一段才张爪；停短判断是否套上，无观察手时再推 12 mm、下沉 5 mm 才算；张爪后竖直抬起。没对准过时从上次放环处开始螺旋，因为手臂重复定位比视觉准。</p>
+<h3 id="geminieye.py工作副本"><code>gemini_eye.py</code>（工作副本）<a class="anchor" href="#geminieye.py工作副本" aria-label="本节链接">#</a></h3>
+<h4 id="ask...geminieye.py325"><code>_ask(...)</code>（<code>gemini_eye.py:325</code>）<a class="anchor" href="#ask...geminieye.py325" aria-label="本节链接">#</a></h4>
+<p>所有 Gemini 询问的出口：发文字加图片，要求返回 JSON，失败重试，连不上就暂停询问。拿不到回答就返回 <code>None</code>，调用方照几何逻辑继续，模型因此不会成为单点故障。</p>
+<h2 id="六小结">六、小结<a class="anchor" href="#六小结" aria-label="本节链接">#</a></h2>
+<p>这张图用最简单的形状承载大量真机经验：新失败只需在脚本里多一个抛出，不用改图。精度来自三条原则：同一张图里同时量手和目标；读数必须跟着手动；能否张爪这类不可逆决定交给停短、下沉量和开度。</p>
+<p>局限：阈值散落在脚本默认值和文档字符串里，可搜索参数只有 25 个，真机调参直接改 <code>workflow.json</code>，没有回写搜索范围；<code>dock</code> 未收敛也可能报成功，<code>insert</code> 的“回到最好的点再试”在默认参数下走不到；左右脚本靠复制维持；节点日志不进 VIPER 账本，<a href="ch07.html" class="xref">第 07 章</a>的诊断读不到；Gemini 的判断直接决定放不放手，却没有准确率门槛。</p>
+<p>改进：把关键帧和日志归档成回放测试集，改阈值时在历史真机图上重算；让诊断读取对准偏差和停短，统计系统偏差写回孪生修正；用回放集测出 Gemini 的准确率，只在它更准的状态上允许否决；让手成为节点输入，合并左右脚本。</p>
+
+</article>
+<nav class="pager"><a class="prev" href="ch14.html"><small>上一章</small><span>第 14 章 Hanoi 勘测、视觉与作者</span></a><a class="next" href="ch16.html"><small>下一章</small><span>第 16 章 Hanoi 真机工具、孪生数据与测试</span></a></nav>
+</main>
+<aside id="toc" aria-label="本章目录"><div class="toc-title">本章目录</div><ul><li class="l2"><a href="#一这一章讲什么" data-target="一这一章讲什么">一、这一章讲什么</a></li><li class="l2"><a href="#二先懂这几个概念" data-target="二先懂这几个概念">二、先懂这几个概念</a></li><li class="l3"><a href="#概念-1抛异常就是路由" data-target="概念-1抛异常就是路由">概念 1：抛异常就是路由</a></li><li class="l3"><a href="#概念-2工作手和观察手" data-target="概念-2工作手和观察手">概念 2：工作手和观察手</a></li><li class="l3"><a href="#概念-3停短量" data-target="概念-3停短量">概念 3：停短量</a></li><li class="l3"><a href="#概念-4跟随门" data-target="概念-4跟随门">概念 4：跟随门</a></li><li class="l3"><a href="#概念-5scene-和文件通道" data-target="概念-5scene-和文件通道">概念 5：<code>scene</code> 和文件通道</a></li><li class="l2"><a href="#三跟着一个例子走一遍" data-target="三跟着一个例子走一遍">三、跟着一个例子走一遍</a></li><li class="l2"><a href="#四各部分怎么连起来" data-target="四各部分怎么连起来">四、各部分怎么连起来</a></li><li class="l2"><a href="#五关键函数" data-target="五关键函数">五、关键函数</a></li><li class="l3"><a href="#lookcloser.py" data-target="lookcloser.py"><code>look_closer.py</code></a></li><li class="l3"><a href="#arrange.py" data-target="arrange.py"><code>arrange.py</code></a></li><li class="l3"><a href="#planmove.py" data-target="planmove.py"><code>plan_move.py</code></a></li><li class="l3"><a href="#observeleft.py" data-target="observeleft.py"><code>observe_left.py</code></a></li><li class="l3"><a href="#aimleft.py" data-target="aimleft.py"><code>aim_left.py</code></a></li><li class="l3"><a href="#liftleft.py" data-target="liftleft.py"><code>lift_left.py</code></a></li><li class="l3"><a href="#dockleft.py" data-target="dockleft.py"><code>dock_left.py</code></a></li><li class="l3"><a href="#watchplaceleft.py" data-target="watchplaceleft.py"><code>watch_place_left.py</code></a></li><li class="l3"><a href="#insertleft.py" data-target="insertleft.py"><code>insert_left.py</code></a></li><li class="l3"><a href="#geminieye.py工作副本" data-target="geminieye.py工作副本"><code>gemini_eye.py</code>（工作副本）</a></li><li class="l2"><a href="#六小结" data-target="六小结">六、小结</a></li></ul></aside>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/mermaid.min.js"></script>
+<script src="assets/book.js"></script>
+</body>
+</html>
